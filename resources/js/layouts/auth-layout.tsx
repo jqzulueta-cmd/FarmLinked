@@ -1,0 +1,209 @@
+import { Head, Link } from '@inertiajs/react';
+import { type CSSProperties, type PropsWithChildren } from 'react';
+
+const BRAND = 'FarmLinked';
+const LOGO = '/images/logo.png';
+const MONO = "'DM Mono', ui-monospace, monospace";
+
+/* Re-maps the shadcn color tokens inside this layout only, so every
+   Input, Button, Checkbox and Label on the auth pages picks up the
+   FarmLinked palette without editing each page. */
+const theme = {
+    '--background': '#FFFFFF',
+    '--foreground': '#111111',
+    '--card': '#FFFFFF',
+    '--card-foreground': '#111111',
+    '--primary': '#004839',
+    '--primary-foreground': '#E5FB6E',
+    '--secondary': '#F6F6F4',
+    '--secondary-foreground': '#111111',
+    '--muted': '#F6F6F4',
+    '--muted-foreground': '#727E6E',
+    '--border': 'rgba(17,17,17,0.12)',
+    '--input': 'rgba(17,17,17,0.12)',
+    '--ring': '#004839',
+    '--color-background': '#FFFFFF',
+    '--color-foreground': '#111111',
+    '--color-primary': '#004839',
+    '--color-primary-foreground': '#E5FB6E',
+    '--color-secondary': '#F6F6F4',
+    '--color-secondary-foreground': '#111111',
+    '--color-muted': '#F6F6F4',
+    '--color-muted-foreground': '#727E6E',
+    '--color-border': 'rgba(17,17,17,0.12)',
+    '--color-input': 'rgba(17,17,17,0.12)',
+    '--color-ring': '#004839',
+    fontFamily: "'Figtree', system-ui, sans-serif",
+} as CSSProperties;
+
+export default function AuthLayout({ title, description, children }: PropsWithChildren<{ title?: string; description?: string }>) {
+    return (
+        <>
+            <Head>
+                <link rel="preconnect" href="https://fonts.bunny.net" />
+                <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|dm-mono:400,500" rel="stylesheet" />
+                <style>{`
+                    .fl-auth label {
+                        font-family: 'DM Mono', ui-monospace, monospace;
+                        font-size: 11px;
+                        font-weight: 500;
+                        letter-spacing: 0.12em;
+                        text-transform: uppercase;
+                    }
+                    .fl-auth input:not([type="checkbox"]) {
+                        height: 2.9rem;
+                        border-radius: 0.9rem;
+                        background: #F6F6F4;
+                        border-color: transparent;
+                        padding-inline: 1rem;
+                        font-size: 0.9rem;
+                        transition: background 0.15s ease, border-color 0.15s ease;
+                    }
+                    .fl-auth input:not([type="checkbox"]):focus-visible {
+                        background: #fff;
+                        border-color: #004839;
+                    }
+                    .fl-auth form button:not([role="checkbox"]):not(.underline) {
+                        height: 2.9rem;
+                        border-radius: 9999px;
+                        font-family: 'DM Mono', ui-monospace, monospace;
+                        font-size: 12px;
+                        font-weight: 500;
+                        letter-spacing: 0.14em;
+                        text-transform: uppercase;
+                        transition: transform 0.15s ease, box-shadow 0.15s ease;
+                        box-shadow: 0 10px 24px -10px rgba(0,72,57,0.55);
+                    }
+                    .fl-auth form button:not([role="checkbox"]):not(.underline):hover {
+                        transform: translateY(-2px);
+                    }
+                    .fl-auth input:-webkit-autofill,
+                    .fl-auth input:-webkit-autofill:focus {
+                        -webkit-box-shadow: 0 0 0 1000px #F6F6F4 inset;
+                        -webkit-text-fill-color: #111111;
+                        caret-color: #111111;
+                    }
+                    .fl-auth [role="checkbox"] { border-radius: 0.35rem; }
+                    .fl-auth a { text-underline-offset: 3px; }
+
+                    @keyframes fl-rise {
+                        from { opacity: 0; transform: translateY(14px); }
+                        to { opacity: 1; transform: translateY(0); }
+                    }
+                    @keyframes fl-float {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-10px); }
+                    }
+                    .fl-rise { animation: fl-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+                    .fl-rise-2 { animation-delay: 0.12s; }
+                    .fl-rise-3 { animation-delay: 0.24s; }
+                    .fl-float { animation: fl-float 7s ease-in-out infinite; }
+                    .fl-float-slow { animation: fl-float 10s ease-in-out infinite reverse; }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .fl-rise, .fl-float, .fl-float-slow { animation: none !important; }
+                        .fl-auth form button { transition: none !important; transform: none !important; }
+                    }
+                `}</style>
+            </Head>
+
+            <div className="fl-auth flex min-h-screen flex-col bg-white lg:flex-row" style={theme}>
+                {/* ───────── LEFT / TOP: welcome panel ───────── */}
+                <section
+                    className="relative flex flex-col overflow-hidden px-6 pt-6 pb-24 text-white sm:px-10 lg:min-h-screen lg:w-[48%] lg:px-14 lg:pt-10 lg:pb-10"
+                    style={{ background: 'linear-gradient(160deg, #005a47 0%, #004839 55%, #00352a 100%)' }}
+                >
+                    {/* lime glows + floating rings */}
+                    <div className="pointer-events-none absolute -top-16 -left-16 h-72 w-72 rounded-full bg-[#E5FB6E]/25 blur-3xl" aria-hidden="true" />
+                    <div className="pointer-events-none absolute right-10 bottom-24 h-64 w-64 rounded-full bg-[#727E6E]/40 blur-3xl" aria-hidden="true" />
+                    <div className="fl-float pointer-events-none absolute top-1/3 right-[18%] hidden h-24 w-24 rounded-full border border-[#E5FB6E]/30 lg:block" aria-hidden="true" />
+                    <div className="fl-float-slow pointer-events-none absolute bottom-[30%] left-[10%] hidden h-14 w-14 rounded-full bg-[#E5FB6E]/15 lg:block" aria-hidden="true" />
+
+                    {/* logo — top only */}
+                    <header className="relative z-10">
+                        <Link href="/" className="inline-flex items-center rounded-full bg-white px-4 py-2 shadow-lg" aria-label={BRAND}>
+                            <img src={LOGO} alt={BRAND} className="h-5 w-auto sm:h-6" />
+                        </Link>
+                    </header>
+
+                    {/* words */}
+                    <div className="relative z-10 flex flex-1 flex-col items-center justify-center py-10 text-center lg:items-start lg:text-left">
+                        <p className="fl-rise mb-4 flex items-center gap-2 text-[11px] tracking-[0.18em] text-[#E5FB6E] uppercase" style={{ fontFamily: MONO }}>
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E5FB6E]" />
+                            Welcome to
+                        </p>
+                        <h2 className="fl-rise fl-rise-2 text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl" style={{ letterSpacing: '-0.04em' }}>
+                            From the field,
+                            <br />
+                            <span className="text-[#E5FB6E]">straight to market.</span>
+                        </h2>
+                        <p className="fl-rise fl-rise-3 mt-5 max-w-sm text-sm leading-relaxed text-white/70 sm:text-base">
+                            {BRAND} connects local farmers and buyers, so fresh produce finds its way to the people who need it — fairly, simply and fast.
+                        </p>
+                    </div>
+
+                    <p className="relative z-10 hidden text-[11px] tracking-[0.14em] text-white/45 uppercase lg:block" style={{ fontFamily: MONO }}>
+                        © {new Date().getFullYear()} {BRAND}
+                    </p>
+
+                    {/* wavy edge — desktop (right side) */}
+                    <svg
+                        className="pointer-events-none absolute top-0 right-0 hidden h-full w-28 lg:block xl:w-36"
+                        viewBox="0 0 100 800"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <path d="M100 0V800H34C-4 740 62 700 30 640C-2 580 56 520 24 460C-8 400 50 340 20 280C-10 220 46 160 22 100C8 60 40 30 30 0Z" fill="#727E6E" opacity="0.55" />
+                        <path d="M100 0V800H48C10 740 76 700 44 640C12 580 70 520 38 460C6 400 64 340 34 280C4 220 60 160 36 100C22 60 54 30 44 0Z" fill="#E5FB6E" opacity="0.8" />
+                        <path d="M100 0V800H62C24 740 90 700 58 640C26 580 84 520 52 460C20 400 78 340 48 280C18 220 74 160 50 100C36 60 68 30 58 0Z" fill="#FFFFFF" />
+                    </svg>
+
+                    {/* wavy edge — mobile / tablet (bottom) */}
+                    <svg
+                        className="pointer-events-none absolute right-0 bottom-0 left-0 h-20 w-full lg:hidden"
+                        viewBox="0 0 800 100"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <path d="M0 100V48C90 14 150 78 250 50S420 6 540 46S720 74 800 34V100Z" fill="#727E6E" opacity="0.55" />
+                        <path d="M0 100V62C100 30 170 88 270 62S430 24 550 60S720 86 800 52V100Z" fill="#E5FB6E" opacity="0.8" />
+                        <path d="M0 100V76C110 50 190 98 290 76S440 44 560 74S730 96 800 70V100Z" fill="#FFFFFF" />
+                    </svg>
+                </section>
+
+                {/* ───────── RIGHT / BOTTOM: form ───────── */}
+                <main className="relative flex flex-1 flex-col bg-white">
+                    <div className="hidden justify-end px-10 pt-8 lg:flex">
+                        <Link
+                            href="/"
+                            className="rounded-full bg-[#F6F6F4] px-5 py-2.5 text-[11px] tracking-[0.14em] text-[#004839] uppercase hover:bg-[#E5FB6E]/60"
+                            style={{ fontFamily: MONO }}
+                        >
+                            Back to home
+                        </Link>
+                    </div>
+
+                    <div className="flex flex-1 items-center justify-center px-6 pt-2 pb-12 sm:px-10">
+                        <div className="fl-rise fl-rise-2 w-full max-w-sm">
+                            <div className="mb-8 text-center lg:text-left">
+                                <h1 className="text-3xl leading-tight font-semibold text-[#111111] sm:text-4xl" style={{ letterSpacing: '-0.035em' }}>
+                                    {title}
+                                </h1>
+                                {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 max-lg:mx-auto">{description}</p>}
+                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#E5FB6E] max-lg:mx-auto" />
+                            </div>
+
+                            {children}
+
+                            <div className="mt-8 text-center lg:hidden">
+                                <Link href="/" className="text-[11px] tracking-[0.14em] text-[#727E6E] uppercase underline" style={{ fontFamily: MONO }}>
+                                    Back to home
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </>
+    );
+}
