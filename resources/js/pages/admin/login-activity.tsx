@@ -16,13 +16,13 @@ export default function LoginActivity({ logs }: { logs: any[] }) {
           {logs.map((l) => (
             <tr key={l.id} className="hover:bg-black/[0.03]">
               <td className="px-5 py-4">
-                <p className="font-medium text-[#111]">{l.name ?? 'Unknown'}</p>
-                <p className="text-xs text-[#727E6E]">{l.email}</p>
+                <p className="font-medium text-[#151D19]">{l.name ?? 'Unknown'}</p>
+                <p className="text-xs text-[#5A6B62]">{l.email}</p>
               </td>
-              <td className="px-5 py-4 text-[#727E6E]">{l.ip_address}</td>
-              <td className="max-w-[260px] truncate px-5 py-4 text-[#727E6E]" title={l.user_agent}>{l.user_agent}</td>
+              <td className="px-5 py-4 text-[#5A6B62]">{l.ip_address}</td>
+              <td className="max-w-[260px] truncate px-5 py-4 text-[#5A6B62]" title={l.user_agent}>{l.user_agent}</td>
               <td className="px-5 py-4"><Badge tone={l.status === 'failed' ? 'red' : 'green'}>{l.status}</Badge></td>
-              <td className="px-5 py-4 text-[#727E6E]">{new Date(l.created_at).toLocaleString('en-PH')}</td>
+              <td className="px-5 py-4 text-[#5A6B62]">{new Date(l.created_at).toLocaleString('en-PH')}</td>
             </tr>
           ))}
         </Table>

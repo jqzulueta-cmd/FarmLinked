@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payout;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,11 +33,25 @@ class AdminController extends Controller
                 'rejected' => $rejected,
                 'logins'   => $this->has('login_activities') ? DB::table('login_activities')->whereDate('created_at', today())->count() : 0,
                 'failed'   => $this->has('login_activities') ? DB::table('login_activities')->where('status', 'failed')->whereDate('created_at', today())->count() : 0,
-                'revenue'  => $this->has('billings') ? (float) DB::table('billings')->where('status', 'paid')->sum('amount') : 0,
-                'unpaid'   => $this->has('billings') ? (float) DB::table('billings')->where('status', '!=', 'paid')->sum('amount') : 0,
+                // profit = 5% commission on paid / cash sales (refunds excluded); volume = sales those commissions came from
+                'revenue'  => (float) Payout::whereIn('status', ['released', 'collected'])->sum('commission'),
+                'unpaid'   => (float) Payout::whereIn('status', ['released', 'collected', 'commission_due'])->sum('gross'),
                 'reviews'  => $this->has('reviews') ? DB::table('reviews')->count() : 0,
                 'rating'   => $this->has('reviews') ? round((float) DB::table('reviews')->avg('rating'), 1) : 0,
             ],
+            // latest pickup orders with the seller's meet-up point
+            'pickups' => \App\Models\Payout::with(['seller', 'order.user:id,name'])
+                ->whereHas('order', fn ($q) => $q->where('fulfillment', 'pickup'))
+                ->where('status', '!=', 'awaiting_payment')->latest()->take(5)->get()
+                ->map(fn ($p) => [
+                    'id' => $p->id,
+                    'order' => 'FL-' . str_pad($p->order_id, 5, '0', STR_PAD_LEFT),
+                    'buyer' => $p->order->user?->name,
+                    'seller' => $p->seller?->name,
+                    'status' => $p->fulfillment_status,
+                    'address' => $p->seller?->pickup_address,
+                    'note' => $p->seller?->pickup_note,
+                ]),
             'recentUsers' => User::where('role', '!=', 'admin')->latest()->take(6)
                 ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
             'recentLogins' => $this->has('login_activities')
@@ -62,32 +77,9 @@ class AdminController extends Controller
         ]);
     }
 
-    public function approvals()
-    {
-        return Inertia::render('admin/approvals', [
-            'pending' => User::where('seller_status', 'pending')->latest()
-                            ->get(['id', 'name', 'email', 'created_at']),
-            'history' => User::whereIn('seller_status', ['approved', 'rejected'])->latest('updated_at')->take(10)
-                            ->get(['id', 'name', 'email', 'seller_status', 'updated_at']),
-        ]);
-    }
-
-    public function approve(User $user)
-    {
-        $user->update(['seller_status' => 'approved']);
-        // TODO: $user->notify(new SellerApproved());  <- your "you got approved" notification
-        return back();
-    }
-
-    public function reject(User $user)
-    {
-        $user->update(['seller_status' => 'rejected']);
-        return back();
-    }
-
     public function revoke(User $user)
     {
-        $user->update(['seller_status' => 'none']);
+        $user->forceFill(['role' => 'buyer', 'seller_status' => 'none'])->save();
         return back();
     }
 
@@ -99,24 +91,6 @@ class AdminController extends Controller
                     ->latest('login_activities.created_at')->take(100)
                     ->get(['login_activities.*', 'users.name', 'users.email'])
                 : [],
-        ]);
-    }
-
-    public function billings()
-    {
-        $rows = $this->has('billings')
-            ? DB::table('billings')->leftJoin('users', 'users.id', '=', 'billings.user_id')
-                ->latest('billings.created_at')->take(100)
-                ->get(['billings.*', 'users.name'])
-            : collect();
-
-        return Inertia::render('admin/billings', [
-            'billings' => $rows,
-            'totals' => [
-                'paid'    => (float) $rows->where('status', 'paid')->sum('amount'),
-                'pending' => (float) $rows->where('status', 'pending')->sum('amount'),
-                'count'   => $rows->count(),
-            ],
         ]);
     }
 

@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\BillingLog;
+use App\Models\Payout;
+use App\Support\Billing;
+use Inertia\Inertia;
+
+class PaymentAdminController extends Controller
+{
+    private function number(int $id): string
+    {
+        return 'FL-' . str_pad($id, 5, '0', STR_PAD_LEFT);
+    }
+
+    private function row(Payout $p): array
+    {
+        return [
+            'id' => $p->id,
+            'order' => $this->number($p->order_id),
+            'seller' => $p->seller?->name,
+            'buyer' => $p->order?->user?->name,
+            'fulfillment' => $p->fulfillment_status,
+            // pickup orders: the seller's meet-up point
+            'pickup' => $p->order?->fulfillment === 'pickup'
+                ? ['address' => $p->seller?->pickup_address, 'note' => $p->seller?->pickup_note]
+                : null,
+            'gross' => (float) $p->gross,
+            'commission' => (float) $p->commission,
+            'net' => (float) $p->net,
+            'mode' => $p->mode,
+            'status' => $p->status,
+            'reference' => $p->reference,
+            'when' => ($p->done_at ?? $p->created_at)->diffForHumans(),
+        ];
+    }
+
+    public function index()
+    {
+        // in progress = not yet received by the buyer, or a cash commission still owed
+        $pending = Payout::with(['seller:id,name,pickup_address,pickup_note', 'order.user:id,name'])
+            ->where(fn ($q) => $q->where('status', 'commission_due')->orWhere(fn ($q) => $q->where('status', 'released')->whereNull('received_at')))
+            ->oldest()
+            ->get()
+            ->map(fn (Payout $p) => $this->row($p));
+
+        $history = Payout::with(['seller:id,name,pickup_address,pickup_note', 'order.user:id,name'])
+            ->where(fn ($q) => $q->where('status', 'collected')->orWhere(fn ($q) => $q->where('status', 'released')->whereNotNull('received_at')))
+            ->latest('done_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (Payout $p) => $this->row($p));
+
+        return Inertia::render('admin/payments', [
+            'stats' => [
+                'volume' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('gross'),
+                'owed' => (float) Payout::where('status', 'commission_due')->sum('commission'),
+                'earned' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('commission'),
+                'inprogress' => (int) $pending->count(),
+            ],
+            'log' => BillingLog::latest('id')->limit(40)->get()->map(fn ($l) => [
+                'id' => $l->id,
+                'order' => $this->number($l->order_id),
+                'event' => $l->event,
+                'amount' => $l->amount === null ? null : (float) $l->amount,
+                'note' => $l->note,
+                'when' => $l->created_at->diffForHumans(),
+            ]),
+            'pending' => $pending,
+            'history' => $history,
+        ]);
+    }
+
+    /* Admin collected the commission from the farmer (cash orders) */
+    public function collect(Payout $payout)
+    {
+        abort_unless($payout->status === 'commission_due', 422);
+
+        $payout->update([
+            'status' => 'collected',
+            'done_at' => now(),
+        ]);
+
+        Billing::log($payout->order_id, 'commission_collected', $payout, (float) $payout->commission, null, request()->user()->id);
+
+        return back();
+    }
+}

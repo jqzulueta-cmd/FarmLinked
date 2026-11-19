@@ -1,55 +1,128 @@
-import PageHeader from '@/components/page-header';
 import AppLayout from '@/layouts/app-layout';
-import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { unitLabel } from '@/lib/units';
+import { Head, Link, router } from '@inertiajs/react';
 
 const breadcrumbs = [{ title: 'My Cart', href: '/cart' }];
 
-type Item = { id: number; name: string; farmer: string; price: number; qty: number };
+type Item = {
+    id: number;
+    product_id: number;
+    name: string;
+    photo: string | null;
+    unit: string;
+    unit_price: number;
+    max: number;
+    quantity: number;
+    kg: number;
+    subtotal: number;
+};
 
-const initial: Item[] = [];
+type Props = { items: Item[]; subtotal: number; totalKg: number; needKg: number };
 
-export default function Cart() {
-    const [items, setItems] = useState(initial);
+const fmt = (n: number) => Math.round(n * 100) / 100;
 
-    const change = (id: number, delta: number) =>
-        setItems((all) => all.map((i) => (i.id === id ? { ...i, qty: Math.max(1, i.qty + delta) } : i)));
-    const remove = (id: number) => setItems((all) => all.filter((i) => i.id !== id));
-    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+export default function Cart({ items, subtotal, totalKg, needKg }: Props) {
+    const qualifies = totalKg >= needKg;
+    const pct = Math.min(100, Math.round((totalKg / needKg) * 100));
+
+    const setQty = (item: Item, quantity: number) => {
+        if (quantity < 1 || quantity > item.max) return;
+        router.patch(`/cart/${item.id}`, { quantity }, { preserveScroll: true });
+    };
+
+    const remove = (item: Item) => router.delete(`/cart/${item.id}`, { preserveScroll: true });
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="My Cart" />
-            <div className="flex flex-col gap-4 p-4">
-                <PageHeader title="My Cart" subtitle="Review your items before placing the order." />
+            <div className="mx-auto w-full max-w-4xl p-4">
+                <h1 className="mb-4 text-2xl font-bold text-[#0D3B2E] dark:text-white">My Cart</h1>
+
                 {items.length === 0 ? (
-                    <p className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">Your cart is empty.</p>
+                    <div className="rounded-2xl border p-10 text-center">
+                        <p className="text-sm text-muted-foreground">Your cart is empty.</p>
+                        <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-[#D4F34A] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">
+                            Browse products
+                        </Link>
+                    </div>
                 ) : (
                     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+                        {/* items */}
                         <div className="flex flex-col gap-3">
-                            {items.map((i) => (
-                                <div key={i.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm">
-                                    <div>
-                                        <p className="font-bold text-[#004839] dark:text-white">{i.name}</p>
-                                        <p className="text-sm text-muted-foreground">{i.farmer} · ₱{i.price}/kg</p>
+                            {items.map((item) => (
+                                <div key={item.id} className="flex gap-3 rounded-2xl border p-3">
+                                    <Link href={`/products/${item.product_id}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
+                                        {item.photo && <img src={item.photo} alt={item.name} className="h-full w-full object-cover" />}
+                                    </Link>
+                                    <div className="flex flex-1 flex-col justify-between">
+                                        <div>
+                                            <p className="font-semibold">{item.name}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                ₱{item.unit_price.toLocaleString()} / {unitLabel(item.unit)} · {item.quantity} {unitLabel(item.unit)} = {fmt(item.kg)} kg
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <button onClick={() => setQty(item, item.quantity - 1)} className="h-7 w-7 rounded-full border hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                                                    −
+                                                </button>
+                                                <span className="w-6 text-center text-sm font-bold">{item.quantity}</span>
+                                                <button onClick={() => setQty(item, item.quantity + 1)} className="h-7 w-7 rounded-full border hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                                                    +
+                                                </button>
+                                                <button onClick={() => remove(item)} className="ml-3 text-sm text-red-600 underline">
+                                                    Remove
+                                                </button>
+                                            </div>
+                                            <p className="font-bold">₱{item.subtotal.toLocaleString()}</p>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <button onClick={() => change(i.id, -5)} className="h-8 w-8 rounded-full border font-bold">−</button>
-                                        <span className="w-16 text-center text-sm font-semibold">{i.qty} kg</span>
-                                        <button onClick={() => change(i.id, 5)} className="h-8 w-8 rounded-full border font-bold">+</button>
-                                    </div>
-                                    <p className="w-24 text-right font-bold">₱{(i.price * i.qty).toLocaleString()}</p>
-                                    <button onClick={() => remove(i.id)} className="text-sm font-semibold text-red-600 hover:underline">Remove</button>
                                 </div>
                             ))}
                         </div>
-                        <div className="h-fit rounded-2xl border p-5 shadow-sm">
-                            <h3 className="font-bold text-[#004839] dark:text-white">Order summary</h3>
-                            <div className="mt-3 flex justify-between text-sm"><span>Items</span><span>{items.length}</span></div>
-                            <div className="mt-1 flex justify-between text-lg font-bold"><span>Total</span><span>₱{total.toLocaleString()}</span></div>
-                            <p className="mt-2 text-xs text-muted-foreground">Payment is cash on delivery.</p>
-                            <button className="mt-4 w-full rounded-full bg-[#E5FB6E] py-3 text-sm font-bold text-[#004839]">Place order</button>
-                        </div>
+
+                        {/* summary + delivery qualification */}
+                        <aside className="h-fit space-y-4 rounded-2xl border p-4">
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Subtotal</span>
+                                <span className="text-lg font-bold">₱{subtotal.toLocaleString()}</span>
+                            </div>
+
+                            <div className="rounded-xl border p-3">
+                                <p className="text-sm font-semibold">Delivery requirement progress</p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="text-xl font-bold">
+                                        {fmt(totalKg)} / {needKg} kg
+                                    </p>
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                            qualifies ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                                        }`}
+                                    >
+                                        {pct}%
+                                    </span>
+                                </div>
+                                <div className="my-2 h-2 rounded-full bg-neutral-200 dark:bg-neutral-700">
+                                    <div className="h-2 rounded-full bg-green-600" style={{ width: `${pct}%` }} />
+                                </div>
+                                <p className="text-sm">{qualifies ? 'You qualify for delivery!' : `Add ${fmt(needKg - totalKg)} kg more to qualify for delivery!`}</p>
+                            </div>
+
+                            {qualifies ? (
+                                <Link href="/checkout" className="block rounded-full bg-[#D4F34A] py-3 text-center text-sm font-bold text-[#0D3B2E] hover:brightness-95">
+                                    Proceed to checkout
+                                </Link>
+                            ) : (
+                                <>
+                                    <button disabled className="w-full rounded-full bg-neutral-200 py-3 text-sm font-bold text-neutral-500 dark:bg-neutral-800">
+                                        Proceed to checkout
+                                    </button>
+                                    <Link href="/dashboard" className="block text-center text-sm font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                        Add more products
+                                    </Link>
+                                </>
+                            )}
+                        </aside>
                     </div>
                 )}
             </div>

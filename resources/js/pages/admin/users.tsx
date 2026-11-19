@@ -24,7 +24,7 @@ export default function Users({ buyers, farmers, filters }: {
             {(['buyers', 'farmers'] as const).map((t) => (
               <button key={t} onClick={() => setTab(t)}
                 className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold capitalize transition sm:flex-none ${
-                  tab === t ? 'bg-[#004839] text-[#E5FB6E]' : 'text-[#727E6E] hover:text-[#111]'}`}>
+                  tab === t ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
                 {t} ({t === 'buyers' ? buyers.length : farmers.length})
               </button>
             ))}
@@ -32,7 +32,7 @@ export default function Users({ buyers, farmers, filters }: {
           <input value={search} onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && router.get('/admin/users', { search }, { preserveState: true, replace: true })}
             placeholder="Search name or email, then Enter"
-            className="w-full rounded-xl border border-black/15 bg-white px-4 py-2 text-sm text-[#111] placeholder-black/30 focus:border-[#004839] focus:outline-none sm:w-72" />
+            className="w-full rounded-xl border border-black/15 bg-white px-4 py-2 text-sm text-[#151D19] placeholder-black/30 focus:border-[#0D3B2E] focus:outline-none sm:w-72" />
         </div>
 
         <Table head={['User', 'Type', 'Joined', '']} rows={list.length} empty={`No ${tab} found.`}>
@@ -42,8 +42,8 @@ export default function Users({ buyers, farmers, filters }: {
                 <div className="flex items-center gap-3">
                   <Avatar name={u.name} />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-[#111]">{u.name}</p>
-                    <p className="truncate text-xs text-[#727E6E]">{u.email}</p>
+                    <p className="truncate font-medium text-[#151D19]">{u.name}</p>
+                    <p className="truncate text-xs text-[#5A6B62]">{u.email}</p>
                   </div>
                 </div>
               </td>
@@ -53,7 +53,7 @@ export default function Users({ buyers, farmers, filters }: {
                   : u.seller_status === 'rejected' ? <Badge tone="red">Buyer · rejected</Badge>
                   : <Badge tone="blue">Buyer</Badge>}
               </td>
-              <td className="px-5 py-4 text-[#727E6E]">{date(u.created_at)}</td>
+              <td className="px-5 py-4 text-[#5A6B62]">{date(u.created_at)}</td>
               <td className="px-5 py-4 text-right">
                 {tab === 'farmers' && (
                   <button onClick={() => revoke(u)} className="text-xs font-medium text-red-600 hover:text-red-700">Revoke</button>

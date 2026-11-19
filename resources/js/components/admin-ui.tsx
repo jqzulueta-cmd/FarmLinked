@@ -1,23 +1,24 @@
+import AppLayout from '@/layouts/app-layout'; // the layout that holds the green FarmLinked sidebar
+import { Reveal } from '@/components/reveal';
 import { ReactNode } from 'react';
-import AppLayout from '@/layouts/app-layout'; // <- your layout that holds the green FarmLinked sidebar
 
-/** Shared look for every admin page. Change colors/spacing here and all pages follow. */
+/** Shared look for every admin page (same design as the shop: soft green canvas, white cards, forest + lime). Change it here and all pages follow. */
 
 export const btnPrimary =
-  'inline-flex items-center justify-center rounded-full bg-[#004839] px-5 py-2 text-sm font-semibold text-[#E5FB6E] transition hover:bg-[#003a2e]';
+  'inline-flex items-center justify-center rounded-full bg-[#0D3B2E] px-5 py-2 text-sm font-bold text-[#D4F34A] transition hover:bg-[#1B4E3E] active:scale-[0.98]';
 export const btnGhost =
-  'inline-flex items-center justify-center rounded-full border border-black/15 px-5 py-2 text-sm font-medium text-[#111] transition hover:bg-black/5';
+  'inline-flex items-center justify-center rounded-full border border-[#0D3B2E]/25 px-5 py-2 text-sm font-semibold text-[#0D3B2E] transition hover:bg-[#D4F34A]/20 active:scale-[0.98]';
 
 export const Page = ({ title, subtitle, action, children }: {
   title: string; subtitle?: string; action?: ReactNode; children: ReactNode;
 }) => (
   <AppLayout>
-    <div className="min-h-full w-full bg-white">
-      <div className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
+    <div className="fl-light min-h-full w-full bg-[#F3FCF4] text-[#151D19]">
+      <div className="fl-page mx-auto w-full max-w-[1320px] space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-[#111] sm:text-3xl">{title}</h1>
-            {subtitle && <p className="mt-1 text-sm text-[#727E6E]">{subtitle}</p>}
+            <h1 className="text-2xl font-bold tracking-tight text-[#00241A] sm:text-[32px] sm:leading-10">{title}</h1>
+            {subtitle && <p className="mt-1 text-sm text-[#5A6B62]">{subtitle}</p>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
@@ -27,36 +28,36 @@ export const Page = ({ title, subtitle, action, children }: {
   </AppLayout>
 );
 
-export const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-black/10 bg-white shadow-sm ${className}`}>{children}</div>
+export const Card = ({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) => (
+  <Reveal delay={delay} className={`rounded-2xl border border-[#E2E8DF] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] ${className}`}>{children}</Reveal>
 );
 
-export const Stat = ({ label, value, hint, accent = false }: {
-  label: string; value: ReactNode; hint?: string; accent?: boolean;
+export const Stat = ({ label, value, hint, accent = false, delay = 0 }: {
+  label: string; value: ReactNode; hint?: string; accent?: boolean; delay?: number;
 }) => (
-  <div className={`min-w-0 rounded-2xl border p-4 shadow-sm sm:p-5 ${
-    accent ? 'border-[#004839] bg-[#004839]' : 'border-black/10 bg-white'}`}>
-    <p className={`truncate text-xs sm:text-sm ${accent ? 'text-white/70' : 'text-[#727E6E]'}`}>{label}</p>
-    <p className={`mt-1 truncate text-2xl font-bold sm:text-3xl ${accent ? 'text-[#E5FB6E]' : 'text-[#111]'}`}>{value}</p>
-    {hint && <p className={`mt-1 truncate text-xs ${accent ? 'text-white/60' : 'text-[#727E6E]'}`}>{hint}</p>}
-  </div>
+  <Reveal delay={delay} className={`fl-card min-w-0 rounded-2xl border p-4 shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] sm:p-5 ${
+    accent ? 'border-[#0D3B2E] bg-[#0D3B2E]' : 'border-[#E2E8DF] bg-white'}`}>
+    <p className={`truncate text-xs font-semibold sm:text-sm ${accent ? 'text-white/70' : 'text-[#5A6B62]'}`}>{label}</p>
+    <p className={`font-label mt-1 truncate text-2xl font-bold tracking-tight sm:text-3xl ${accent ? 'text-[#D4F34A]' : 'text-[#00241A]'}`}>{value}</p>
+    {hint && <p className={`mt-1 truncate text-xs ${accent ? 'text-white/60' : 'text-[#5A6B62]'}`}>{hint}</p>}
+  </Reveal>
 );
 
 const tones: Record<string, string> = {
-  green: 'bg-emerald-100 text-emerald-800',
+  green: 'bg-[#D4F34A] text-[#0D3B2E]',
   amber: 'bg-amber-100 text-amber-800',
   red: 'bg-red-100 text-red-700',
-  blue: 'bg-sky-100 text-sky-800',
-  gray: 'bg-black/5 text-[#727E6E]',
+  blue: 'bg-[#E7F0E9] text-[#0D3B2E]',
+  gray: 'bg-[#EDF6EF] text-[#5A6B62]',
 };
 export const Badge = ({ tone = 'gray', children }: { tone?: keyof typeof tones; children: ReactNode }) => (
-  <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium capitalize ${tones[tone]}`}>
+  <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold capitalize ${tones[tone]}`}>
     {children}
   </span>
 );
 
 export const Avatar = ({ name }: { name?: string }) => (
-  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#004839] font-bold text-[#E5FB6E]">
+  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0D3B2E] font-bold text-[#D4F34A]">
     {(name ?? '?')[0]?.toUpperCase()}
   </div>
 );
@@ -65,13 +66,13 @@ export const Table = ({ head, empty, rows, children }: {
   head: string[]; empty: string; rows: number; children: ReactNode;
 }) => (
   <Card className="overflow-x-auto">
-    <table className="w-full min-w-[640px] text-left text-sm text-[#111]">
-      <thead className="bg-[#F6F6F4] text-xs uppercase tracking-wide text-[#727E6E]">
-        <tr>{head.map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
+    <table className="w-full min-w-[640px] text-left text-sm text-[#151D19]">
+      <thead className="bg-[#EDF6EF] text-xs font-bold tracking-wide text-[#5A6B62] uppercase">
+        <tr>{head.map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr>
       </thead>
-      <tbody className="divide-y divide-black/5">
+      <tbody className="divide-y divide-[#E2E8DF] [&>tr]:transition-colors [&>tr:hover]:bg-[#F3FCF4]">
         {rows === 0 && (
-          <tr><td colSpan={head.length} className="px-5 py-16 text-center text-[#727E6E]">{empty}</td></tr>
+          <tr><td colSpan={head.length} className="px-5 py-16 text-center text-[#5A6B62]">{empty}</td></tr>
         )}
         {children}
       </tbody>

@@ -1,0 +1,196 @@
+import { Page } from '@/components/admin-ui';
+import { directionsUrl } from '@/lib/directions';
+import { Head, router } from '@inertiajs/react';
+import { MapPin } from 'lucide-react';
+import { useEffect } from 'react';
+
+const breadcrumbs = [{ title: 'Transactions', href: '/admin/payments' }];
+
+type Payout = {
+    id: number;
+    order: string;
+    buyer: string | null;
+    seller: string | null;
+    gross: number;
+    commission: number;
+    net: number;
+    mode: 'release' | 'collect';
+    status: string;
+    fulfillment: 'pending' | 'confirmed' | 'shipped';
+    reference: string | null;
+    when: string;
+    pickup: { address: string | null; note: string | null } | null;
+};
+
+type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string };
+
+type Props = {
+    stats: { volume: number; owed: number; earned: number; inprogress: number };
+    pending: Payout[];
+    history: Payout[];
+    log: Log[];
+};
+
+const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const steps = ['pending', 'confirmed', 'shipped'];
+
+const events: Record<string, string> = {
+    order_placed: 'Order placed',
+    payment_secured: 'Payment received',
+    billing_statement: 'Billing statement',
+    seller_accepted: 'Seller accepted',
+    seller_shipped: 'Seller shipped / ready',
+    buyer_confirmed: 'Buyer confirmed receipt',
+        payout_released: 'Seller paid',
+    commission_earned: 'Commission earned',
+    commission_collected: 'Cash commission collected',
+    refund_issued: 'Buyer refunded',
+    refund_recorded: 'Cash refund recorded',
+    payout_reversed: 'Seller payment reversed',
+    commission_reversed: 'Commission reversed',
+    order_cancelled: 'Order cancelled',
+    dispute_opened: 'Dispute opened',
+    dispute_escalated: 'Dispute sent to admin',
+    dispute_refunded: 'Dispute: refunded',
+    dispute_rejected: 'Dispute: no refund',
+};
+
+function Steps({ value }: { value: string }) {
+    const at = steps.indexOf(value);
+    return (
+        <div className="flex items-center gap-1.5">
+            {steps.map((s, i) => (
+                <span key={s} className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${i <= at ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'bg-muted text-muted-foreground'}`}>
+                    {s}
+                </span>
+            ))}
+        </div>
+    );
+}
+
+export default function Payments({ stats, pending, history, log }: Props) {
+    // new transactions show up without a refresh
+    useEffect(() => {
+        const t = setInterval(() => router.reload({ only: ['stats', 'pending', 'history', 'log'] }), 15000);
+        return () => clearInterval(t);
+    }, []);
+
+    const collect = (p: Payout) => {
+        if (confirm(`Mark the ${peso(p.commission)} commission from ${p.seller} as collected?`)) {
+            router.post(`/admin/payouts/${p.id}/collect`, {}, { preserveScroll: true });
+        }
+    };
+
+    const stat = 'rounded-2xl border bg-white p-4';
+
+    return (
+        <>
+            <Head title="Transactions" />
+            <Page title="Transactions" subtitle={`Buyers pay online and the seller is paid right away. FarmLinked keeps a 5% commission on every sale. Nothing is held and nothing needs approval.`}>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-2xl border border-[#0D3B2E] bg-[#0D3B2E] p-4 text-white">
+                        <p className="text-xs text-white/70">Profit earned (5% commission)</p>
+                        <p className="text-2xl font-bold text-[#D4F34A]">{peso(stats.earned)}</p>
+                    </div>
+                    <div className={stat}>
+                        <p className="text-xs text-muted-foreground">Sales volume</p>
+                        <p className="text-2xl font-bold">{peso(stats.volume)}</p>
+                    </div>
+                    <div className={stat}>
+                        <p className="text-xs text-muted-foreground">Orders in progress</p>
+                        <p className="text-2xl font-bold">{stats.inprogress}</p>
+                    </div>
+                    <div className={stat}>
+                        <p className="text-xs text-muted-foreground">Commission owed (cash orders)</p>
+                        <p className="text-2xl font-bold">{peso(stats.owed)}</p>
+                    </div>
+                </div>
+
+                <section className="space-y-3">
+                    <h2 className="font-semibold">Orders in progress ({pending.length})</h2>
+                    {pending.length === 0 ? (
+                        <p className="rounded-2xl border bg-white p-6 text-center text-sm text-muted-foreground">Nothing in progress.</p>
+                    ) : (
+                        pending.map((p) => (
+                            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4">
+                                <div className="space-y-1.5 text-sm">
+                                    <p className="font-semibold">
+                                        {p.order} · {p.buyer ?? 'Buyer'} → {p.seller ?? 'Seller'}
+                                    </p>
+                                    <Steps value={p.fulfillment} />
+                                    <p className="text-xs text-muted-foreground">
+                                        Sale {peso(p.gross)} · commission {peso(p.commission)} · seller gets {peso(p.net)} · {p.when}
+                                    </p>
+                                    {p.pickup && (
+                                        <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                                            Pickup: {p.pickup.address ?? 'seller has not set a meet-up point'}
+                                            {p.pickup.note ? ` (${p.pickup.note})` : ''}
+                                            {p.pickup.address && (
+                                                <a href={directionsUrl(p.pickup.address)} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                                                    Get directions
+                                                </a>
+                                            )}
+                                        </p>
+                                    )}
+                                    <p className="text-xs text-muted-foreground">
+                                        {p.mode === 'release'
+                                            ? 'Paid online. The seller was paid right away and you kept the commission. Waiting for the buyer to confirm receipt.'
+                                            : 'Cash order. The seller keeps the sale and owes you the commission.'}
+                                    </p>
+                                </div>
+                                {p.mode === 'collect' && (
+                                    <button onClick={() => collect(p)} className="rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#0D3B2E] dark:border-[#D4F34A] dark:text-[#D4F34A]">
+                                        Commission collected
+                                    </button>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </section>
+
+                <section className="space-y-3">
+                    <h2 className="font-semibold">Completed</h2>
+                    {history.length === 0 ? (
+                        <p className="rounded-2xl border bg-white p-6 text-center text-sm text-muted-foreground">No completed transactions yet.</p>
+                    ) : (
+                        <ul className="divide-y rounded-2xl border bg-white">
+                            {history.map((p) => (
+                                <li key={p.id} className="flex flex-wrap justify-between gap-2 p-4 text-sm">
+                                    <span>
+                                        {p.order} · {p.seller ?? 'Seller'} · {p.status === 'released' ? `seller paid ${peso(p.net)}, you earned ${peso(p.commission)}` : `commission ${peso(p.commission)} collected`}
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {p.reference ? `${p.reference} · ` : ''}
+                                        {p.when}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+
+                <section className="space-y-3">
+                    <h2 className="font-semibold">Transaction log</h2>
+                    {log.length === 0 ? (
+                        <p className="rounded-2xl border bg-white p-6 text-center text-sm text-muted-foreground">No activity yet.</p>
+                    ) : (
+                        <ul className="divide-y rounded-2xl border bg-white text-sm">
+                            {log.map((l) => (
+                                <li key={l.id} className="flex flex-wrap items-start justify-between gap-2 p-3">
+                                    <span>
+                                        <span className="font-mono text-xs">{l.order}</span> · <span className="font-semibold">{events[l.event] ?? l.event}</span>
+                                        {l.amount !== null && <> · {peso(l.amount)}</>}
+                                        {l.note && <span className="block text-xs text-muted-foreground">{l.note}</span>}
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">{l.when}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            </Page>
+        </>
+    );
+}

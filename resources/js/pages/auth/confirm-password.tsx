@@ -1,4 +1,5 @@
 // Components
+import { PasswordInput } from '@/components/password-input';
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
@@ -33,9 +34,9 @@ export default function ConfirmPassword() {
                 <div className="space-y-6">
                     <div className="grid gap-2">
                         <Label htmlFor="password">Password</Label>
-                        <Input
+                        <PasswordInput
                             id="password"
-                            type="password"
+                            
                             name="password"
                             placeholder="Password"
                             autoComplete="current-password"

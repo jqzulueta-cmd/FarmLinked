@@ -20,7 +20,7 @@ export default function Reviews({ reviews, average }: { reviews: any[]; average:
 
         <div className="grid gap-4 md:grid-cols-2">
           {reviews.length === 0 && (
-            <Card className="col-span-full p-12 text-center text-[#727E6E]">No reviews yet.</Card>
+            <Card className="col-span-full p-12 text-center text-[#5A6B62]">No reviews yet.</Card>
           )}
           {reviews.map((r) => (
             <Card key={r.id} className={`space-y-3 p-5 ${r.is_hidden ? 'opacity-60' : ''}`}>
@@ -28,12 +28,12 @@ export default function Reviews({ reviews, average }: { reviews: any[]; average:
                 <Stars n={r.rating} />
                 {r.is_hidden ? <Badge tone="gray">Hidden</Badge> : <Badge tone="green">Visible</Badge>}
               </div>
-              <p className="text-sm text-[#111]/80">{r.comment}</p>
-              <p className="text-xs text-[#727E6E]">
-                {r.reviewer ?? 'Unknown'} → <span className="text-[#111]">{r.farmer ?? 'Unknown'}</span> · {date(r.created_at)}
+              <p className="text-sm text-[#151D19]/80">{r.comment}</p>
+              <p className="text-xs text-[#5A6B62]">
+                {r.reviewer ?? 'Unknown'} → <span className="text-[#151D19]">{r.farmer ?? 'Unknown'}</span> · {date(r.created_at)}
               </p>
               <div className="flex gap-4 text-xs font-medium">
-                <button onClick={() => post(`/admin/reviews/${r.id}/toggle`)} className="text-[#004839] hover:underline">
+                <button onClick={() => post(`/admin/reviews/${r.id}/toggle`)} className="text-[#0D3B2E] hover:underline">
                   {r.is_hidden ? 'Show' : 'Hide'}
                 </button>
                 <button onClick={() => confirm('Delete this review?') && router.delete(`/admin/reviews/${r.id}`, { preserveScroll: true })}

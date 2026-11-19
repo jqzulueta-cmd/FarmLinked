@@ -23,7 +23,7 @@ export default function DeliveryTracking() {
                     <div key={d.id} className="rounded-2xl border p-5 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p className="font-bold text-[#004839] dark:text-white">{d.id}</p>
+                                <p className="font-bold text-[#0D3B2E] dark:text-white">{d.id}</p>
                                 <p className="text-sm text-muted-foreground">{d.item}</p>
                             </div>
                             <div className="flex items-center gap-3">
@@ -34,7 +34,7 @@ export default function DeliveryTracking() {
                         <ol className="mt-5 grid grid-cols-4 gap-2">
                             {steps.map((s, i) => (
                                 <li key={s} className="flex flex-col items-center gap-2 text-center">
-                                    <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${i <= d.step ? 'bg-[#004839] text-[#E5FB6E]' : 'bg-neutral-200 text-neutral-500'}`}>
+                                    <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${i <= d.step ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'bg-neutral-200 text-neutral-500'}`}>
                                         {i <= d.step ? '✓' : i + 1}
                                     </span>
                                     <span className={`text-xs ${i <= d.step ? 'font-semibold' : 'text-muted-foreground'}`}>{s}</span>

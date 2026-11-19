@@ -7,8 +7,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Space Grotesk', ui-monospace, monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -78,24 +79,24 @@
 
 :root {
     --background: hsl(0, 0%, 100%);
-    --foreground: hsl(0, 0%, 3.9%);
+    --foreground: #151d19;
     --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(0, 0%, 3.9%);
     --popover: hsl(0, 0%, 100%);
     --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: hsl(0, 0%, 9%);
+    --primary: #0d3b2e;
     --primary-foreground: hsl(0, 0%, 98%);
-    --secondary: hsl(0, 0%, 96.1%);
+    --secondary: #e7f0e9;
     --secondary-foreground: hsl(0, 0%, 9%);
-    --muted: hsl(0, 0%, 96.1%);
-    --muted-foreground: hsl(0, 0%, 45.1%);
-    --accent: hsl(0, 0%, 96.1%);
+    --muted: #edf6ef;
+    --muted-foreground: #5a6b62;
+    --accent: #e7f0e9;
     --accent-foreground: hsl(0, 0%, 9%);
     --destructive: hsl(0, 84.2%, 60.2%);
     --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 92.8%);
-    --input: hsl(0, 0%, 89.8%);
-    --ring: hsl(0, 0%, 3.9%);
+    --border: #e2e8df;
+    --input: #d1d9ce;
+    --ring: #0d3b2e;
     --chart-1: hsl(12, 76%, 61%);
     --chart-2: hsl(173, 58%, 39%);
     --chart-3: hsl(197, 37%, 24%);
@@ -155,43 +156,59 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+    }
 }
 
-/* Always-white admin canvas (keeps the sidebar toggle, sidebar stays green) */
-:root,
-.dark {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --border: oklch(0.92 0 0);
-  --input: oklch(0.92 0 0);
+
+/* native inputs, selects and scrollbars follow the theme */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+/* printed receipts: zero page margin also hides the browser header and footer (date, URL); the receipt adds its own padding */
+@page { margin: 0; }
+
+/* respect "reduce motion": scroll-reveal content is simply shown */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; translate: none !important; scale: none !important; transition: none !important; }
 }
 
-html,
-html.dark {
-  color-scheme: light;
-  background-color: #fff;
+/* landing motion: floating cards and the hero underline. All of it is switched off for reduced motion. */
+@keyframes fl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes fl-draw { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
+.fl-floaty { animation: fl-float 6s ease-in-out infinite; }
+.fl-draw { stroke-dasharray: 300; stroke-dashoffset: 300; animation: fl-draw 1.1s 0.5s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .fl-floaty { animation: none; }
+  .fl-draw { animation: none; stroke-dashoffset: 0; }
+  [data-reveal-bar] > div { transform: none !important; transition: none !important; }
 }
 
-body {
-  background-color: #fff;
+/* shop look: soft lift on cards, and a short fade-in when you move between pages */
+.fl-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.fl-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -6px rgba(13, 59, 46, 0.12); }
+@keyframes fl-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fl-page { animation: fl-page 0.35s ease-out both; }
+.font-label { font-family: var(--font-label); }
+@media (prefers-reduced-motion: reduce) {
+  .fl-card { transition: none; }
+  .fl-card:hover { transform: none; }
+  .fl-page { animation: none; }
 }
 
-/* Remove the dark frame around the sidebar + content */
-:root,
-.dark {
-  --sidebar: oklch(1 0 0);
-  --sidebar-border: oklch(0.92 0 0);
-}
-
-[data-slot="sidebar-wrapper"],
-.group\/sidebar-wrapper {
-  background-color: #fff !important;
+/* admin pages are always light: pin the light tokens on the page wrapper so they stay readable when the app theme is dark */
+.fl-light {
+  --foreground: #151d19;
+  --muted-foreground: #5a6b62;
+  --muted: #edf6ef;
+  --border: #e2e8df;
+  --input: #d1d9ce;
+  --accent: #e7f0e9;
+  --background: #f3fcf4;
+  color: #151d19;
 }

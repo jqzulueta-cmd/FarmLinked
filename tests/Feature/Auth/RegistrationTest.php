@@ -25,7 +25,10 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        // by design: signing up does not log you in, you land on the login page with a message
+        $this->assertGuest();
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+        $response->assertRedirect(route('login', absolute: false));
+        $response->assertSessionHas('status', 'Account created! Please log in.');
     }
 }

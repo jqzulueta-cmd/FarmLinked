@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { PasswordInput } from '@/components/password-input';
 import { FormEventHandler, useRef } from 'react';
 
 // Components...
@@ -56,9 +57,9 @@ export default function DeleteUser() {
                                     Password
                                 </Label>
 
-                                <Input
+                                <PasswordInput
                                     id="password"
-                                    type="password"
+                                    
                                     name="password"
                                     ref={passwordInput}
                                     value={data.password}

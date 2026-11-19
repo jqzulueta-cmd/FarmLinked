@@ -1,8 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
+import Logo from '@/components/logo';
 import { type CSSProperties, type PropsWithChildren } from 'react';
 
 const BRAND = 'FarmLinked';
-const LOGO = '/images/logo.png';
 const MONO = "'DM Mono', ui-monospace, monospace";
 
 /* Re-maps the shadcn color tokens inside this layout only, so every
@@ -13,26 +13,26 @@ const theme = {
     '--foreground': '#111111',
     '--card': '#FFFFFF',
     '--card-foreground': '#111111',
-    '--primary': '#004839',
-    '--primary-foreground': '#E5FB6E',
+    '--primary': '#0D3B2E',
+    '--primary-foreground': '#D4F34A',
     '--secondary': '#F6F6F4',
     '--secondary-foreground': '#111111',
     '--muted': '#F6F6F4',
     '--muted-foreground': '#727E6E',
     '--border': 'rgba(17,17,17,0.12)',
     '--input': 'rgba(17,17,17,0.12)',
-    '--ring': '#004839',
+    '--ring': '#0D3B2E',
     '--color-background': '#FFFFFF',
     '--color-foreground': '#111111',
-    '--color-primary': '#004839',
-    '--color-primary-foreground': '#E5FB6E',
+    '--color-primary': '#0D3B2E',
+    '--color-primary-foreground': '#D4F34A',
     '--color-secondary': '#F6F6F4',
     '--color-secondary-foreground': '#111111',
     '--color-muted': '#F6F6F4',
     '--color-muted-foreground': '#727E6E',
     '--color-border': 'rgba(17,17,17,0.12)',
     '--color-input': 'rgba(17,17,17,0.12)',
-    '--color-ring': '#004839',
+    '--color-ring': '#0D3B2E',
     fontFamily: "'Figtree', system-ui, sans-serif",
 } as CSSProperties;
 
@@ -61,7 +61,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                     }
                     .fl-auth input:not([type="checkbox"]):focus-visible {
                         background: #fff;
-                        border-color: #004839;
+                        border-color: #0D3B2E;
                     }
                     .fl-auth form button:not([role="checkbox"]):not(.underline) {
                         height: 2.9rem;
@@ -111,31 +111,31 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                 {/* ───────── LEFT / TOP: welcome panel ───────── */}
                 <section
                     className="relative flex flex-col overflow-hidden px-6 pt-6 pb-24 text-white sm:px-10 lg:min-h-screen lg:w-[48%] lg:px-14 lg:pt-10 lg:pb-10"
-                    style={{ background: 'linear-gradient(160deg, #005a47 0%, #004839 55%, #00352a 100%)' }}
+                    style={{ background: 'linear-gradient(160deg, #005a47 0%, #0D3B2E 55%, #00352a 100%)' }}
                 >
                     {/* lime glows + floating rings */}
-                    <div className="pointer-events-none absolute -top-16 -left-16 h-72 w-72 rounded-full bg-[#E5FB6E]/25 blur-3xl" aria-hidden="true" />
+                    <div className="pointer-events-none absolute -top-16 -left-16 h-72 w-72 rounded-full bg-[#D4F34A]/25 blur-3xl" aria-hidden="true" />
                     <div className="pointer-events-none absolute right-10 bottom-24 h-64 w-64 rounded-full bg-[#727E6E]/40 blur-3xl" aria-hidden="true" />
-                    <div className="fl-float pointer-events-none absolute top-1/3 right-[18%] hidden h-24 w-24 rounded-full border border-[#E5FB6E]/30 lg:block" aria-hidden="true" />
-                    <div className="fl-float-slow pointer-events-none absolute bottom-[30%] left-[10%] hidden h-14 w-14 rounded-full bg-[#E5FB6E]/15 lg:block" aria-hidden="true" />
+                    <div className="fl-float pointer-events-none absolute top-1/3 right-[18%] hidden h-24 w-24 rounded-full border border-[#D4F34A]/30 lg:block" aria-hidden="true" />
+                    <div className="fl-float-slow pointer-events-none absolute bottom-[30%] left-[10%] hidden h-14 w-14 rounded-full bg-[#D4F34A]/15 lg:block" aria-hidden="true" />
 
                     {/* logo — top only */}
                     <header className="relative z-10">
-                        <Link href="/" className="inline-flex items-center rounded-full bg-white px-4 py-2 shadow-lg" aria-label={BRAND}>
-                            <img src={LOGO} alt={BRAND} className="h-5 w-auto sm:h-6" />
+                        <Link href="/" className="inline-flex items-center" aria-label={BRAND}>
+                            <Logo tone="light" />
                         </Link>
                     </header>
 
                     {/* words */}
                     <div className="relative z-10 flex flex-1 flex-col items-center justify-center py-10 text-center lg:items-start lg:text-left">
-                        <p className="fl-rise mb-4 flex items-center gap-2 text-[11px] tracking-[0.18em] text-[#E5FB6E] uppercase" style={{ fontFamily: MONO }}>
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#E5FB6E]" />
+                        <p className="fl-rise mb-4 flex items-center gap-2 text-[11px] tracking-[0.18em] text-[#D4F34A] uppercase" style={{ fontFamily: MONO }}>
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#D4F34A]" />
                             Welcome to
                         </p>
                         <h2 className="fl-rise fl-rise-2 text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl" style={{ letterSpacing: '-0.04em' }}>
                             From the field,
                             <br />
-                            <span className="text-[#E5FB6E]">straight to market.</span>
+                            <span className="text-[#D4F34A]">straight to market.</span>
                         </h2>
                         <p className="fl-rise fl-rise-3 mt-5 max-w-sm text-sm leading-relaxed text-white/70 sm:text-base">
                             {BRAND} connects local farmers and buyers, so fresh produce finds its way to the people who need it — fairly, simply and fast.
@@ -154,7 +154,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         aria-hidden="true"
                     >
                         <path d="M100 0V800H34C-4 740 62 700 30 640C-2 580 56 520 24 460C-8 400 50 340 20 280C-10 220 46 160 22 100C8 60 40 30 30 0Z" fill="#727E6E" opacity="0.55" />
-                        <path d="M100 0V800H48C10 740 76 700 44 640C12 580 70 520 38 460C6 400 64 340 34 280C4 220 60 160 36 100C22 60 54 30 44 0Z" fill="#E5FB6E" opacity="0.8" />
+                        <path d="M100 0V800H48C10 740 76 700 44 640C12 580 70 520 38 460C6 400 64 340 34 280C4 220 60 160 36 100C22 60 54 30 44 0Z" fill="#D4F34A" opacity="0.8" />
                         <path d="M100 0V800H62C24 740 90 700 58 640C26 580 84 520 52 460C20 400 78 340 48 280C18 220 74 160 50 100C36 60 68 30 58 0Z" fill="#FFFFFF" />
                     </svg>
 
@@ -166,7 +166,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         aria-hidden="true"
                     >
                         <path d="M0 100V48C90 14 150 78 250 50S420 6 540 46S720 74 800 34V100Z" fill="#727E6E" opacity="0.55" />
-                        <path d="M0 100V62C100 30 170 88 270 62S430 24 550 60S720 86 800 52V100Z" fill="#E5FB6E" opacity="0.8" />
+                        <path d="M0 100V62C100 30 170 88 270 62S430 24 550 60S720 86 800 52V100Z" fill="#D4F34A" opacity="0.8" />
                         <path d="M0 100V76C110 50 190 98 290 76S440 44 560 74S730 96 800 70V100Z" fill="#FFFFFF" />
                     </svg>
                 </section>
@@ -176,7 +176,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                     <div className="hidden justify-end px-10 pt-8 lg:flex">
                         <Link
                             href="/"
-                            className="rounded-full bg-[#F6F6F4] px-5 py-2.5 text-[11px] tracking-[0.14em] text-[#004839] uppercase hover:bg-[#E5FB6E]/60"
+                            className="rounded-full bg-[#F6F6F4] px-5 py-2.5 text-[11px] tracking-[0.14em] text-[#0D3B2E] uppercase hover:bg-[#D4F34A]/60"
                             style={{ fontFamily: MONO }}
                         >
                             Back to home
@@ -190,7 +190,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                                     {title}
                                 </h1>
                                 {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 max-lg:mx-auto">{description}</p>}
-                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#E5FB6E] max-lg:mx-auto" />
+                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#D4F34A] max-lg:mx-auto" />
                             </div>
 
                             {children}

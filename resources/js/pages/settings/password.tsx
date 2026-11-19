@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PasswordInput } from '@/components/password-input';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { type BreadcrumbItem } from '@/types';
@@ -60,12 +61,12 @@ export default function Password() {
                         <div className="grid gap-2">
                             <Label htmlFor="current_password">Current password</Label>
 
-                            <Input
+                            <PasswordInput
                                 id="current_password"
                                 ref={currentPasswordInput}
                                 value={data.current_password}
                                 onChange={(e) => setData('current_password', e.target.value)}
-                                type="password"
+                                
                                 className="mt-1 block w-full"
                                 autoComplete="current-password"
                                 placeholder="Current password"
@@ -77,12 +78,12 @@ export default function Password() {
                         <div className="grid gap-2">
                             <Label htmlFor="password">New password</Label>
 
-                            <Input
+                            <PasswordInput
                                 id="password"
                                 ref={passwordInput}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                type="password"
+                                
                                 className="mt-1 block w-full"
                                 autoComplete="new-password"
                                 placeholder="New password"
@@ -94,11 +95,11 @@ export default function Password() {
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">Confirm password</Label>
 
-                            <Input
+                            <PasswordInput
                                 id="password_confirmation"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                type="password"
+                                
                                 className="mt-1 block w-full"
                                 autoComplete="new-password"
                                 placeholder="Confirm password"

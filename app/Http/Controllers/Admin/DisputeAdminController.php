@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Dispute;
+use App\Support\Refunds;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class DisputeAdminController extends Controller
+{
+    public function index()
+    {
+        $rows = Dispute::with(['buyer:id,name', 'seller:id,name', 'payout'])->latest()->limit(100)->get()->map(fn (Dispute $d) => [
+            'id' => $d->id,
+            'order' => 'FL-' . str_pad($d->order_id, 5, '0', STR_PAD_LEFT),
+            'buyer' => $d->buyer?->name,
+            'seller' => $d->seller?->name,
+            'amount' => (float) $d->payout->gross,
+            'reason' => Dispute::REASONS[$d->reason] ?? $d->reason,
+            'details' => $d->details,
+            'status' => $d->status,
+            'seller_response' => $d->seller_response,
+            'resolution_note' => $d->resolution_note,
+            'resolved_by' => $d->resolved_by,
+            'when' => $d->created_at->diffForHumans(),
+        ]);
+
+        return Inertia::render('admin/disputes', ['disputes' => $rows]);
+    }
+
+    /* Admin decides: refund the buyer, or reject the report. Works on open and escalated reports. */
+    public function resolve(Request $request, Dispute $dispute)
+    {
+        abort_unless($dispute->isActive(), 422);
+
+        $data = $request->validate([
+            'outcome' => ['required', 'in:refund,reject'],
+            'note' => ['required', 'string', 'max:1000'],
+        ]);
+
+        Refunds::resolve($dispute, $data['outcome'], 'admin', $request->user()->id, $data['note']);
+
+        return back();
+    }
+}

@@ -20,7 +20,7 @@ export default function PreOrders() {
                 <PageHeader title="My Pre-orders" subtitle="Crops you reserved before harvest." />
                 <div className="overflow-x-auto rounded-2xl border">
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-[#004839] text-white">
+                        <thead className="bg-[#0D3B2E] text-white">
                             <tr>
                                 <th className="px-4 py-3">Pre-order</th>
                                 <th className="px-4 py-3">Crop</th>

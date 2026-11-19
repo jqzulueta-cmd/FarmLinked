@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import { PasswordInput } from '@/components/password-input';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -10,11 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 
-interface LoginForm {
+type LoginForm = {
     email: string;
     password: string;
     remember: boolean;
-}
+};
 
 interface LoginProps {
     status?: string;
@@ -39,7 +40,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         <AuthLayout title="Log in to your account" description="Enter your email and password below to log in">
             <Head title="Log in" />
 
-            {status && <div className="mb-5 rounded-xl bg-[#E5FB6E]/50 px-4 py-3 text-center text-sm font-medium text-[#004839]">{status}</div>}
+            {status && <div className="mb-5 rounded-xl bg-[#D4F34A]/50 px-4 py-3 text-center text-sm font-medium text-[#0D3B2E]">{status}</div>}
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
@@ -61,9 +62,9 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                     <div className="grid gap-2">
                         <Label htmlFor="password">Password</Label>
-                        <Input
+                        <PasswordInput
                             id="password"
-                            type="password"
+                            
                             required
                             tabIndex={2}
                             autoComplete="current-password"
