@@ -1,3 +1,4 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import NotificationsBell from '@/components/notifications-bell';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -11,7 +12,8 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 <SidebarTrigger className="h-9 w-9 rounded-xl border border-[#D5DDD8] bg-white text-[#0D3B2E] hover:bg-[#E8F5EE] hover:text-[#0D3B2E] dark:border-neutral-700 dark:bg-neutral-900 dark:text-[#D4F34A] dark:hover:bg-neutral-800" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            <NotificationsBell className="ml-auto rounded-xl border border-[#D5DDD8] bg-white px-3 py-2.5 text-[#0D3B2E] hover:bg-[#E8F5EE] dark:border-neutral-700 dark:bg-neutral-900 dark:text-[#D4F34A] dark:hover:bg-neutral-800" />
+            <AppearanceToggleDropdown className="ml-auto [&_button]:h-[42px] [&_button]:w-[42px] [&_button]:rounded-xl [&_button]:border [&_button]:border-[#D5DDD8] [&_button]:bg-white [&_button]:text-[#0D3B2E] [&_button]:hover:bg-[#E8F5EE] [&_button]:hover:text-[#0D3B2E] dark:[&_button]:border-neutral-700 dark:[&_button]:bg-neutral-900 dark:[&_button]:text-[#D4F34A] dark:[&_button]:hover:bg-neutral-800" />
+            <NotificationsBell className="rounded-xl border border-[#D5DDD8] bg-white px-3 py-2.5 text-[#0D3B2E] hover:bg-[#E8F5EE] dark:border-neutral-700 dark:bg-neutral-900 dark:text-[#D4F34A] dark:hover:bg-neutral-800" />
         </header>
     );
 }
