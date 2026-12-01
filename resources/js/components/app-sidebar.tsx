@@ -62,11 +62,14 @@ const sidebarTheme = `
     }
 
     [data-sidebar="sidebar"] {
-        position: relative;
         overflow: hidden;
         background: linear-gradient(170deg, #0D3B2E 0%, #0a2f25 55%, #00241A 100%);
         font-family: 'Manrope', system-ui, sans-serif;
         color: #fff;
+    }
+    /* anchors the decorations; the phone slide-out panel must keep its own fixed position */
+    [data-sidebar="sidebar"]:not([data-mobile="true"]) {
+        position: relative;
     }
 
     /* slim scrollbar so it is clear the list scrolls on very short screens */

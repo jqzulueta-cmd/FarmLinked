@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './dark.css';
 
 @plugin 'tailwindcss-animate';
 
@@ -92,7 +93,7 @@
     --muted-foreground: #5a6b62;
     --accent: #e7f0e9;
     --accent-foreground: hsl(0, 0%, 9%);
-    --destructive: hsl(0, 84.2%, 60.2%);
+    --destructive: #dc2626;
     --destructive-foreground: hsl(0, 0%, 98%);
     --border: #e2e8df;
     --input: #d1d9ce;
@@ -128,7 +129,7 @@
     --muted-foreground: hsl(0, 0%, 63.9%);
     --accent: hsl(0, 0%, 14.9%);
     --accent-foreground: hsl(0, 0%, 98%);
-    --destructive: hsl(0, 84%, 60%);
+    --destructive: #dc2626;
     --destructive-foreground: hsl(0, 0%, 98%);
     --border: hsl(0, 0%, 14.9%);
     --input: hsl(0, 0%, 14.9%);
@@ -226,7 +227,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, currentCol
   .fl-page { animation: none; }
 }
 
-/* admin pages are always light: pin the light tokens on the page wrapper so they stay readable when the app theme is dark */
+/* admin pages pin the light tokens on the page wrapper; dark.css swaps them when dark mode is on */
 .fl-light {
   --foreground: #151d19;
   --muted-foreground: #5a6b62;
