@@ -3,13 +3,15 @@
 namespace App\Support;
 
 use App\Models\BillingLog;
+use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Payout;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Money flow: the buyer pays online -> the seller's net is paid out right away and the commission is FarmLinked's profit.
- * Nothing is held and nobody approves anything. The buyer's "received" click only completes the order.
+ * Money flow: the buyer pays online -> FarmLinked HOLDS the money -> the buyer confirms receipt -> the money is released
+ * (seller gets the net, FarmLinked keeps the commission). If the buyer files a report, the money stays held until it is decided.
  */
 class Billing
 {
@@ -25,17 +27,30 @@ class Billing
         ]);
     }
 
-    /** Online payment received: log it, write the billing statement, pay every seller their net and book the commission. */
+    /** Online payment received: log it, write the billing statement, and hold every seller's share. */
     public static function paymentSecured(Order $order, ?int $actorId): void
     {
         self::log($order, 'payment_secured', null, (float) $order->total, $order->payment_reference, $actorId);
         self::statements($order);
 
         foreach ($order->payouts as $p) {
-            $p->update(['status' => 'released', 'reference' => 'PAYOUT-' . strtoupper(Str::random(8)), 'done_at' => now()]);
-            self::log($order, 'payout_released', $p, (float) $p->net, $p->reference);
-            self::log($order, 'commission_earned', $p, (float) $p->commission);
+            $p->update(['status' => 'holding']);
+            self::log($order, 'payment_held', $p, (float) $p->gross);
         }
+    }
+
+    /** Pay the seller their net and book the commission. Only held money can be released. */
+    public static function release(Payout $p, ?int $actorId = null): bool
+    {
+        if ($p->status !== 'holding') {
+            return false;
+        }
+
+        $p->update(['status' => 'released', 'reference' => 'PAYOUT-' . strtoupper(Str::random(8)), 'done_at' => now()]);
+        self::log($p->order_id, 'payout_released', $p, (float) $p->net, $p->reference, $actorId);
+        self::log($p->order_id, 'commission_earned', $p, (float) $p->commission);
+
+        return true;
     }
 
     /** Automatic billing breakdown: one line per seller with sale, commission and seller net. */
@@ -47,16 +62,24 @@ class Billing
         }
     }
 
-    /** Buyer confirmed the order arrived (completes it; no money moves here). */
+    /** Buyer confirmed the order arrived: completes it and releases the held money, unless a report is still open. */
     public static function receive(Payout $p, ?int $actorId = null): bool
     {
-        if ($p->received_at || $p->fulfillment_status !== 'shipped') {
-            return false;
-        }
+        // row lock: a double click sends two requests at once, and only one may confirm and release
+        return DB::transaction(function () use ($p, $actorId) {
+            $p = Payout::lockForUpdate()->findOrFail($p->id);
+            if ($p->received_at || $p->fulfillment_status !== 'shipped' || $p->status === 'refunded') {
+                return false;
+            }
 
-        $p->update(['received_at' => now()]);
-        self::log($p->order_id, 'buyer_confirmed', $p, null, null, $actorId);
+            $p->update(['received_at' => now()]);
+            self::log($p->order_id, 'buyer_confirmed', $p, null, null, $actorId);
 
-        return true;
+            if (Dispute::where('payout_id', $p->id)->whereIn('status', ['open', 'escalated'])->doesntExist()) {
+                self::release($p, $actorId);
+            }
+
+            return true;
+        });
     }
 }

@@ -1,14 +1,31 @@
+import { notify } from '@/lib/ask';
 import OnboardingModal from '@/components/onboarding-modal';
+import WebsiteReview from '@/components/website-review';
 import { Reveal } from '@/components/reveal';
 import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import ProductPlaceholder from '@/components/product-placeholder';
 import { Stars } from '@/components/stars';
-import { ArrowRight, CalendarDays, Heart, Search, Store } from 'lucide-react';
-import { useState } from 'react';
+import { Apple, ArrowRight, CalendarDays, Carrot, ChevronLeft, ChevronRight, Drumstick, Egg, Fish, Heart, LayoutGrid, Leaf, Milk, Package, Sprout, Store, Wheat, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 const breadcrumbs = [{ title: 'Home', href: '/dashboard' }];
+const PER_PAGE = 9; // fills the three columns evenly
+// one small icon per category; anything new gets the sprout
+const CATEGORY_ICONS: Record<string, typeof Sprout> = {
+    All: LayoutGrid,
+    Fruits: Apple,
+    Vegetables: Carrot,
+    'Rice and Grains': Wheat,
+    'Meat and Poultry': Drumstick,
+    'Fish and Seafood': Fish,
+    'Dairy Products': Milk,
+    Eggs: Egg,
+    'Herbs and Spices': Leaf,
+    'Seeds and Seedlings': Sprout,
+    'Farm Supplies': Package,
+};
 
 type Product = {
     id: number;
@@ -19,6 +36,10 @@ type Product = {
     unit: string;
     stock: number;
     harvest_date: string | null;
+    preorder: string | null;
+    harvest_sort: string | null;
+    reserved_qty: number;
+    reserved_pct: number;
     photo: string | null;
     farmer: string | null;
     posted: string;
@@ -33,12 +54,14 @@ type Props = {
     products: Product[];
     sellerStatus: 'pending' | 'approved' | 'rejected' | null;
     rejectionNote: string | null;
+    canRateSite: boolean;
+    siteReview: { rating: number; comment: string | null } | null;
 };
 
 /* TOP BANNER: the Sell card (changes with the seller status) */
 function SellBanner({ status, note }: { status: Props['sellerStatus']; note: string | null }) {
     let title = 'Want to sell your harvest?';
-    let text = 'You need a valid ID, your farm name and address, the crops you grow, and (optional) a photo of your farm. An admin reviews every application.';
+    let text = 'You need a valid ID, your farm address, what you plan to sell, and (optional) a photo of your farm. An admin reviews every application.';
     let href = '/sell/apply';
     let button = 'Sell';
 
@@ -58,8 +81,8 @@ function SellBanner({ status, note }: { status: Props['sellerStatus']; note: str
     }
 
     return (
-        <section className="flex flex-wrap items-center gap-4 rounded-[20px] bg-[#0D3B2E] px-5 py-4 text-white shadow-sm sm:px-6">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#D4F34A]/15 text-[#D4F34A]">
+        <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#0D3B2E] px-5 py-4 text-white shadow-sm sm:px-6">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4F34A]/15 text-[#D4F34A]">
                 <Store className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-[16rem] flex-1">
@@ -82,9 +105,9 @@ function Post({ p }: { p: Product }) {
     const farmer = p.farmer ?? 'Farmer';
 
     return (
-        <article className="fl-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E8DF] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] dark:border-white/10 dark:bg-neutral-900">
+        <article className="fl-card fl-panel group relative flex h-full flex-col overflow-hidden">
             {/* Photo (or a friendly placeholder) with the category tag */}
-            <Link href={`/products/${p.id}`} aria-label={`View ${p.name}`} className="relative block h-44 shrink-0 bg-[#E6EFE1] dark:bg-neutral-800">
+            <Link href={`/products/${p.id}`} aria-label={`View ${p.name}`} className="relative block aspect-[4/3] shrink-0 overflow-hidden bg-[#E6EFE1] dark:bg-neutral-800">
                 {p.photo ? (
                     <img src={p.photo} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 ) : (
@@ -105,10 +128,10 @@ function Post({ p }: { p: Product }) {
                 <Heart className={`h-4 w-4 ${p.wished ? 'fill-red-600 text-red-600' : 'text-neutral-600'}`} aria-hidden="true" />
             </button>
 
-            <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex flex-1 flex-col gap-2.5 p-4">
                 {/* Who posted it */}
                 <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-xs font-bold text-[#0D3B2E]">
                         {farmer.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -125,19 +148,34 @@ function Post({ p }: { p: Product }) {
                             <Stars value={p.rating} /> {p.rating} ({p.reviews})
                         </p>
                     )}
-                    {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>}
+                    {p.description && <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{p.description}</p>}
                 </div>
 
                 {p.harvest_date && (
-                    <p className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <p className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${p.preorder ? 'bg-amber-100 text-amber-800' : 'bg-[#E7F4E9] text-[#0D3B2E]'}`}>
                         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-                        Harvest: {p.harvest_date}
+                        {p.preorder ? `Pre-order · ready on ${p.preorder}` : `Harvest: ${p.harvest_date}`}
                     </p>
+                )}
+
+                {/* pre-orders: how much of the coming harvest is already taken */}
+                {p.preorder && (
+                    <div>
+                        <div className="flex justify-between gap-2 text-xs">
+                            <span className="text-muted-foreground">
+                                {p.reserved_qty} {unitLabel(p.unit)} pre-ordered
+                            </span>
+                            <span className="font-bold text-[#0D3B2E] dark:text-[#D4F34A]">{p.reserved_pct}% reserved</span>
+                        </div>
+                        <div role="progressbar" aria-label="Reserved" aria-valuenow={p.reserved_pct} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#E7F4E9] dark:bg-white/10">
+                            <div className="h-full rounded-full bg-[#2F8F4E]" style={{ width: `${p.reserved_pct}%` }} />
+                        </div>
+                    </div>
                 )}
 
                 {/* Price, stock and button */}
                 <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                    <p className="font-label text-[26px] leading-none font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">
+                    <p className="font-label text-[22px] leading-none font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">
                         ₱{p.price.toLocaleString()}
                         <span className="ml-1 text-sm font-normal text-muted-foreground">/ {unitLabel(p.unit)}</span>
                     </p>
@@ -145,7 +183,7 @@ function Post({ p }: { p: Product }) {
                 </div>
 
                 {p.mine ? (
-                    <Link href="/farmer/products" className="flex h-11 items-center justify-center rounded-lg border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#D4F34A] dark:text-[#D4F34A]">
+                    <Link href="/farmer/products" className="flex h-11 items-center justify-center rounded-xl border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#D4F34A] dark:text-[#D4F34A]">
                         Your product · Manage
                     </Link>
                 ) : (
@@ -155,7 +193,7 @@ function Post({ p }: { p: Product }) {
                             router.post(
                                 '/cart',
                                 { product_id: p.id, unit: p.unit, quantity: 1, next: 'cart' },
-                                { preserveScroll: true, onError: (e) => alert(e.quantity ?? 'Could not add to cart.') },
+                                { preserveScroll: true, onError: (e) => void notify(e.quantity ?? 'Could not add to cart.') },
                             )
                         }
                         className="flex h-11 items-center justify-center rounded-xl bg-[#0D3B2E] text-sm font-bold text-white transition hover:bg-[#1B4E3E] active:scale-[0.98]"
@@ -168,99 +206,217 @@ function Post({ p }: { p: Product }) {
     );
 }
 
-export default function Dashboard({ products, sellerStatus, rejectionNote }: Props) {
+export default function Dashboard({ products, sellerStatus, rejectionNote, canRateSite, siteReview }: Props) {
     const [category, setCategory] = useState('All');
-    const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+    const query = new URLSearchParams(usePage().url.split('?')[1]).get('q') ?? ''; // typed in the top bar
     const [sort, setSort] = useState('newest');
+    const [ready, setReady] = useState(true);
+    const [preorder, setPreorder] = useState(true);
+    const [page, setPage] = useState(1);
+    const [maxPrice, setMaxPrice] = useState<number | null>(null); // null = any price
+    const prices = products.map((p) => p.price);
+    const lowest = prices.length ? Math.floor(Math.min(...prices)) : 0;
+    const highest = prices.length ? Math.ceil(Math.max(...prices)) : 0;
+    const top = useRef<HTMLDivElement>(null);
+    // a new search, filter or sort starts again at page 1
+    useEffect(() => setPage(1), [category, query, sort, ready, preorder, maxPrice]);
     const categories = ['All', ...Array.from(new Set(products.map((p) => p.category).filter(Boolean) as string[]))];
+    const count = (c: string) => (c === 'All' ? products.length : products.filter((p) => p.category === c).length);
 
     const q = query.trim().toLowerCase();
     const shown = products.filter((p) => {
         const inCategory = category === 'All' || p.category === category;
         const matches = q === '' || [p.name, p.farmer, p.category].some((v) => (v ?? '').toLowerCase().includes(q));
-        return inCategory && matches;
+        return inCategory && matches && (p.preorder ? preorder : ready) && (maxPrice === null || p.price <= maxPrice);
     });
     if (sort === 'low') shown.sort((a, b) => a.price - b.price);
     if (sort === 'high') shown.sort((a, b) => b.price - a.price);
+    // coming harvests first (nearest date on top), then the ready ones (latest harvest on top)
+    if (sort === 'soon')
+        shown.sort((a, b) => {
+            if (!!a.preorder !== !!b.preorder) return a.preorder ? -1 : 1;
+            const order = (a.harvest_sort ?? '').localeCompare(b.harvest_sort ?? '');
+            return a.preorder ? order : -order;
+        });
+
+    const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+    const current = Math.min(page, pages); // the list can get shorter while a later page is open
+    const first = (current - 1) * PER_PAGE;
+    const visible = shown.slice(first, first + PER_PAGE);
+    const go = (n: number) => {
+        setPage(n);
+        top.current?.scrollIntoView({ block: 'start' });
+    };
+    const pageButton = 'flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-40';
+    const plain = 'bg-[#E7F4E9] text-[#0D3B2E] enabled:hover:bg-[#D4F34A] dark:bg-white/10 dark:text-white dark:enabled:hover:bg-white/20';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Home" />
             <OnboardingModal />
 
-            <div className="mx-auto flex w-full flex-col gap-5">
-                {/* Heading */}
-                <div>
-                    <h1 className="text-4xl leading-tight font-extrabold tracking-tight text-[#0A3A28] dark:text-white">
-                        Shop <span className="ml-2 text-base font-normal text-muted-foreground">{shown.length} items</span>
-                    </h1>
-                    <p className="mt-1 text-[15px] text-muted-foreground">Browse harvests posted by local farmers and pre-order before they are picked.</p>
-                </div>
-
-                {/* Sell card, now a slim banner */}
+            <div className="flex flex-col gap-5">
                 <SellBanner status={sellerStatus} note={rejectionNote} />
 
-                {/* Search + category filters */}
-                <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                    <label className="relative block w-full md:max-w-xs">
-                        <span className="sr-only">Search produce or farmers</span>
-                        <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <input
-                            type="search"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Search produce or farmers"
-                            className="h-11 w-full rounded-full border border-[#D2DECD] bg-white pr-4 pl-11 text-sm text-neutral-900 outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-white dark:placeholder:text-neutral-400 focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#D4F34A]"
-                        />
-                    </label>
-
-                    {categories.length > 1 && (
-                        <div role="group" aria-label="Filter by category" className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
-                            {categories.map((c) => (
-                                <button
-                                    key={c}
-                                    type="button"
-                                    aria-pressed={c === category}
-                                    onClick={() => setCategory(c)}
-                                    className={`h-11 shrink-0 rounded-full border px-5 text-sm whitespace-nowrap transition ${
-                                        c === category
-                                            ? 'border-[#0D3B2E] bg-[#0D3B2E] font-bold text-white'
-                                            : 'border-[#D2DECD] bg-white font-semibold hover:border-[#0D3B2E] dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-[#D4F34A]'
-                                    }`}
-                                >
-                                    {c}
-                                </button>
-                            ))}
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                    {/* Filters */}
+                    <aside aria-label="Filters" className="fl-panel space-y-4 p-4 lg:self-start">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-bold">Filter produce</h2>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setCategory('All');
+                                    if (query) router.get('/dashboard', {}, { preserveState: true, replace: true });
+                                    setReady(true);
+                                    setPreorder(true);
+                                    setMaxPrice(null);
+                                }}
+                                className="text-sm font-semibold text-[#0D3B2E] hover:underline dark:text-[#D4F34A]"
+                            >
+                                Reset
+                            </button>
                         </div>
-                    )}
-                </div>
+                        <fieldset>
+                            <legend className="mb-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">Harvest readiness</legend>
+                            {[
+                                { label: 'Ready now', on: ready, set: setReady, total: products.filter((p) => !p.preorder).length },
+                                { label: 'Pre-order', on: preorder, set: setPreorder, total: products.filter((p) => p.preorder).length },
+                            ].map((o) => (
+                                <label key={o.label} className="flex h-9 cursor-pointer items-center gap-2.5 text-sm font-medium">
+                                    <input type="checkbox" checked={o.on} onChange={(e) => o.set(e.target.checked)} className="h-4 w-4 accent-[#0D3B2E]" />
+                                    <span className="flex-1">{o.label}</span>
+                                    <span className="pr-3 text-xs text-muted-foreground">{o.total}</span>
+                                </label>
+                            ))}
+                        </fieldset>
+                        <div role="group" aria-label="Filter by category">
+                            <p className="mb-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">Categories</p>
+                            <div className="flex gap-1 overflow-x-auto lg:flex-col">
+                                {categories.map((c) => {
+                                    const Icon = CATEGORY_ICONS[c] ?? Sprout;
 
-                <div className="flex items-center justify-between rounded-xl border bg-white px-4 py-2 text-sm text-muted-foreground dark:border-white/10 dark:bg-neutral-900">
-                    <span>
-                        Showing {shown.length} of {products.length}
-                    </span>
-                    <label className="flex items-center gap-2">
-                        Sort:
-                        <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border bg-white px-2 py-1 text-neutral-900 dark:bg-neutral-800 dark:text-white">
-                            <option value="newest">Newest</option>
-                            <option value="low">Price: low to high</option>
-                            <option value="high">Price: high to low</option>
-                        </select>
-                    </label>
-                </div>
+                                    return (
+                                    <button
+                                        key={c}
+                                        type="button"
+                                        aria-pressed={c === category}
+                                        onClick={() => setCategory(c)}
+                                        className={`flex h-10 shrink-0 items-center justify-between gap-3 rounded-xl px-3 text-sm whitespace-nowrap transition ${
+                                            c === category ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#D4F34A]' : 'font-medium hover:bg-[#F3FCF4] dark:hover:bg-white/5'
+                                        }`}
+                                    >
+                                        <span className="flex items-center gap-2.5">
+                                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            {c === 'All' ? 'All harvests' : c}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">{count(c)}</span>
+                                    </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        {highest > lowest && (
+                            <div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label htmlFor="max-price" className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                                        Max price (per unit)
+                                    </label>
+                                    <span className="text-sm font-bold text-[#0D3B2E] dark:text-[#D4F34A]">{maxPrice === null ? 'Any' : `₱${maxPrice.toLocaleString()}`}</span>
+                                </div>
+                                <input
+                                    id="max-price"
+                                    type="range"
+                                    min={lowest}
+                                    max={highest}
+                                    value={maxPrice ?? highest}
+                                    onChange={(e) => setMaxPrice(Number(e.target.value) >= highest ? null : Number(e.target.value))}
+                                    className="mt-2 h-6 w-full cursor-pointer accent-[#0D3B2E] dark:accent-[#D4F34A]"
+                                />
+                                <div className="flex justify-between text-xs text-muted-foreground">
+                                    <span>₱{lowest.toLocaleString()}</span>
+                                    <span>₱{highest.toLocaleString()}</span>
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">Units differ per product (kg, piece, litre).</p>
+                            </div>
+                        )}
+                    </aside>
 
-                {/* Product grid */}
-                {shown.length === 0 ? (
-                    <p className="rounded-2xl border p-10 text-center text-sm text-muted-foreground">No products to show.</p>
-                ) : (
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-5">
-                        {shown.map((p, i) => (
-                            <Reveal key={p.id} delay={(i % 3) * 80} className="h-full">
-                                <Post p={p} />
-                            </Reveal>
-                        ))}
+                    <div ref={top} className="flex min-w-0 scroll-mt-32 flex-col gap-5 lg:scroll-mt-20">
+                        {/* Heading + sort */}
+                        <div className="fl-panel flex flex-wrap items-end justify-between gap-3 p-5">
+                            <div>
+                                <h1 className="fl-title">Shop</h1>
+                                <p className="mt-1 text-sm text-muted-foreground">Browse harvests posted by local farmers and pre-order before they are picked.</p>
+                                {query && (
+                                    <button type="button" onClick={() => router.get('/dashboard', {}, { preserveState: true, replace: true })} className="fl-chip mt-3">
+                                        Results for “{query}”
+                                        <X className="h-4 w-4" aria-hidden="true" />
+                                        <span className="sr-only">Clear search</span>
+                                    </button>
+                                )}
+                            </div>
+                            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                                Sort by:
+                                <select value={sort} onChange={(e) => setSort(e.target.value)} className="fl-input !h-10 !w-auto">
+                                    <option value="newest">Newest</option>
+                                    <option value="soon">Harvest: soonest first</option>
+                                    <option value="low">Price: low to high</option>
+                                    <option value="high">Price: high to low</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        {/* Product grid */}
+                        {shown.length === 0 ? (
+                            <p className="fl-panel p-10 text-center text-sm text-muted-foreground">No products to show.</p>
+                        ) : (
+                            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                                {visible.map((p, i) => (
+                                    <Reveal key={p.id} delay={(i % 3) * 80} className="h-full">
+                                        <Post p={p} />
+                                    </Reveal>
+                                ))}
+                            </div>
+                        )}
+
+                        {shown.length > 0 && (
+                            <div className="fl-panel flex flex-wrap items-center justify-between gap-3 p-4">
+                                <p className="text-sm text-muted-foreground" aria-live="polite">
+                                    Showing{' '}
+                                    <b className="text-[#0D3B2E] dark:text-white">
+                                        {first + 1}–{first + visible.length}
+                                    </b>{' '}
+                                    of {shown.length} products
+                                </p>
+                                {pages > 1 && (
+                                    <nav aria-label="Pages" className="flex flex-wrap gap-1.5">
+                                        <button type="button" aria-label="Previous page" disabled={current === 1} onClick={() => go(current - 1)} className={`${pageButton} ${plain}`}>
+                                            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                                        </button>
+                                        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                                            <button
+                                                key={n}
+                                                type="button"
+                                                aria-label={`Page ${n}`}
+                                                aria-current={n === current ? 'page' : undefined}
+                                                onClick={() => go(n)}
+                                                className={`${pageButton} ${n === current ? 'bg-[#0D3B2E] text-white dark:bg-[#D4F34A] dark:text-[#0D3B2E]' : plain}`}
+                                            >
+                                                {n}
+                                            </button>
+                                        ))}
+                                        <button type="button" aria-label="Next page" disabled={current === pages} onClick={() => go(current + 1)} className={`${pageButton} ${plain}`}>
+                                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                                        </button>
+                                    </nav>
+                                )}
+                            </div>
+                        )}
                     </div>
-                )}
+                </div>
+
+                {canRateSite && <WebsiteReview saved={siteReview} />}
             </div>
         </AppLayout>
     );

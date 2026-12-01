@@ -2,10 +2,11 @@ import ProductPlaceholder from '@/components/product-placeholder';
 import { Reveal } from '@/components/reveal';
 import { Stars } from '@/components/stars';
 import AppLayout from '@/layouts/app-layout';
-import { requiredKg, unitLabel } from '@/lib/units';
+import { unitLabel } from '@/lib/units';
 import { type SharedData } from '@/types';
+import ReportButton from '@/components/report-button';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Store, Truck, UserCheck, UserPlus } from 'lucide-react';
+import { CalendarDays, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Star, Store, Truck, UserCheck, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 type Review = { rating: number; comment: string | null; created_at: string; reviewer: string };
@@ -22,6 +23,7 @@ type Product = {
     price: number; // price per main unit
     stock: number; // in main units
     harvest_date: string | null;
+    preorder: string | null;
     photo: string | null;
     farmer: string | null;
     posted: string;
@@ -33,10 +35,12 @@ const label = { fontFamily: "'Space Grotesk', ui-monospace, monospace" };
 
 type Extra = { farmerId: number; seller: Seller; following: boolean; wished: boolean; reviewOrderId: number | null; reviews: Review[] };
 
-export default function ProductShow({ product, distanceKm, farmerId, seller, following, wished, reviewOrderId, reviews }: { product: Product; distanceKm: number } & Extra) {
+export default function ProductShow({ product, needKg, stepKm, farmerId, seller, following, wished, reviewOrderId, reviews }: { product: Product; needKg: number; stepKm: number } & Extra) {
     const own = usePage<SharedData>().props.auth.user.id === farmerId; // sellers cannot buy their own product
     const [stars, setStars] = useState(5);
     const [comment, setComment] = useState('');
+    const [allReviews, setAllReviews] = useState(false);
+    const shown = allReviews ? reviews : reviews.slice(0, 4);
     const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
     const breadcrumbs = [
         { title: 'Home', href: '/dashboard' },
@@ -55,7 +59,6 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
 
     const totalKg = fmt(safeQty * (current?.kg ?? 0));
     const totalPrice = fmt(safeQty * (current?.price ?? 0));
-    const needKg = requiredKg(distanceKm);
     const pct = Math.min(100, Math.round((totalKg / needKg) * 100));
     const qualifies = totalKg >= needKg;
 
@@ -74,19 +77,19 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
     };
 
     const chip = 'inline-flex h-9 items-center gap-1.5 rounded-full border bg-white px-4 text-xs font-bold text-[#0D3B2E] transition hover:bg-[#EDF6EF] active:scale-[0.97] dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800';
-    const card = 'rounded-2xl border border-[#E2E8DF] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] dark:border-white/10 dark:bg-neutral-900';
+    const card = 'fl-panel border-[#E2E8DF] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] dark:border-white/10 dark:bg-neutral-900';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={product.name} />
-            <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+            <div className="mx-auto grid w-full max-w-4xl items-start gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
                 {/* photo */}
-                <Reveal from="left" className="lg:sticky lg:top-24 lg:self-start">
-                    <div className="group relative overflow-hidden rounded-3xl border border-[#E2E8DF] bg-[#E6EFE1] shadow-[0_8px_30px_-4px_rgba(13,59,46,0.08)] dark:border-white/10 dark:bg-neutral-800">
+                <Reveal from="left" className="lg:col-start-1 lg:row-start-1">
+                    <div className="group relative overflow-hidden fl-panel border-[#E2E8DF] bg-[#E6EFE1] shadow-[0_8px_30px_-4px_rgba(13,59,46,0.08)] dark:border-white/10 dark:bg-neutral-800">
                         {product.photo ? (
-                            <img src={product.photo} alt={product.name} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105 lg:aspect-[5/4]" />
+                            <img src={product.photo} alt={product.name} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                         ) : (
-                            <div className="aspect-[4/3] w-full lg:aspect-[5/4]">
+                            <div className="aspect-[4/3] w-full">
                                 <ProductPlaceholder category={product.category} />
                             </div>
                         )}
@@ -104,43 +107,16 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                         </button>
                         {product.harvest_date && (
                             <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#0D3B2E]/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                                <CalendarDays className="h-3.5 w-3.5 text-[#D4F34A]" aria-hidden="true" /> Harvest {product.harvest_date}
+                                <CalendarDays className="h-3.5 w-3.5 text-[#D4F34A]" aria-hidden="true" /> {product.preorder ? `Pre-order · ready on ${product.preorder}` : `Harvest ${product.harvest_date}`}
                             </span>
                         )}
                     </div>
                 </Reveal>
 
                 {/* details */}
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                     <Reveal delay={60}>
                         <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-tight text-[#00241A] sm:text-4xl dark:text-white">{product.name}</h1>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{(product.farmer ?? 'F').charAt(0).toUpperCase()}</span>
-                            <div className="min-w-0">
-                                <p className="truncate text-sm font-bold">{product.farmer ?? 'Farmer'}</p>
-                                <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                    Posted {product.posted}
-                                    {seller && (
-                                        <>
-                                            <span aria-hidden="true">·</span>
-                                            <Stars value={seller.rating} /> {seller.rating} ({seller.reviews})
-                                            {seller.top && <span className="rounded-full bg-amber-400 px-2 py-0.5 font-bold text-neutral-900">Top seller</span>}
-                                        </>
-                                    )}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            <button type="button" onClick={() => router.post(`/farmers/${farmerId}/follow`, {}, { preserveScroll: true })} className={chip}>
-                                {following ? <UserCheck className="h-3.5 w-3.5" aria-hidden="true" /> : <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />}
-                                {following ? 'Following' : 'Follow'}
-                            </button>
-                            <Link href={`/messages?with=${farmerId}`} className={chip}>
-                                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message farmer
-                            </Link>
-                        </div>
                     </Reveal>
 
                     <Reveal delay={120} className="flex flex-wrap items-end justify-between gap-3">
@@ -160,7 +136,7 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                     )}
 
                     {/* buy box */}
-                    <Reveal delay={200} className={`${card} space-y-5 p-5 sm:p-6`}>
+                    <Reveal delay={200} className={`${card} space-y-4 p-4 sm:p-5`}>
                         <div>
                             <p className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase" style={label}>Measurement</p>
                             <div className="flex flex-wrap gap-2">
@@ -187,7 +163,7 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
 
                         <div>
                             <p className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase" style={label}>Quantity</p>
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="inline-flex items-center rounded-full border bg-white dark:bg-neutral-900">
                                     <button type="button" aria-label="Less" onClick={() => setQty(Math.max(1, safeQty - 1))} className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-[#EDF6EF] active:scale-90 dark:hover:bg-neutral-800">
                                         <Minus className="h-4 w-4" aria-hidden="true" />
@@ -197,7 +173,7 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                                         <Plus className="h-4 w-4" aria-hidden="true" />
                                     </button>
                                 </div>
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-right text-sm text-muted-foreground">
                                     {safeQty} {unitLabel(unit)} = {totalKg} kg
                                     <span className="block text-xl font-extrabold text-foreground" style={label}>₱{totalPrice.toLocaleString()}</span>
                                 </p>
@@ -218,7 +194,7 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                             <div className="my-2 h-2 overflow-hidden rounded-full bg-white dark:bg-neutral-700">
                                 <div className={`h-full origin-left rounded-full transition-transform duration-500 ease-out ${qualifies ? 'bg-[#0D3B2E]' : 'bg-orange-400'}`} style={{ transform: `scaleX(${pct / 100})` }} />
                             </div>
-                            <p className="text-sm">{qualifies ? 'You qualify for delivery!' : `Add ${fmt(needKg - totalKg)} kg more for delivery, or choose pickup at checkout.`}</p>
+                            <p className="text-sm">{qualifies ? `You meet the ${needKg} kg minimum.` : `Add ${fmt(needKg - totalKg)} kg more for delivery, or choose pickup at checkout.`} Delivery needs {needKg} kg for every {stepKm} km from the farm.</p>
                         </div>
 
                         {own && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">This is your own product. Manage it from your seller dashboard.</p>}
@@ -251,10 +227,47 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                         </ul>
                     </Reveal>
                 </div>
+
+                {/* seller: under the photo on wide screens, after the buy box on phones */}
+                <Reveal delay={100} className={`${card} p-4 lg:col-start-1 lg:row-start-2`}>
+                    <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{(product.farmer ?? 'F').charAt(0).toUpperCase()}</span>
+                        <div className="min-w-0">
+                            <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                                {product.farmer ?? 'Farmer'}
+                                {seller?.top && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs text-neutral-900">Top seller</span>}
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                                Posted {product.posted}
+                                {seller && (
+                                    <>
+                                        <span aria-hidden="true">·</span>
+                                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-label="Rating" /> {seller.rating} ({seller.reviews})
+                                    </>
+                                )}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => router.post(`/farmers/${farmerId}/follow`, {}, { preserveScroll: true })} className={chip}>
+                            {following ? <UserCheck className="h-3.5 w-3.5" aria-hidden="true" /> : <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {following ? 'Following' : 'Follow'}
+                        </button>
+                        <Link href={`/messages?with=${farmerId}`} className={chip}>
+                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message farmer
+                        </Link>
+                    </div>
+                    {!own && (
+                        <div className="mt-3 flex flex-wrap gap-4 border-t pt-3">
+                            <ReportButton productId={product.id} sellerId={farmerId} />
+                        </div>
+                    )}
+                </Reveal>
             </div>
 
-            <section className="mx-auto mt-12 w-full max-w-4xl space-y-4" aria-labelledby="reviews-h">
-                <Reveal className="flex flex-wrap items-end justify-between gap-3">
+            <section className="mx-auto mt-6 w-full max-w-4xl space-y-4 border-t pt-5" aria-labelledby="reviews-h">
+                <Reveal className="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="reviews-h" className="text-2xl font-bold">
                         Reviews
                     </h2>
@@ -265,6 +278,11 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                                 <Stars value={avg} />
                                 <p className="text-xs text-muted-foreground">{reviews.length} review{reviews.length === 1 ? '' : 's'}</p>
                             </div>
+                            {reviews.length > 4 && (
+                                <button type="button" aria-expanded={allReviews} onClick={() => setAllReviews(!allReviews)} className={chip}>
+                                    {allReviews ? 'See less' : 'See more'}
+                                </button>
+                            )}
                         </div>
                     )}
                 </Reveal>
@@ -289,19 +307,21 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                 {reviews.length === 0 ? (
                     <p className={`${card} p-6 text-center text-sm text-muted-foreground`}>No reviews yet. Be the first after you order.</p>
                 ) : (
-                    reviews.map((r, i) => (
-                        <Reveal key={i} delay={(i % 3) * 70} className={`${card} flex gap-3 p-5`}>
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{r.reviewer.charAt(0).toUpperCase()}</span>
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-sm font-bold">{r.reviewer}</span>
-                                    <Stars value={r.rating} />
-                                    <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {shown.map((r, i) => (
+                            <Reveal key={i} delay={(i % 2) * 70} className={`${card} p-4`}>
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{r.reviewer.charAt(0).toUpperCase()}</span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-bold">{r.reviewer}</p>
+                                        <Stars value={r.rating} />
+                                    </div>
+                                    <span className="self-start text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                                 </div>
-                                {r.comment && <p className="mt-1 text-sm leading-6">{r.comment}</p>}
-                            </div>
-                        </Reveal>
-                    ))
+                                {r.comment && <p className="mt-2 text-sm leading-6">{r.comment}</p>}
+                            </Reveal>
+                        ))}
+                    </div>
                 )}
             </section>
         </AppLayout>

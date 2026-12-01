@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -43,13 +45,35 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            $this->record('failed', User::where('email', $this->input('email'))->value('id'));
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
 
+        if (Auth::user()->suspended_at) {
+            $this->record('failed', Auth::id());
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages(['email' => 'This account is suspended. Contact FarmLinked for help.']);
+        }
+
         RateLimiter::clear($this->throttleKey());
+        $this->record('success', Auth::id());
+    }
+
+    /* One row per sign-in attempt for Admin > Login Activity. A logging problem must never block signing in. */
+    private function record(string $status, ?int $userId): void
+    {
+        rescue(fn () => DB::table('login_activities')->insert([
+            'user_id' => $userId,
+            'ip_address' => $this->ip(),
+            'user_agent' => Str::limit((string) $this->userAgent(), 250, ''),
+            'status' => $status,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]));
     }
 
     /**

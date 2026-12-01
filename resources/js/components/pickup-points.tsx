@@ -5,10 +5,10 @@ import { MapPin, Navigation } from 'lucide-react';
 export type PickupPoint = { seller: string; address: string | null; note: string | null };
 
 /** Map + one card per seller showing where and when to meet for pickup. */
-export default function PickupPoints({ points }: { points: PickupPoint[] }) {
+export default function PickupPoints({ points, map = true }: { points: PickupPoint[]; map?: boolean }) {
     return (
         <div className="space-y-3">
-            <LocationMap pins={points.filter((p) => p.address).map((p) => ({ label: p.seller, address: p.address! }))} />
+            {map && <LocationMap pins={points.filter((p) => p.address).map((p) => ({ label: p.seller, address: p.address! }))} />}
             <ul className="space-y-2">
                 {points.map((p) => (
                     <li key={p.seller} className="flex gap-3 rounded-xl border p-3 text-sm">

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Payout;
 use App\Support\Billing;
+use App\Support\Refunds;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class FarmerOrderController extends Controller
@@ -19,7 +21,7 @@ class FarmerOrderController extends Controller
 
         $disputes = \App\Models\Dispute::where('seller_id', $user->id)->latest('id')->get()->groupBy('payout_id')->map(fn ($g) => $g->first());
 
-        $orders = Payout::with(['order.user:id,name', 'order.items'])
+        $orders = Payout::with(['order.user:id,name', 'order.items.product', 'courier:id,name,phone'])
             ->where('seller_id', $user->id)
             ->where('status', '!=', 'awaiting_payment') // online orders show up once the buyer has paid
             ->latest()
@@ -37,13 +39,22 @@ class FarmerOrderController extends Controller
                     'status' => $p->fulfillment_status,
                     'payout_status' => $p->status, // holding | released | commission_due | collected
                     'received' => (bool) $p->received_at,
+                    'cancel_request' => $p->cancelPending() ? $p->cancel_reason : null,
+                    'harvest_wait' => $p->waitingForHarvest(),
+                    'courier' => $p->courier ? ['id' => $p->courier->id, 'name' => $p->courier->name, 'phone' => $p->courier->phone, 'note' => $p->delivery_note] : null,
+                    'delivered' => (bool) $p->delivered_at,
+                    'delivery_photo' => $p->deliveryPhotoUrl(),
                     'dispute' => ($d = $disputes[$p->id] ?? null) ? [
-                        'id' => $d->id, 'status' => $d->status, 'reason' => \App\Models\Dispute::REASONS[$d->reason] ?? $d->reason, 'details' => $d->details,
+                        'id' => $d->id, 'photo' => $d->photoUrl(), 'status' => $d->status, 'reason' => \App\Models\Dispute::REASONS[$d->reason] ?? $d->reason, 'details' => $d->details,
                         'seller_response' => $d->seller_response, 'resolution_note' => $d->resolution_note, 'resolved_by' => $d->resolved_by,
+                        'reply_by' => $d->created_at->copy()->addHours(\App\Models\Dispute::SELLER_REPLY_HOURS)->toIso8601String(),
                     ] : null,
                     // buyer's address and phone are shared only after the farmer accepts
                     'address' => $p->fulfillment_status === 'pending' ? null : $o->address,
                     'phone' => $p->fulfillment_status === 'pending' ? null : $o->phone,
+                    // straight-line distance from the buyer's checkout pin to this farm; the pin itself only after accepting
+                    'distance_km' => $o->lat !== null && $user->pickup_lat !== null ? round(\App\Support\Delivery::km((float) $o->lat, (float) $o->lng, (float) $user->pickup_lat, (float) $user->pickup_lng), 1) : null,
+                    'pin' => $p->fulfillment_status === 'pending' || $o->lat === null ? null : ['lat' => (float) $o->lat, 'lng' => (float) $o->lng],
                     'gross' => (float) $p->gross,
                     'commission' => (float) $p->commission,
                     'net' => (float) $p->net,
@@ -53,6 +64,7 @@ class FarmerOrderController extends Controller
                         'unit' => $i->unit,
                         'quantity' => $i->quantity,
                         'subtotal' => (float) $i->subtotal,
+                        'photo' => $i->product?->photoUrl(),
                     ]),
                 ];
             });
@@ -60,7 +72,62 @@ class FarmerOrderController extends Controller
         return Inertia::render('farmer/orders', [
             'orders' => $orders,
             'pickup' => ['address' => $user->pickup_address, 'note' => $user->pickup_note],
+            'couriers' => \App\Models\User::where('role', 'courier')->whereNull('suspended_at')->whereNull('deactivated_at')
+                ->where(fn ($q) => $q->whereNull('courier_seller_id')->orWhere('courier_seller_id', $user->id))->orderBy('name')->get(['id', 'name', 'phone']),
         ]);
+    }
+
+    /* Seller rejects a new order: the buyer is refunded in full and the stock goes back */
+    public function reject(Request $request, Payout $payout)
+    {
+        abort_unless($request->user()->role === 'farmer' && $payout->seller_id === $request->user()->id, 403);
+        abort_unless($payout->fulfillment_status === 'pending' && in_array($payout->status, ['holding', 'released', 'commission_due']), 422, 'Only new orders can be rejected.');
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        Refunds::rejectPayout($payout, $request->user()->id, 'Seller rejected the order: ' . $data['reason']);
+
+        return back();
+    }
+
+    /* Swap the courier (or take the delivery back) while it is on the way, e.g. the courier was suspended */
+    public function courier(Request $request, Payout $payout)
+    {
+        abort_unless($request->user()->role === 'farmer' && $payout->seller_id === $request->user()->id, 403);
+        abort_unless($payout->fulfillment_status === 'shipped' && $payout->order->fulfillment === 'delivery'
+            && ! $payout->delivered_at && ! $payout->received_at && $payout->status !== 'refunded', 422, 'This delivery can no longer be reassigned.');
+
+        $courier = $request->validate(['courier_id' => $this->courierRule($payout->seller_id)])['courier_id'] ?? null;
+        $payout->update(['courier_id' => $courier]);
+        Billing::log($payout->order_id, 'courier_changed', $payout, null, $courier ? "Handed to courier #{$courier}" : 'Seller delivers it', $request->user()->id);
+
+        return back();
+    }
+
+    /* Seller answers the buyer's cancellation request */
+    public function answerCancel(Request $request, Payout $payout)
+    {
+        abort_unless($request->user()->role === 'farmer' && $payout->seller_id === $request->user()->id, 403);
+        $action = $request->validate(['action' => ['required', 'in:approve,decline']])['action'];
+        abort_unless($payout->cancelPending(), 422, 'There is no cancellation request to answer.');
+
+        if ($action === 'approve') {
+            // refunds what was paid, puts the stock back and updates the order
+            \App\Support\Refunds::rejectPayout($payout, $request->user()->id, 'Seller approved the buyer\'s cancellation', 'cancel_approved');
+        } else {
+            $payout->update(['cancel_declined_at' => now()]);
+            $payout->order->touch(); // so the buyer's bell shows the answer
+            Billing::log($payout->order_id, 'cancel_declined', $payout, null, null, $request->user()->id);
+        }
+
+        return back();
+    }
+
+    // an active courier of this seller (or a shared one); empty = the seller delivers it
+    private function courierRule(int $sellerId): array
+    {
+        return ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'courier')->whereNull('suspended_at')->whereNull('deactivated_at')
+            ->where(fn ($q) => $q->where(fn ($w) => $w->whereNull('courier_seller_id')->orWhere('courier_seller_id', $sellerId)))];
     }
 
     public function update(Request $request, Payout $payout)
@@ -71,22 +138,25 @@ class FarmerOrderController extends Controller
         $next = self::FLOW[$payout->fulfillment_status] ?? null;
         abort_unless($next, 422);
 
+        $harvest = $next === 'shipped' ? $payout->waitingForHarvest() : null;
+        abort_if($harvest !== null, 422, "This is a pre-order. You can mark it shipped on {$harvest}.");
+
+        abort_if($next === 'shipped' && $payout->cancelPending(), 422, 'Approve or decline the cancellation request first.');
+
+        // shipping a delivery order: optionally hand it to a FarmLinked courier (empty = the seller delivers it)
+        $courier = $next === 'shipped' && $payout->order->fulfillment === 'delivery'
+            ? $request->validate(['courier_id' => $this->courierRule($payout->seller_id)])['courier_id'] ?? null
+            : null;
+
         $payout->update([
             'fulfillment_status' => $next,
             $next . '_at' => now(),
+            'courier_id' => $courier,
         ]);
 
-        Billing::log($payout->order_id, $next === 'confirmed' ? 'seller_accepted' : 'seller_shipped', $payout, null, null, $request->user()->id);
+        Billing::log($payout->order_id, $next === 'confirmed' ? 'seller_accepted' : 'seller_shipped', $payout, null, $courier ? "Handed to courier #{$courier}" : null, $request->user()->id);
 
-        // keep the buyer's order status in sync with all farmers in that order
-        $order = $payout->order;
-        $all = $order->payouts()->pluck('fulfillment_status');
-
-        if ($all->every(fn ($s) => $s === 'shipped')) {
-            $order->update(['status' => 'shipped']);
-        } elseif ($all->every(fn ($s) => in_array($s, ['confirmed', 'shipped']))) {
-            $order->update(['status' => 'confirmed']);
-        }
+        $payout->order->syncFulfillment(); // keep the buyer's order status in sync with all farmers in that order
 
         return back();
     }

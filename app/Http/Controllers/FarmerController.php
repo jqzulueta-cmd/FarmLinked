@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Support\Catalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -19,6 +20,12 @@ class FarmerController extends Controller
         abort_unless($request->user()->role === 'farmer', 403);
     }
 
+    /* No pickup location, no selling: sends the seller to the dashboard to pin it */
+    private function pinFirst(): RedirectResponse
+    {
+        return redirect()->route('farmer.dashboard', ['pickup' => 'required']);
+    }
+
     private function row(Product $p): array
     {
         return [
@@ -30,6 +37,7 @@ class FarmerController extends Controller
             'unit' => $p->unit,
             'stock' => (float) $p->stock,
             'harvest_date' => $p->harvest_date?->format('M d, Y'),
+            'best_before' => $p->best_before?->format('M d, Y'),
             'photo' => $p->photoUrl(),
             'status' => $p->status,
             'posted' => $p->created_at->diffForHumans(),
@@ -48,17 +56,47 @@ class FarmerController extends Controller
                 'stock' => (float) (clone $mine)->sum('stock'),
             ],
             'recent' => (clone $mine)->latest()->limit(5)->get()->map(fn ($p) => $this->row($p)),
-            'pickup' => ['address' => $request->user()->pickup_address, 'note' => $request->user()->pickup_note],
+            'deliveryRules' => \App\Support\Delivery::rules($request->user()),
+            'pickup' => ['address' => $request->user()->pickup_address, 'note' => $request->user()->pickup_note, 'lat' => $request->user()->pickup_lat, 'lng' => $request->user()->pickup_lng],
         ]);
     }
 
     // Seller sets where buyers can meet up and collect their pickup orders
+    /* Harvest schedule: the seller's products with a harvest date, soonest first, with how much is already pre-ordered */
+    public function harvests(Request $request)
+    {
+        $this->farmer($request);
+        $ordered = DB::table('order_items')->join('payouts', fn ($j) => $j->on('payouts.order_id', '=', 'order_items.order_id')->whereColumn('payouts.seller_id', 'order_items.seller_id'))
+            ->where('order_items.seller_id', $request->user()->id)->where('payouts.status', '!=', 'refunded')->where('payouts.fulfillment_status', '!=', 'shipped')
+            ->groupBy('order_items.product_id')->selectRaw('order_items.product_id, sum(order_items.base_qty) as qty')->pluck('qty', 'product_id');
+
+        return Inertia::render('farmer/harvest', [
+            'rows' => Product::where('user_id', $request->user()->id)->whereNotNull('harvest_date')->orderBy('harvest_date')->get()->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'date' => \Carbon\Carbon::parse($p->harvest_date)->format('M j, Y'),
+                'past' => \Carbon\Carbon::parse($p->harvest_date)->isPast(),
+                'stock' => (float) $p->stock,
+                'unit' => $p->unit,
+                'ordered' => (float) ($ordered[$p->id] ?? 0),
+                'status' => $p->status,
+                'best_before' => $p->best_before?->format('M j, Y'),
+                'expired' => $p->best_before && \Carbon\Carbon::parse($p->best_before)->isPast(),
+            ]),
+        ]);
+    }
+
     public function savePickup(Request $request)
     {
         $this->farmer($request);
         $data = $request->validate([
             'pickup_address' => ['required', 'string', 'max:500'],
             'pickup_note' => ['nullable', 'string', 'max:300'],
+            'pickup_lat' => ['required', 'numeric', 'between:-90,90'],
+            'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
+        ], [
+            'pickup_lat.required' => 'Pin your pickup point on the map.',
+            'pickup_lng.required' => 'Pin your pickup point on the map.',
         ]);
 
         \Illuminate\Support\Facades\DB::table('users')->where('id', $request->user()->id)->update($data);
@@ -75,41 +113,126 @@ class FarmerController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
         $this->farmer($request);
+        if (! $request->user()->hasPickupPin()) {
+            return $this->pinFirst();
+        }
 
         return Inertia::render('farmer/product-create', [
             'categories' => Catalog::CATEGORIES,
+            'eggSizes' => Catalog::EGG_SIZES,
+            'deliveryRules' => \App\Support\Delivery::rules($request->user()),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->farmer($request);
+        if (! $request->user()->hasPickupPin()) {
+            return $this->pinFirst();
+        }
+
+        Product::create($this->fields($request) + [
+            'user_id' => $request->user()->id,
+            'photo_path' => $request->file('photo')?->store('products', 'public'),
+            'status' => 'active',
+        ]);
+
+        return redirect()->route('farmer.products');
+    }
+
+    public function edit(Request $request, Product $product): Response
+    {
+        $this->owned($request, $product);
+
+        return Inertia::render('farmer/product-create', [
+            'categories' => Catalog::CATEGORIES,
+            'eggSizes' => Catalog::EGG_SIZES,
+            'deliveryRules' => \App\Support\Delivery::rules($request->user()),
+            'product' => [
+                'id' => $product->id,
+                'name' => Catalog::baseName($product->name, $product->size), // the size is added back on save
+                'description' => $product->description ?? '',
+                'category' => $product->category,
+                'size' => $product->size ?? '',
+                'unit' => $product->unit,
+                'kg_per_base' => (float) $product->kg_per_base,
+                'unit_options' => $product->options(),
+                'price' => (string) (float) $product->price,
+                'stock' => (string) (float) $product->stock,
+                'harvest_date' => $product->harvest_date?->format('Y-m-d') ?? '',
+                'best_before' => $product->best_before?->format('Y-m-d') ?? '',
+                'photo' => $product->photoUrl(),
+            ],
+        ]);
+    }
+
+    /* Edit a listing. Orders already placed keep their own copy of name, unit and price. */
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $this->owned($request, $product);
+
+        $fields = $this->fields($request, $product);
+        if ($request->hasFile('photo')) {
+            $old = $product->photo_path;
+            $fields['photo_path'] = $request->file('photo')->store('products', 'public');
+        }
+        $product->update($fields);
+
+        // only delete files this app stored for this product; shared sample images stay
+        if (isset($old) && $old && Product::where('photo_path', $old)->doesntExist()) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return redirect()->route('farmer.products');
+    }
+
+    private function owned(Request $request, Product $product): void
+    {
+        $this->farmer($request);
+        abort_unless($product->user_id === $request->user()->id, 403);
+        abort_if($product->status === 'removed', 422, 'FarmLinked removed this listing after a report.');
+    }
+
+    /** Validated listing fields shared by add and edit. */
+    private function fields(Request $request, ?Product $product = null): array
+    {
+        // dates start today (Philippine time); a date already saved on the listing may stay as it is
+        $today = now('Asia/Manila')->toDateString();
+        $notPast = fn (string $key) => $product?->$key && $product->$key->format('Y-m-d') === $request->input($key) ? [] : ['after_or_equal:' . $today];
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
             'category' => ['required', Rule::in(array_keys(Catalog::CATEGORIES))],
+            'size' => ['required_if:category,Eggs', 'nullable', Rule::in(array_keys(Catalog::EGG_SIZES))],
             'unit' => ['required', 'string'],
-            'kg_per_base' => ['required', 'numeric', 'min:0.001'],
+            'kg_per_base' => ['required', 'numeric', 'min:0.001', 'max:1000'],
             'unit_options' => ['required', 'array'],
-            'price' => ['required', 'numeric', 'min:0.01'],
-            'stock' => ['required', 'numeric', 'min:0'],
-            'harvest_date' => ['nullable', 'date'],
+            'unit_options.*' => ['nullable', 'numeric', 'max:10000'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:100000'],
+            'stock' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
+            'harvest_date' => ['nullable', 'date', 'before:2100-01-01', ...$notPast('harvest_date')],
+            'best_before' => ['nullable', 'date', 'after_or_equal:harvest_date', 'before:2100-01-01', ...$notPast('best_before')],
             'photo' => ['nullable', 'image', 'max:4096'],
+        ], [
+            'harvest_date.after_or_equal' => 'The harvest date cannot be in the past.',
+            'best_before.after_or_equal' => 'The best before date cannot be in the past or earlier than the harvest date.',
         ]);
 
         // checks the units belong to the category and builds e.g. ['piece' => 1, 'tray' => 30]
         $unitOptions = Catalog::normalize($data['category'], $data['unit'], $data['unit_options']);
 
+        $size = $data['category'] === 'Eggs' ? $data['size'] : null; // sizes only apply to eggs
+
         // kg and liter always count as 1 kg per unit
         $kgPerBase = in_array($data['unit'], ['kg', 'liter'], true) ? 1 : $data['kg_per_base'];
 
-        Product::create([
-            'user_id' => $request->user()->id,
-            'name' => $data['name'],
+        return [
+            'name' => Catalog::sizedName($data['name'], $size),
+            'size' => $size,
             'description' => $data['description'] ?? null,
             'category' => $data['category'],
             'price' => $data['price'],
@@ -118,17 +241,19 @@ class FarmerController extends Controller
             'unit_options' => $unitOptions,
             'stock' => $data['stock'],
             'harvest_date' => $data['harvest_date'] ?? null,
-            'photo_path' => $request->file('photo')?->store('products', 'public'),
-            'status' => 'active',
-        ]);
-
-        return redirect()->route('farmer.products');
+            'best_before' => $data['best_before'] ?? null,
+        ];
     }
 
     public function toggle(Request $request, Product $product): RedirectResponse
     {
         $this->farmer($request);
         abort_unless($product->user_id === $request->user()->id, 403);
+        abort_if($product->status === 'removed', 422, 'FarmLinked removed this listing after a report.');
+
+        if ($product->status !== 'active' && ! $request->user()->hasPickupPin()) {
+            return $this->pinFirst(); // showing a hidden listing again is selling too
+        }
 
         $product->update(['status' => $product->status === 'active' ? 'hidden' : 'active']);
 

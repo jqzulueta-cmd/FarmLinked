@@ -11,18 +11,18 @@ export default function Wishlist({ products }: { products: P[] }) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Wishlist', href: '/wishlist' }]}>
             <Head title="Wishlist" />
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5">
                 <PageHeader title="Wishlist" subtitle="Products you saved for later." />
                 {products.length === 0 ? (
-                    <p className="rounded-2xl border p-10 text-center text-sm text-muted-foreground">
+                    <p className="fl-panel p-10 text-center text-sm text-muted-foreground">
                         Nothing saved yet. Tap the heart on a product to save it.{' '}
                         <Link href="/dashboard" className="font-semibold underline">Browse the shop</Link>
                     </p>
                 ) : (
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
                         {products.map((p, i) => (
-                            <Reveal key={p.id} delay={(i % 4) * 70} className="fl-card group overflow-hidden rounded-2xl border bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] dark:bg-neutral-900">
-                                <Link href={`/products/${p.id}`} className="block h-40 bg-[#E6EFE1] dark:bg-neutral-800">
+                            <Reveal key={p.id} delay={(i % 4) * 70} className="fl-card fl-panel group overflow-hidden">
+                                <Link href={`/products/${p.id}`} className="block aspect-[4/3] overflow-hidden bg-[#E6EFE1] dark:bg-neutral-800">
                                     {p.photo && <img src={p.photo} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                                 </Link>
                                 <div className="space-y-1 p-4">

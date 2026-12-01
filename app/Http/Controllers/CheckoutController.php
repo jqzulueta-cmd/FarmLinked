@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\Billing;
+use App\Support\Delivery;
 use App\Support\Platform;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,14 @@ class CheckoutController extends Controller
         $data = $request->validate([
             'fulfillment' => ['required', 'in:delivery,pickup'],
             'address' => ['required_if:fulfillment,delivery', 'nullable', 'string', 'max:500'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'digits:11'],
             'payment_method' => ['required', Platform::onlinePayments() ? 'in:online,cod' : 'in:cod'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'channel' => ['nullable', 'in:gcash,card,bank'], // chosen at checkout for online payment (mock)
+            'save_default' => ['nullable', 'boolean'], // keep these details for next time
+            'pin_address' => ['nullable', 'string', 'max:500'], // the pinned address without the landmark
+            'landmark' => ['nullable', 'string', 'max:150'],
         ]);
 
         $userId = $request->user()->id;
@@ -61,84 +68,135 @@ class CheckoutController extends Controller
             ]);
         }
 
-        // delivery needs the minimum kilos, pickup does not
-        if ($data['fulfillment'] === 'delivery' && $summary['totalKg'] < $summary['needKg']) {
-            throw ValidationException::withMessages([
-                'delivery' => 'Your cart does not meet the delivery requirement. Choose pickup or add more.',
-            ]);
+        // a listing hidden by its seller or removed by the admin after it went into the cart cannot be bought
+        $gone = Product::whereIn('id', $summary['items']->pluck('product_id'))->where('status', '!=', 'active')->pluck('name');
+        if ($gone->isNotEmpty()) {
+            throw ValidationException::withMessages(['delivery' => 'No longer for sale: ' . $gone->join(', ') . '. Remove it from your cart.']);
+        }
+
+        // block expired items (past their best_before date)
+        $expired = Product::whereIn('id', $summary['items']->pluck('product_id'))
+            ->whereNotNull('best_before')
+            ->where('best_before', '<', now()->toDateString())
+            ->pluck('name');
+        if ($expired->isNotEmpty()) {
+            throw ValidationException::withMessages(['delivery' => 'Expired: ' . $expired->join(', ') . '. Remove it from your cart.']);
+        }
+
+        // ready items first, then pre-order items: each group becomes its own order
+        $groups = $summary['items']->groupBy(fn ($r) => $r['preorder'] ? 'pre' : 'ready')->sortKeysDesc();
+
+        // delivery needs enough kilos for the distance from each seller, in every order; pickup has no rules
+        if ($data['fulfillment'] === 'delivery') {
+            foreach ($groups as $key => $items) {
+                $sellers = \App\Models\User::whereIn('id', $items->pluck('seller_id')->unique())->get();
+                $why = Delivery::blocker($items->groupBy('seller_id')->map(fn ($g) => $g->sum('kg'))->all(), isset($data['lat']) ? (float) $data['lat'] : null, isset($data['lng']) ? (float) $data['lng'] : null, $sellers);
+                if ($why) {
+                    throw ValidationException::withMessages(['delivery' => ($groups->count() > 1 ? ($key === 'pre' ? 'Pre-order items: ' : 'Ready items: ') : '') . $why]);
+                }
+            }
         }
 
         $online = $data['payment_method'] === 'online';
 
-        $order = DB::transaction(function () use ($summary, $data, $userId, $online) {
-            $order = Order::create([
-                'user_id' => $userId,
-                'total_kg' => $summary['totalKg'],
-                'total' => $summary['subtotal'],
-                'fulfillment' => $data['fulfillment'],
-                'address' => $data['fulfillment'] === 'pickup'
-                    ? 'Pickup at the seller\'s meet-up point (see pickup location)'
-                    : $data['address'],
-                'phone' => $data['phone'],
-                'status' => 'pending',
-                'payment_method' => $data['payment_method'],
-                // online = buyer pays FarmLinked first, cod = buyer pays the farmer directly
-                'payment_status' => $online ? 'awaiting_payment' : 'unpaid',
-            ]);
+        // one transaction for all of them: if anything runs out of stock, no order is placed
+        $orders = DB::transaction(function () use ($groups, $data, $userId, $online) {
+            $orders = $groups->map(function ($items) use ($data, $userId, $online) {
+                $order = Order::create([
+                    'user_id' => $userId,
+                    'total_kg' => round($items->sum('kg'), 2),
+                    'total' => round($items->sum('subtotal'), 2),
+                    'fulfillment' => $data['fulfillment'],
+                    'address' => $data['fulfillment'] === 'pickup'
+                        ? 'Pickup at the seller\'s meet-up point (see pickup location)'
+                        : $data['address'],
+                    'phone' => $data['phone'],
+                    'lat' => $data['fulfillment'] === 'delivery' ? ($data['lat'] ?? null) : null,
+                    'lng' => $data['fulfillment'] === 'delivery' ? ($data['lng'] ?? null) : null,
+                    'status' => 'pending',
+                    'payment_method' => $data['payment_method'],
+                    // online = buyer pays FarmLinked first, cod = buyer pays the farmer directly
+                    'payment_status' => $online ? 'awaiting_payment' : 'unpaid',
+                ]);
 
-            $bySeller = [];
+                $bySeller = [];
 
-            foreach ($summary['items'] as $row) {
-                $product = Product::lockForUpdate()->find($row['product_id']);
+                foreach ($items as $row) {
+                    $product = Product::lockForUpdate()->find($row['product_id']);
 
-                if ($row['base_qty'] > $product->stock) {
-                    throw ValidationException::withMessages([
-                        'delivery' => "Not enough stock for {$product->name}.",
+                    if ($row['base_qty'] > $product->stock) {
+                        throw ValidationException::withMessages([
+                            'delivery' => "Not enough stock for {$product->name}.",
+                        ]);
+                    }
+
+                    $product->decrement('stock', $row['base_qty']);
+
+                    $bySeller[$product->user_id] = ($bySeller[$product->user_id] ?? 0) + $row['subtotal'];
+
+                    $order->items()->create([
+                        'product_id' => $product->id,
+                        'seller_id' => $product->user_id,
+                        'name' => $row['name'],
+                        'unit' => $row['unit'],
+                        'quantity' => $row['quantity'],
+                        'base_qty' => $row['base_qty'],
+                        'kg' => $row['kg'],
+                        'unit_price' => $row['unit_price'],
+                        'subtotal' => $row['subtotal'],
                     ]);
                 }
 
-                $product->decrement('stock', $row['base_qty']);
+                // one payout row per farmer: how much they get, and how much FarmLinked keeps
+                foreach ($bySeller as $sellerId => $gross) {
+                    $commission = round($gross * Platform::COMMISSION_RATE, 2);
 
-                $bySeller[$product->user_id] = ($bySeller[$product->user_id] ?? 0) + $row['subtotal'];
+                    $order->payouts()->create([
+                        'seller_id' => $sellerId,
+                        'gross' => $gross,
+                        'commission' => $commission,
+                        'net' => round($gross - $commission, 2),
+                        'mode' => $online ? 'release' : 'collect',
+                        'status' => $online ? 'awaiting_payment' : 'commission_due',
+                    ]);
+                }
 
-                $order->items()->create([
-                    'product_id' => $product->id,
-                    'seller_id' => $product->user_id,
-                    'name' => $row['name'],
-                    'unit' => $row['unit'],
-                    'quantity' => $row['quantity'],
-                    'base_qty' => $row['base_qty'],
-                    'kg' => $row['kg'],
-                    'unit_price' => $row['unit_price'],
-                    'subtotal' => $row['subtotal'],
-                ]);
-            }
-
-            // one payout row per farmer: how much they get, and how much FarmLinked keeps
-            foreach ($bySeller as $sellerId => $gross) {
-                $commission = round($gross * Platform::COMMISSION_RATE, 2);
-
-                $order->payouts()->create([
-                    'seller_id' => $sellerId,
-                    'gross' => $gross,
-                    'commission' => $commission,
-                    'net' => round($gross - $commission, 2),
-                    'mode' => $online ? 'release' : 'collect',
-                    'status' => $online ? 'awaiting_payment' : 'commission_due',
-                ]);
-            }
+                return $order;
+            })->values();
 
             CartItem::where('user_id', $userId)->delete();
 
-            return $order;
+            return $orders;
         });
 
-        Billing::log($order, 'order_placed', null, (float) $order->total, $order->payment_method . ' / ' . $order->fulfillment, $userId);
-        if (! $online) {
-            Billing::statements($order->load('payouts')); // cash: seller keeps the sale and owes the commission
+        // only after the order went through
+        if (! empty($data['save_default'])) {
+            $details = ['phone' => $data['phone']];
+            if ($data['fulfillment'] === 'delivery' && isset($data['lat'], $data['lng'])) {
+                $details += [
+                    'address' => $data['pin_address'] ?? null,
+                    'landmark' => $data['landmark'] ?? null,
+                    'address_lat' => $data['lat'],
+                    'address_lng' => $data['lng'],
+                ];
+            }
+            $request->user()->update($details);
         }
 
-        return redirect("/orders/{$order->id}/confirmation");
+        foreach ($orders as $order) {
+            Billing::log($order, 'order_placed', null, (float) $order->total, $order->payment_method . ' / ' . $order->fulfillment, $userId);
+            if (! $online) {
+                Billing::statements($order->load('payouts')); // cash: seller keeps the sale and owes the commission
+            }
+        }
+
+        // online: on to the sandbox gateway, which pays every order from this checkout in one go
+        if ($online) {
+            return redirect()->route('pay.sandbox', ['orders' => $orders->pluck('id')->join(','), 'channel' => $data['channel'] ?? 'gcash'])->with('just_placed', true);
+        }
+
+        // one order: its receipt. Two orders: the list, where both are
+        return redirect($orders->count() > 1 ? '/orders' : "/orders/{$orders->first()->id}/confirmation")->with('just_placed', true);
     }
 
     public function confirmation(Request $request, Order $order)
@@ -146,16 +204,18 @@ class CheckoutController extends Controller
         abort_unless($order->user_id === $request->user()->id, 403);
 
         // what each seller has done so far, and which products the buyer already reviewed
-        $payouts = $order->payouts()->get()->keyBy('seller_id');
+        $payouts = $order->payouts()->with('courier:id,name,phone')->get()->keyBy('seller_id');
         $disputes = \App\Models\Dispute::where('order_id', $order->id)->latest('id')->get()->groupBy('seller_id')->map(fn ($g) => $g->first());
         $reviewed = DB::table('reviews')->where('reviewer_id', $request->user()->id)->where('order_id', $order->id)->pluck('product_id')->all();
 
         return Inertia::render('order-confirmation', [
+            // true only right after checkout; the 15 s refresh asks for 'order' alone, so the heading stays
+            'justPlaced' => (bool) session('just_placed'),
             'order' => [
                 'id' => $order->id,
                 'number' => 'FL-' . str_pad($order->id, 5, '0', STR_PAD_LEFT),
                 'buyer' => $request->user()->name,
-                'can_cancel' => in_array($order->status, ['pending', 'processing']) && $order->payouts()->where('fulfillment_status', '!=', 'pending')->doesntExist(),
+                'can_cancel' => $order->canCancel(),
                 'reasons' => \App\Models\Dispute::REASONS,
                 'total' => (float) $order->total,
                 'total_kg' => (float) $order->total_kg,
@@ -174,10 +234,13 @@ class CheckoutController extends Controller
                     'seller' => $order->sellerNames()[$i->seller_id] ?? 'Seller',
                     'seller_status' => $payouts[$i->seller_id]->fulfillment_status ?? 'pending',
                     'seller_received' => (bool) ($payouts[$i->seller_id]->received_at ?? false),
+                    'courier' => ($c = $payouts[$i->seller_id]->courier ?? null) ? ['name' => $c->name, 'phone' => $c->phone, 'delivered' => (bool) $payouts[$i->seller_id]->delivered_at, 'note' => $payouts[$i->seller_id]->delivery_note] : null,
                     'seller_refunded' => ($payouts[$i->seller_id]->status ?? null) === 'refunded',
-                    'can_report' => $this->canReport($order, $payouts[$i->seller_id] ?? null, $disputes[$i->seller_id] ?? null),
+                    ...(($payouts[$i->seller_id] ?? null)?->cancelState($order) ?? ['can_request_cancel' => false, 'cancel_state' => null]),
+                    'can_report' => (bool) ($payouts[$i->seller_id] ?? null)?->canReport($disputes[$i->seller_id] ?? null),
+                    'delivery_photo' => ($payouts[$i->seller_id] ?? null)?->deliveryPhotoUrl(),
                     'dispute' => ($d = $disputes[$i->seller_id] ?? null) ? [
-                        'id' => $d->id, 'status' => $d->status, 'reason' => \App\Models\Dispute::REASONS[$d->reason] ?? $d->reason, 'details' => $d->details,
+                        'id' => $d->id, 'photo' => $d->photoUrl(), 'status' => $d->status, 'reason' => \App\Models\Dispute::REASONS[$d->reason] ?? $d->reason, 'details' => $d->details,
                         'seller_response' => $d->seller_response, 'resolution_note' => $d->resolution_note, 'resolved_by' => $d->resolved_by,
                     ] : null,
                     'product_id' => $i->product_id,
@@ -193,14 +256,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    // report a problem: seller accepted, not refunded yet, no open report, inside the 14-day window
-    private function canReport(Order $order, ?\App\Models\Payout $p, ?\App\Models\Dispute $d): bool
-    {
-        return $p && $p->fulfillment_status !== 'pending' && $p->status !== 'refunded'
-            && ! ($d && $d->isActive()) && $order->created_at->gte(now()->subDays(14));
-    }
-
-    /* MOCK payment: no real money. It confirms instantly like a real gateway would. */
+    /* "Pay now" on a receipt: send the buyer to the sandbox gateway, like a real hosted checkout */
     public function pay(Request $request, Order $order)
     {
         abort_unless($order->user_id === $request->user()->id, 403);
@@ -214,18 +270,80 @@ class CheckoutController extends Controller
             'channel' => ['required', 'in:gcash,card,bank'],
         ]);
 
-        DB::transaction(function () use ($order, $data, $request) {
+        return redirect()->route('pay.sandbox', ['orders' => (string) $order->id, 'channel' => $data['channel']]);
+    }
+
+    /**
+     * FarmLinked Pay (SANDBOX): a stand-in for a real gateway such as PayMongo. No real money and no card or
+     * wallet details: the buyer only picks what happens (pay, fail, cancel). Only runs on localhost (Platform::onlinePayments).
+     */
+    public function sandbox(Request $request)
+    {
+        $data = $request->validate([
+            'orders' => ['required', 'string', 'max:100', 'regex:/^\d+(,\d+)*$/'],
+            'channel' => ['required', 'in:gcash,card,bank'],
+        ]);
+        $orders = $this->payable($request, explode(',', $data['orders']));
+
+        return Inertia::render('payment/sandbox', [
+            'orders' => $orders->map(fn (Order $o) => ['id' => $o->id, 'number' => 'FL-' . str_pad($o->id, 5, '0', STR_PAD_LEFT), 'total' => (float) $o->total])->values(),
+            'total' => (float) $orders->sum('total'),
+            'channel' => $data['channel'],
+            'merchant' => config('app.name'),
+            'justPlaced' => (bool) session('just_placed'), // came straight from checkout
+        ]);
+    }
+
+    public function sandboxFinish(Request $request)
+    {
+        $data = $request->validate([
+            'orders' => ['required', 'array', 'max:10'],
+            'orders.*' => ['integer'],
+            'channel' => ['required', 'in:gcash,card,bank'],
+            'result' => ['required', 'in:paid,failed,cancelled'],
+            'placed' => ['nullable', 'boolean'],
+        ]);
+        $orders = $this->payable($request, $data['orders']);
+        $me = $request->user()->id;
+
+        foreach ($orders as $order) {
+            $data['result'] === 'paid'
+                ? $this->markPaid($order, $data['channel'], $me)
+                : Billing::log($order, "payment_{$data['result']}", null, (float) $order->total, strtoupper($data['channel']) . ' (sandbox)', $me);
+        }
+
+        $back = redirect($orders->count() > 1 ? '/orders' : "/orders/{$orders->first()->id}/confirmation")->with('just_placed', (bool) ($data['placed'] ?? false));
+
+        return $data['result'] === 'paid'
+            ? $back
+            : $back->withErrors(['payment' => $data['result'] === 'failed' ? 'Payment failed (sandbox). Nothing was charged. You can try again.' : 'Payment cancelled. Nothing was charged.']);
+    }
+
+    /** The buyer's own online orders that still wait for payment; 404 when none (paid already, cancelled, someone else's). */
+    private function payable(Request $request, array $ids)
+    {
+        abort_unless(Platform::onlinePayments(), 403, 'Online payment is not available yet.');
+
+        $orders = Order::whereIn('id', $ids)->where('user_id', $request->user()->id)
+            ->where('payment_method', 'online')->where('payment_status', 'awaiting_payment')->orderBy('id')->get();
+        abort_if($orders->isEmpty(), 404);
+
+        return $orders;
+    }
+
+    /* Sandbox payment succeeded: mark the order paid */
+    private function markPaid(Order $order, string $channel, int $userId): void
+    {
+        DB::transaction(function () use ($order, $channel, $userId) {
             $order->update([
                 'payment_status' => 'paid',
-                'payment_reference' => strtoupper($data['channel']) . '-' . strtoupper(Str::random(8)),
+                'payment_reference' => strtoupper($channel) . '-' . strtoupper(Str::random(8)),
                 'status' => 'processing',
                 'paid_at' => now(),
             ]);
 
-            // seller is paid right away (net) and the commission becomes FarmLinked profit
-            Billing::paymentSecured($order->load('payouts'), $request->user()->id);
+            // FarmLinked holds the money until the buyer confirms receipt
+            Billing::paymentSecured($order->load('payouts'), $userId);
         });
-
-        return back();
     }
 }

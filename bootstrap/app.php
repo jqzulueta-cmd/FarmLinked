@@ -14,8 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // the server only listens on 127.0.0.1, so any proxy is a local tunnel; lets links come out as https
+        $middleware->trustProxies(at: '*');
 
         $middleware->web(append: [
+            \App\Http\Middleware\EnsureNotSuspended::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
@@ -25,5 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Database errors show a plain page instead of the technical one. Laravel still writes the details to the log.
+        $exceptions->render(function (\PDOException $e) {
+            // MySQL cannot be reached: stopped, wrong login, missing database or lost connection
+            $offline = (bool) preg_match('/^SQLSTATE\[\w+\] \[(1044|1045|1049|2002|2003|2006|2013)\]|server has gone away/i', $e->getMessage());
+
+            // otherwise a read or write failed (missing table or column, rejected value, duplicate entry...)
+            return response()->view('errors.database', ['offline' => $offline], $offline ? 503 : 500);
+        });
     })->create();

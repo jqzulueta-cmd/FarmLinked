@@ -28,15 +28,17 @@ class SocialTest extends TestCase
         return Product::create(['user_id' => $farmer->id, 'name' => 'Tomato', 'price' => 10, 'unit' => 'kg', 'stock' => 5]);
     }
 
-    public function test_review_only_after_shipping_and_only_once(): void
+    public function test_review_only_after_receipt_and_only_once(): void
     {
         $buyer = User::factory()->create();
         $p = $this->product();
 
-        $pending = $this->order($buyer, $p, 'pending');
-        $this->actingAs($buyer)->post('/reviews', ['order_id' => $pending->id, 'product_id' => $p->id, 'rating' => 5])->assertNotFound();
+        $shipped = $this->order($buyer, $p, 'shipped');
+        $shipped->payouts()->create(['seller_id' => $p->user_id, 'gross' => 10, 'commission' => 0.5, 'net' => 9.5, 'mode' => 'collect', 'status' => 'commission_due', 'fulfillment_status' => 'shipped']);
+        $this->actingAs($buyer)->post('/reviews', ['order_id' => $shipped->id, 'product_id' => $p->id, 'rating' => 5])->assertForbidden(); // shipped but not received
 
         $o = $this->order($buyer, $p, 'shipped');
+        $o->payouts()->create(['seller_id' => $p->user_id, 'gross' => 10, 'commission' => 0.5, 'net' => 9.5, 'mode' => 'collect', 'status' => 'commission_due', 'fulfillment_status' => 'shipped', 'received_at' => now()]);
         $this->actingAs($buyer)->post('/reviews', ['order_id' => $o->id, 'product_id' => $p->id, 'rating' => 4, 'comment' => 'ok'])->assertRedirect();
         $this->actingAs($buyer)->post('/reviews', ['order_id' => $o->id, 'product_id' => $p->id, 'rating' => 1]);
 

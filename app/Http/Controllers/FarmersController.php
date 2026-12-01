@@ -38,6 +38,7 @@ class FarmersController extends Controller
                     'top_seller' => $stats[$user->id]['top'] ?? false,
                     'following' => in_array($user->id, $following),
                     'name' => $user->name,
+                    'photo' => $user->avatar,
                     'place' => $user->address ?: 'Location not shared',
                     'crops' => $names->take(8)->all(),
                     'products' => $names->count(),

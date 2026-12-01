@@ -21,11 +21,12 @@ const reverse = async (lat: number, lng: number): Promise<string | null> => {
 };
 
 /** Live map. `onAddress` fills the delivery address; `pins` are farms (pickup). Position follows the device in real time. */
-export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: string) => void; pins?: Pin[] }) {
+export default function LocationMap({ onAddress, onPin, onLookupFail, pins = [], initial }: { onAddress?: (a: string) => void; onPin?: (lat: number, lng: number) => void; onLookupFail?: () => void; pins?: Pin[]; initial?: { lat: number; lng: number } | null }) {
     const el = useRef<HTMLDivElement>(null);
     const map = useRef<L.Map | null>(null);
     const me = useRef<L.Marker | null>(null);
     const watch = useRef<number | null>(null);
+    const lookup = useRef(0); // only the latest pin may fill the address
     const [status, setStatus] = useState('');
     const [live, setLive] = useState(false);
 
@@ -42,14 +43,19 @@ export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: 
     };
 
     const fill = async (lat: number, lng: number) => {
+        onPin?.(lat, lng);
         if (!onAddress) return;
+        const mine = ++lookup.current;
         try {
             const a = await reverse(lat, lng);
-            if (a) onAddress(a);
-            else setStatus('Pinned. Could not read the address, please type it.');
+            if (mine !== lookup.current) return;
+            if (a) return onAddress(a);
+            setStatus('Pinned. Could not read the address, please type it.');
         } catch {
+            if (mine !== lookup.current) return;
             setStatus('Pinned. Could not look up the address, please type it.');
         }
+        onLookupFail?.();
     };
 
     useEffect(() => {
@@ -57,6 +63,9 @@ export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: 
         const m = L.map(el.current).setView([12.8797, 121.774], 5); // Philippines
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
         map.current = m;
+
+        // a saved pin: show it, but keep the saved address text as it is
+        if (initial) place(initial.lat, initial.lng, true);
 
         // tap the map to move the pin and refill the address
         if (onAddress) {
@@ -128,13 +137,16 @@ export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: 
     return (
         <div className="space-y-2">
             <div ref={el} className="z-0 h-64 w-full overflow-hidden rounded-xl border" />
-            <div className="flex flex-wrap items-center gap-3">
-                <button type="button" onClick={locate} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-4 text-sm font-semibold text-white hover:bg-[#0a2f25]">
-                    <LocateFixed className="h-4 w-4" aria-hidden="true" />
-                    {live ? 'Refresh my location' : 'Use my current location'}
-                </button>
-                {status && <p className="text-xs text-muted-foreground" role="status">{status}</p>}
-            </div>
+            {/* only where the viewer sets a location; the pickup map just shows the seller */}
+            {(onAddress || onPin) && (
+                <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={locate} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-4 text-sm font-semibold text-white hover:bg-[#0a2f25]">
+                        <LocateFixed className="h-4 w-4" aria-hidden="true" />
+                        {live ? 'Refresh my location' : 'Use my current location'}
+                    </button>
+                    {status && <p className="text-xs text-muted-foreground" role="status">{status}</p>}
+                </div>
+            )}
         </div>
     );
 }

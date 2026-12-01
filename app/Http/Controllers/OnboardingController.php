@@ -12,6 +12,9 @@ class OnboardingController extends Controller
             'name'    => 'required|string|max:255',
             'phone'   => 'nullable|digits:11',
             'address' => 'nullable|string|max:500',
+            'landmark' => 'nullable|string|max:150',
+            'address_lat' => 'nullable|numeric|between:-90,90|required_with:address_lng',
+            'address_lng' => 'nullable|numeric|between:-180,180|required_with:address_lat',
             'terms'   => 'accepted',
         ]);
 

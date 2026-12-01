@@ -7,7 +7,6 @@ import {
     Archive,
     BadgeCheck,
     CalendarDays,
-    CheckCircle,
     ChevronRight,
     ChevronUp,
     ClipboardList,
@@ -17,6 +16,7 @@ import {
     LayoutGrid,
     LogOut,
     MessageSquare,
+    Flag,
     Package,
     PlusCircle,
     RotateCcw,
@@ -25,8 +25,6 @@ import {
     SquareCheckBig,
     Star,
     Store,
-    TrendingUp,
-    Truck,
     Users,
     Wallet,
     type LucideIcon,
@@ -210,12 +208,13 @@ const adminItems: NavItem[] = [
     { title: 'Login Activity', href: '/admin/login-activity', icon: History, section: 'Records' },
     { title: 'Transactions', href: '/admin/payments', icon: Wallet, section: 'Records' },
     { title: 'Disputes', href: '/admin/disputes', icon: AlertTriangle, section: 'Records' },
+    { title: 'Reports', href: '/admin/reports', icon: Flag, section: 'Records' },
     { title: 'Reviews', href: '/admin/reviews', icon: Star, section: 'Records' },
 ];
 
 export function AppSidebar() {
     const page = usePage();
-    const props = page.props as { unreadMessages?: number; auth?: { user?: { name?: string; role?: string } } };
+    const props = page.props as { unreadMessages?: number; auth?: { user?: { name?: string; role?: string; avatar?: string | null } } };
     const unread = Number(props.unreadMessages ?? 0);
     const initial = (props.auth?.user?.name ?? 'F').trim().charAt(0).toUpperCase();
     const isAdmin = props.auth?.user?.role === 'admin';
@@ -225,11 +224,9 @@ export function AppSidebar() {
         { title: 'Home', href: '/dashboard', icon: Home, exact: true, section: 'Browse' },
         { title: 'Upcoming Harvests', href: '/upcoming-harvests', icon: Archive, section: 'Browse' },
         { title: 'Farmers', href: '/farmers', icon: Users, section: 'Browse' },
-        { title: 'Market Prices', href: '/market-prices', icon: TrendingUp, section: 'Browse' },
         { title: 'My Pre-orders', href: '/pre-orders', icon: SquareCheckBig, section: 'My purchases' },
         { title: 'My Cart', href: '/cart', icon: ShoppingCart, section: 'My purchases' },
         { title: 'Orders & Receipts', href: '/orders', icon: FileText, section: 'My purchases' },
-        { title: 'Delivery Tracking', href: '/delivery-tracking', icon: Truck, section: 'My purchases' },
         { title: 'Cancellations & Refunds', href: '/cancellations-refunds', icon: RotateCcw, section: 'My purchases' },
         { title: 'Messages', href: '/messages', icon: MessageSquare, badge: unread, section: 'My purchases' },
     ];
@@ -249,7 +246,8 @@ export function AppSidebar() {
     ];
 
     /* Admins can switch between the admin side and the user side */
-    const inAdminArea = page.url.startsWith('/admin');
+    // account settings are opened from the admin Profile menu, so they keep the admin menu
+    const inAdminArea = page.url.startsWith('/admin') || page.url.startsWith('/settings');
     const adminMenu: NavItem[] = [...adminItems];
     const userSideMenu: NavItem[] = [
         ...memberItems,
@@ -383,14 +381,14 @@ export function AppSidebar() {
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <SidebarMenuButton tooltip="Profile" className="fl-profile group">
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">
-                                            {initial}
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">
+                                            {props.auth?.user?.avatar ? <img src={props.auth.user.avatar} alt="" className="h-full w-full object-cover" /> : initial}
                                         </span>
                                         <span className="font-semibold group-data-[collapsible=icon]:hidden">Profile</span>
                                         <ChevronUp className="ml-auto !h-4 !w-4 text-white/70 transition-transform group-data-[state=closed]:rotate-180 group-data-[collapsible=icon]:hidden" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] p-1.5 shadow-xl">
+                                <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl">
                                     <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#D4F34A]/50 focus:text-[#0D3B2E]">
                                         <Link href="/settings/profile" className="flex w-full items-center gap-2">
                                             <Settings className="h-4 w-4" />

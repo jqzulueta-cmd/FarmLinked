@@ -1,7 +1,9 @@
+import LocationMap from '@/components/location-map';
 import Logo from '@/components/logo';
-// Replace everything in: resources/js/components/onboarding-modal.tsx
+import { phoneDigits } from '@/lib/limits';
 import { useForm, usePage } from '@inertiajs/react';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 
 // Colors used on this screen
@@ -42,6 +44,7 @@ export default function OnboardingModal() {
     // Which step we are on: 1 = name, 2 = phone, 3 = address, 4 = terms
     const [step, setStep] = useState(1);
     const [error, setError] = useState('');
+    const typed = useRef(false); // text the buyer typed is never replaced by the map
 
     // Has the buyer scrolled to the bottom of the terms?
     const [readAll, setReadAll] = useState(false);
@@ -52,6 +55,9 @@ export default function OnboardingModal() {
         name: auth.user.name || '',
         phone: '',
         address: '',
+        landmark: '',
+        address_lat: null as number | null,
+        address_lng: null as number | null,
         terms: false as boolean,
     });
 
@@ -59,6 +65,7 @@ export default function OnboardingModal() {
     useEffect(() => {
         if (form.errors.name) setStep(1);
         else if (form.errors.phone) setStep(2);
+        else if (form.errors.address || form.errors.landmark || form.errors.address_lat) setStep(3);
     }, [form.errors]);
 
     // Check if the terms box is scrolled to the bottom
@@ -73,7 +80,7 @@ export default function OnboardingModal() {
     }, [step]);
 
     // Not needed? Show nothing.
-    if (!needsOnboarding) {
+    if (!needsOnboarding || typeof document === 'undefined') {
         return null;
     }
 
@@ -96,6 +103,10 @@ export default function OnboardingModal() {
             }
             setStep(3);
         } else if (step === 3) {
+            if (form.data.address_lat !== null && form.data.address.trim() === '') {
+                setError('Type your address, or press Skip.');
+                return;
+            }
             setStep(4);
         } else {
             // Last step: the box must be ticked, then save everything
@@ -109,7 +120,8 @@ export default function OnboardingModal() {
     function skip() {
         setError('');
         if (step === 2) form.setData('phone', '');
-        if (step === 3) form.setData('address', '');
+        if (step === 3) typed.current = false;
+        if (step === 3) form.setData((d) => ({ ...d, address: '', landmark: '', address_lat: null, address_lng: null }));
         setStep(step + 1);
     }
 
@@ -125,10 +137,11 @@ export default function OnboardingModal() {
     const heading = 'text-3xl font-bold leading-tight tracking-tight text-[#14201A] sm:text-4xl';
     const sub = 'mb-8 mt-3 text-base leading-relaxed text-[#66756C]';
 
-    return (
-        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white text-[#14201A]">
+    // placed directly in <body> so the menu bars cannot sit on top of it
+    return createPortal(
+        <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-white text-[#14201A]">
             {/* Progress line at the very top */}
-            <div className="fixed inset-x-0 top-0 h-1 bg-[#E4E9E5]">
+            <div className="fixed inset-x-0 top-0 z-10 h-1 bg-[#E4E9E5]">
                 <div className="h-full bg-[#0F5B3A] transition-all duration-300" style={{ width: `${(step / 4) * 100}%` }} />
             </div>
 
@@ -190,11 +203,11 @@ export default function OnboardingModal() {
                                 id="ob-phone"
                                 autoFocus
                                 type="tel"
-                                maxLength={14}
+                                inputMode="numeric"
                                 className={field}
                                 placeholder="09xx xxx xxxx"
                                 value={form.data.phone}
-                                onChange={(e) => form.setData('phone', e.target.value)}
+                                onChange={(e) => form.setData('phone', phoneDigits(e.target.value))}
                             />
                         </div>
                     )}
@@ -207,16 +220,35 @@ export default function OnboardingModal() {
                                 <circle cx="12" cy="10" r="3" />
                             </Icon>
                             <h1 className={heading}>Where should we deliver?</h1>
-                            <p className={sub}>We’ll fill this in at checkout. You can add it later.</p>
-                            <label htmlFor="ob-address" className={label}>Delivery address</label>
+                            <p className={sub}>Type your address and tap the map to pin your place. You can add it later.</p>
+                            <LocationMap
+                                initial={form.data.address_lat !== null && form.data.address_lng !== null ? { lat: form.data.address_lat, lng: form.data.address_lng } : null}
+                                onAddress={(a) => {
+                                    if (!typed.current) form.setData((d) => ({ ...d, address: a.slice(0, 500) }));
+                                }}
+                                onPin={(lat, lng) => form.setData((d) => ({ ...d, address_lat: lat, address_lng: lng, address: typed.current ? d.address : '' }))}
+                            />
+                            <label htmlFor="ob-address" className={`${label} mt-4`}>Delivery address</label>
                             <textarea
                                 id="ob-address"
-                                autoFocus
-                                rows={4}
+                                rows={2}
                                 className={field}
-                                placeholder="House no., street, barangay, city, province"
+                                maxLength={500}
+                                placeholder="Type your address, or pin the map to fill this"
                                 value={form.data.address}
-                                onChange={(e) => form.setData('address', e.target.value)}
+                                onChange={(e) => {
+                                    typed.current = e.target.value.trim() !== '';
+                                    form.setData('address', e.target.value);
+                                }}
+                            />
+                            <label htmlFor="ob-landmark" className={`${label} mt-4`}>House no. and landmark</label>
+                            <input
+                                id="ob-landmark"
+                                maxLength={150}
+                                className={field}
+                                placeholder="e.g. Blk 2 Lot 5, beside the chapel"
+                                value={form.data.landmark}
+                                onChange={(e) => form.setData('landmark', e.target.value)}
                             />
                         </div>
                     )}
@@ -289,9 +321,9 @@ export default function OnboardingModal() {
                     )}
 
                     {/* Error messages */}
-                    {(error || form.errors.name || form.errors.phone || form.errors.terms) && (
+                    {(error || Object.values(form.errors)[0]) && (
                         <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                            {error || form.errors.name || form.errors.phone || form.errors.terms}
+                            {error || Object.values(form.errors)[0]}
                         </p>
                     )}
 
@@ -317,6 +349,7 @@ export default function OnboardingModal() {
                     </div>
                 </form>
             </main>
-        </div>
+        </div>,
+        document.body,
     );
 }

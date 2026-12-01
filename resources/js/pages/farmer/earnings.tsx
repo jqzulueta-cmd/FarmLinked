@@ -1,4 +1,5 @@
 import PageHeader from '@/components/page-header';
+import { StatCard } from '@/components/seller-ui';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { Wallet } from 'lucide-react';
@@ -7,7 +8,7 @@ const breadcrumbs = [{ title: 'Sales & Earnings', href: '/farmer/earnings' }];
 
 type Row = { id: number; number: string; buyer: string | null; items: string; gross: number; commission: number; net: number; status: string; mode: string; when: string };
 type Props = {
-    stats: { sales: number; commission: number; net: number; paid_online: number; cash_sales: number; owed: number; refunded: number; orders: number };
+    stats: { sales: number; commission: number; net: number; paid_online: number; held: number; cash_sales: number; owed: number; refunded: number; orders: number };
     months: { label: string; net: number }[];
     top: { name: string; total: number; orders: number }[];
     rows: Row[];
@@ -15,6 +16,7 @@ type Props = {
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const badge: Record<string, [string, string]> = {
+    holding: ['Held until buyer confirms', 'bg-sky-100 text-sky-800'],
     released: ['Paid to you', 'bg-green-100 text-green-800'],
     commission_due: ['Cash: commission owed', 'bg-amber-100 text-amber-800'],
     collected: ['Cash: settled', 'bg-green-100 text-green-800'],
@@ -23,7 +25,7 @@ const badge: Record<string, [string, string]> = {
 
 export default function FarmerEarnings({ stats, months, top, rows }: Props) {
     const max = Math.max(...months.map((m) => m.net), 1);
-    const card = 'rounded-2xl border bg-white p-4 dark:bg-card';
+    const card = 'fl-panel p-4 dark:bg-card';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -32,7 +34,7 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
                 <PageHeader title="Sales & Earnings" subtitle="What you sold, what FarmLinked kept (5%), and what you take home." />
 
                 {stats.orders === 0 && rows.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-2xl border bg-white p-10 text-center dark:bg-card">
+                    <div className="flex flex-col items-center gap-3 fl-panel p-10 text-center dark:bg-card">
                         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D4F34A] text-[#0D3B2E]">
                             <Wallet className="h-6 w-6" aria-hidden="true" />
                         </span>
@@ -44,31 +46,18 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
                     </div>
                 ) : (
                     <>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <div className="rounded-2xl bg-[#0D3B2E] p-4 text-white">
-                                <p className="text-xs text-white/70">You take home</p>
-                                <p className="text-2xl font-bold text-[#D4F34A]">{peso(stats.net)}</p>
-                                <p className="text-xs text-white/60">after the 5% commission</p>
-                            </div>
-                            <div className={card}>
-                                <p className="text-xs text-muted-foreground">Total sales ({stats.orders} orders)</p>
-                                <p className="text-2xl font-bold">{peso(stats.sales)}</p>
-                            </div>
-                            <div className={card}>
-                                <p className="text-xs text-muted-foreground">FarmLinked commission</p>
-                                <p className="text-2xl font-bold">{peso(stats.commission)}</p>
-                            </div>
-                            <div className={card}>
-                                <p className="text-xs text-muted-foreground">Refunded to buyers</p>
-                                <p className="text-2xl font-bold">{peso(stats.refunded)}</p>
-                            </div>
+                        <div className="grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                            <StatCard strong label="You take home" value={peso(stats.net)} hint="after the 5% commission" />
+                            <StatCard label={`Total sales (${stats.orders} orders)`} value={peso(stats.sales)} />
+                            <StatCard label="FarmLinked commission" value={peso(stats.commission)} />
+                            <StatCard label="Refunded to buyers" value={peso(stats.refunded)} />
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className={card}>
                                 <p className="text-xs text-muted-foreground">Paid to you online</p>
                                 <p className="text-xl font-bold">{peso(stats.paid_online)}</p>
-                                <p className="text-xs text-muted-foreground">Sent the moment the buyer paid.</p>
+                                <p className="text-xs text-muted-foreground">Released when the buyer confirms receipt. {peso(stats.held)} is still held.</p>
                             </div>
                             <div className={`${card} ${stats.owed > 0 ? 'border-amber-300' : ''}`}>
                                 <p className="text-xs text-muted-foreground">Cash orders: you collected {peso(stats.cash_sales)}</p>
@@ -77,10 +66,10 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
                             </div>
                         </div>
 
-                        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.4fr_1fr]">
                             <div className={card}>
                                 <h2 className="mb-3 font-semibold">Take-home, last 6 months</h2>
-                                <div className="flex h-40 items-end gap-3">
+                                <div className="flex h-40 items-end gap-1.5 sm:gap-3">
                                     {months.map((m) => (
                                         <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                                             <span className="text-[10px] text-muted-foreground">{m.net > 0 ? peso(m.net).replace('.00', '') : ''}</span>
@@ -111,7 +100,25 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
 
                         <div className={card}>
                             <h2 className="mb-3 font-semibold">Recent transactions</h2>
-                            <div className="overflow-x-auto">
+                            <ul className="divide-y text-sm sm:hidden">
+                                {rows.map((r) => {
+                                    const [text, tone] = badge[r.status] ?? [r.status, 'bg-neutral-100 text-neutral-700'];
+                                    return (
+                                        <li key={r.id} className="space-y-1 py-3">
+                                            <div className="flex justify-between gap-3">
+                                                <span className="font-mono text-xs font-bold">{r.number}</span>
+                                                <span className={`font-bold ${r.status === 'refunded' ? 'line-through' : ''}`}>{peso(r.net)}</span>
+                                            </div>
+                                            <p>{r.items}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {r.buyer ?? 'Buyer'} · {r.when} · Sale {peso(r.gross)}, commission {peso(r.commission)}
+                                            </p>
+                                            <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{text}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <div className="hidden overflow-x-auto sm:block">
                                 <table className="w-full min-w-[640px] text-left text-sm">
                                     <thead className="text-xs text-muted-foreground uppercase">
                                         <tr>

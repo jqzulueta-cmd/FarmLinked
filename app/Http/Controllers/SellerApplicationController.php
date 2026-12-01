@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\SellerApplication;
+use App\Support\Catalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +28,8 @@ class SellerApplicationController extends Controller
             'rejectionNote' => $application?->status === 'rejected' ? $application->admin_note : null,
             'submitted' => $application?->created_at->diffForHumans(),
             'prefillName' => $user->name,
+            'prefillPhone' => $user->phone,
+            'categories' => array_keys(Catalog::CATEGORIES),
         ]);
     }
 
@@ -41,25 +45,37 @@ class SellerApplicationController extends Controller
 
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:30'],
-            'farm_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'digits:11'],
+            'farm_name' => ['nullable', 'string', 'max:120'],
             'farm_address' => ['required', 'string', 'max:255'],
-            'crops' => ['required', 'string', 'max:255'],
+            'crops' => ['required', 'array', 'min:1'], // what they plan to sell
+            'crops.*' => ['distinct', Rule::in([...array_keys(Catalog::CATEGORIES), 'Other'])],
+            // 80 keeps every category plus this text inside the 255-character column
+            'other_crop' => [Rule::requiredIf(in_array('Other', (array) $request->input('crops'))), 'nullable', 'string', 'max:80'],
             'farm_size' => ['nullable', 'string', 'max:60'],
             'id_type' => ['required', 'string', 'max:60'],
             'id_photo' => ['required', 'image', 'max:4096'],
             'farm_photo' => ['nullable', 'image', 'max:4096'],
             'agree' => ['accepted'],
+            'consent_id' => ['accepted'], // separate consent: a government ID is sensitive personal information
+        ], [
+            'consent_id.accepted' => 'Please give your consent so we can check your ID.',
+            'crops.required' => 'Choose at least one thing you will sell.',
+            'other_crop.required' => 'Please specify what else you will sell.',
         ]);
+
+        // saved as one line, for example "Vegetables, Eggs, Other: Honey"
+        $sells = array_map(fn ($c) => $c === 'Other' ? 'Other: ' . $data['other_crop'] : $c, $data['crops']);
 
         // IDs are private: stored on the "local" disk, not the public one.
         SellerApplication::create([
             'user_id' => $user->id,
             'full_name' => $data['full_name'],
             'phone' => $data['phone'],
-            'farm_name' => $data['farm_name'],
+            // no farm name given: use the applicant's name, so buyers always see one
+            'farm_name' => $data['farm_name'] ?? $data['full_name'] . "'s Farm",
             'farm_address' => $data['farm_address'],
-            'crops' => $data['crops'],
+            'crops' => implode(', ', $sells),
             'farm_size' => $data['farm_size'] ?? null,
             'id_type' => $data['id_type'],
             'id_photo_path' => $request->file('id_photo')->store('seller-applications', 'local'),

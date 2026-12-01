@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout'; // the layout that holds the green FarmLinked sidebar
 import { Reveal } from '@/components/reveal';
-import { ReactNode } from 'react';
+import { ReactNode, useLayoutEffect, useRef } from 'react';
 
 /** Shared look for every admin page (same design as the shop: soft green canvas, white cards, forest + lime). Change it here and all pages follow. */
 
@@ -64,21 +64,29 @@ export const Avatar = ({ name }: { name?: string }) => (
 
 export const Table = ({ head, empty, rows, children }: {
   head: string[]; empty: string; rows: number; children: ReactNode;
-}) => (
-  <Card className="overflow-x-auto">
-    <table className="w-full min-w-[640px] text-left text-sm text-[#151D19]">
-      <thead className="bg-[#EDF6EF] text-xs font-bold tracking-wide text-[#5A6B62] uppercase">
-        <tr>{head.map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr>
-      </thead>
-      <tbody className="divide-y divide-[#E2E8DF] [&>tr]:transition-colors [&>tr:hover]:bg-[#F3FCF4]">
-        {rows === 0 && (
-          <tr><td colSpan={head.length} className="px-5 py-16 text-center text-[#5A6B62]">{empty}</td></tr>
-        )}
-        {children}
-      </tbody>
-    </table>
-  </Card>
-);
+}) => {
+  const body = useRef<HTMLTableSectionElement>(null);
+  // phones show each row as a card, so every cell carries its column name
+  useLayoutEffect(() => {
+    body.current?.querySelectorAll('tr').forEach((tr) =>
+      Array.from(tr.cells).forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = head[i] ?? ''; }));
+  });
+  return (
+    <Card className="overflow-x-auto">
+      <table className="w-full text-left text-sm text-[#151D19] max-md:block md:min-w-[640px]">
+        <thead className="bg-[#EDF6EF] text-xs font-bold tracking-wide text-[#5A6B62] uppercase max-md:hidden">
+          <tr>{head.map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr>
+        </thead>
+        <tbody ref={body} className="divide-y divide-[#E2E8DF] max-md:block max-md:[&_td]:block max-md:[&_td]:max-w-full max-md:[&_td]:px-4 max-md:[&_td]:py-1 max-md:[&_td]:break-words max-md:[&_td]:whitespace-normal max-md:[&_td]:before:block max-md:[&_td]:before:text-[11px] max-md:[&_td]:before:font-bold max-md:[&_td]:before:text-[#5A6B62] max-md:[&_td]:before:uppercase max-md:[&_td]:before:content-[attr(data-label)] max-md:[&_tr]:block max-md:[&_tr]:py-3 [&>tr]:transition-colors [&>tr:hover]:bg-[#F3FCF4]">
+          {rows === 0 && (
+            <tr><td colSpan={head.length} className="px-5 py-16 text-center text-[#5A6B62]">{empty}</td></tr>
+          )}
+          {children}
+        </tbody>
+      </table>
+    </Card>
+  );
+};
 
 export const date = (d: string) =>
   new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });

@@ -13,27 +13,28 @@ export default function UpcomingHarvests({ harvests }: { harvests: Harvest[] }) 
             <Head title="Upcoming Harvests" />
             <div className="flex flex-col gap-5">
                 <PageHeader title="Upcoming Harvests" subtitle="Crops that will be ready soon. Pre-order before they sell out." />
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {harvests.length === 0 && (
-                        <p className="col-span-full rounded-2xl border p-8 text-center text-sm text-muted-foreground">No upcoming harvests yet. <Link href="/dashboard" className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">Browse the shop</Link></p>
+                        <p className="fl-panel col-span-full p-8 text-center text-sm text-muted-foreground">No upcoming harvests yet. <Link href="/dashboard" className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">Browse the shop</Link></p>
                     )}
                     {harvests.map((h, i) => {
                         return (
-                            <Reveal key={h.id} delay={(i % 3) * 80} className="fl-card rounded-2xl border bg-white p-5 shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] dark:bg-neutral-900">
-                                <div className="flex items-start justify-between">
-                                    <h3 className="text-lg font-bold text-[#0D3B2E] dark:text-white">{h.crop}</h3>
-                                    <span className="rounded-full bg-[#D4F34A] px-2.5 py-1 text-xs font-semibold text-[#0D3B2E]">Ready {h.date}</span>
-                                </div>
-                                <p className="mt-1 text-sm text-muted-foreground">by {h.farmer}</p>
-                                <div className="mt-4 flex items-end justify-between">
-                                    <div>
-                                        <p className="font-label text-2xl font-bold">₱{h.price}<span className="text-sm font-normal text-muted-foreground">/{h.unit}</span></p>
-                                        <p className="text-xs text-muted-foreground">{h.qty} expected</p>
+                            <Reveal key={h.id} delay={(i % 3) * 80} className="fl-card fl-panel flex flex-col gap-3 p-5">
+                                <span className="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Ready {h.date}</span>
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg font-bold text-[#0D3B2E] dark:text-white">{h.crop}</h3>
+                                        <p className="text-sm text-muted-foreground">by {h.farmer}</p>
                                     </div>
-                                    <Link href={`/products/${h.id}`} className="rounded-full bg-[#0D3B2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a2f25]">
-                                        Pre-order
-                                    </Link>
+                                    <p className="font-label shrink-0 text-[22px] leading-tight font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">
+                                        ₱{h.price}
+                                        <span className="text-sm font-normal text-muted-foreground">/{h.unit}</span>
+                                    </p>
                                 </div>
+                                <p className="rounded-xl bg-[#F3FCF4] px-3 py-2 text-sm text-muted-foreground dark:bg-white/5">{h.qty} expected</p>
+                                <Link href={`/products/${h.id}`} className="mt-auto flex h-11 items-center justify-center rounded-xl bg-[#0D3B2E] text-sm font-bold text-white hover:bg-[#1B4E3E]">
+                                    Pre-order
+                                </Link>
                             </Reveal>
                         );
                     })}

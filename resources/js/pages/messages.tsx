@@ -14,13 +14,11 @@ export default function Messages({ threads, active }: { threads: Thread[]; activ
     const end = useRef<HTMLDivElement>(null);
     const current = threads.find((t) => t.id === active) ?? threads[0];
 
-    useEffect(() => end.current?.scrollIntoView({ block: 'nearest' }), [current?.messages.length, current?.id]);
-
-    // poll so new messages show up without a refresh
+    // braces matter: newer browsers return a Promise from scrollIntoView, and React would try to call it as a cleanup and crash
     useEffect(() => {
-        const t = setInterval(() => router.reload({ only: ['threads', 'unreadMessages'] }), 8000);
-        return () => clearInterval(t);
-    }, []);
+        end.current?.scrollIntoView({ block: 'nearest' });
+    }, [current?.messages.length, current?.id]);
+
 
     const send = () => {
         if (!text.trim() || !current || busy) return;
@@ -30,14 +28,14 @@ export default function Messages({ threads, active }: { threads: Thread[]; activ
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Messages" />
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
+            <div className="flex w-full flex-col gap-4">
                 <PageHeader title="Messages" subtitle="Talk to farmers and buyers about products and orders." />
                 {!current ? (
-                    <p className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">
+                    <p className="fl-panel p-8 text-center text-sm text-muted-foreground">
                         No messages yet. Open a product and tap “Message farmer” to start a chat.
                     </p>
                 ) : (
-                    <div className="grid min-h-[420px] overflow-hidden rounded-2xl border bg-white md:grid-cols-[260px_1fr] dark:bg-neutral-900">
+                    <div className="grid min-h-[420px] overflow-hidden fl-panel md:grid-cols-[260px_1fr] dark:bg-neutral-900">
                         <div className="flex gap-1 overflow-x-auto border-b md:block md:border-r md:border-b-0">
                             {threads.map((t) => (
                                 <button

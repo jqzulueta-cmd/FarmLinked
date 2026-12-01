@@ -1,10 +1,11 @@
+import { confirmAsk } from '@/lib/ask';
 import { Page } from '@/components/admin-ui';
 import { directionsUrl } from '@/lib/directions';
 import { Head, router } from '@inertiajs/react';
 import { MapPin } from 'lucide-react';
-import { useEffect } from 'react';
+import { useState } from 'react';
 
-const breadcrumbs = [{ title: 'Transactions', href: '/admin/payments' }];
+const FIRST = 5; // log entries shown before "See more"
 
 type Payout = {
     id: number;
@@ -25,7 +26,7 @@ type Payout = {
 type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string };
 
 type Props = {
-    stats: { volume: number; owed: number; earned: number; inprogress: number };
+    stats: { volume: number; owed: number; earned: number; held: number; inprogress: number };
     pending: Payout[];
     history: Payout[];
     log: Log[];
@@ -38,6 +39,13 @@ const events: Record<string, string> = {
     order_placed: 'Order placed',
     payment_secured: 'Payment received',
     billing_statement: 'Billing statement',
+    payment_held: 'Payment held',
+    seller_rejected: 'Seller rejected',
+    seller_removed: 'Seller suspended or removed',
+    order_expired: 'Expired (seller did not accept)',
+    delivery_failed: 'Delivery failed',
+    courier_delivered: 'Courier delivered',
+    courier_changed: 'Courier changed',
     seller_accepted: 'Seller accepted',
     seller_shipped: 'Seller shipped / ready',
     buyer_confirmed: 'Buyer confirmed receipt',
@@ -49,6 +57,9 @@ const events: Record<string, string> = {
     payout_reversed: 'Seller payment reversed',
     commission_reversed: 'Commission reversed',
     order_cancelled: 'Order cancelled',
+    cancel_requested: 'Cancellation requested',
+    cancel_approved: 'Cancellation approved by seller',
+    cancel_declined: 'Cancellation declined by seller',
     dispute_opened: 'Dispute opened',
     dispute_escalated: 'Dispute sent to admin',
     dispute_refunded: 'Dispute: refunded',
@@ -69,14 +80,10 @@ function Steps({ value }: { value: string }) {
 }
 
 export default function Payments({ stats, pending, history, log }: Props) {
-    // new transactions show up without a refresh
-    useEffect(() => {
-        const t = setInterval(() => router.reload({ only: ['stats', 'pending', 'history', 'log'] }), 15000);
-        return () => clearInterval(t);
-    }, []);
+    const [shown, setShown] = useState(FIRST);
 
-    const collect = (p: Payout) => {
-        if (confirm(`Mark the ${peso(p.commission)} commission from ${p.seller} as collected?`)) {
+    const collect = async (p: Payout) => {
+        if (await confirmAsk({ title: 'Mark commission as collected?', message: `${peso(p.commission)} from ${p.seller}`, action: 'Mark collected' })) {
             router.post(`/admin/payouts/${p.id}/collect`, {}, { preserveScroll: true });
         }
     };
@@ -86,7 +93,7 @@ export default function Payments({ stats, pending, history, log }: Props) {
     return (
         <>
             <Head title="Transactions" />
-            <Page title="Transactions" subtitle={`Buyers pay online and the seller is paid right away. FarmLinked keeps a 5% commission on every sale. Nothing is held and nothing needs approval.`}>
+            <Page title="Transactions" subtitle={`Buyers pay online and FarmLinked holds the money. When the buyer confirms receipt, 95% goes to the seller and FarmLinked keeps 5%. If the buyer reports a problem, the money stays held until the dispute is decided.`}>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl border border-[#0D3B2E] bg-[#0D3B2E] p-4 text-white">
@@ -98,8 +105,8 @@ export default function Payments({ stats, pending, history, log }: Props) {
                         <p className="text-2xl font-bold">{peso(stats.volume)}</p>
                     </div>
                     <div className={stat}>
-                        <p className="text-xs text-muted-foreground">Orders in progress</p>
-                        <p className="text-2xl font-bold">{stats.inprogress}</p>
+                        <p className="text-xs text-muted-foreground">Held for {stats.inprogress} order(s) in progress</p>
+                        <p className="text-2xl font-bold">{peso(stats.held)}</p>
                     </div>
                     <div className={stat}>
                         <p className="text-xs text-muted-foreground">Commission owed (cash orders)</p>
@@ -136,7 +143,9 @@ export default function Payments({ stats, pending, history, log }: Props) {
                                     )}
                                     <p className="text-xs text-muted-foreground">
                                         {p.mode === 'release'
-                                            ? 'Paid online. The seller was paid right away and you kept the commission. Waiting for the buyer to confirm receipt.'
+                                            ? p.status === 'holding'
+                                                ? 'Paid online. FarmLinked holds the money until the buyer confirms receipt (or a dispute is decided).'
+                                                : 'Paid online. The seller was paid and you kept the commission. Waiting for the buyer to confirm receipt.'
                                             : 'Cash order. The seller keeps the sale and owes you the commission.'}
                                     </p>
                                 </div>
@@ -176,8 +185,8 @@ export default function Payments({ stats, pending, history, log }: Props) {
                     {log.length === 0 ? (
                         <p className="rounded-2xl border bg-white p-6 text-center text-sm text-muted-foreground">No activity yet.</p>
                     ) : (
-                        <ul className="divide-y rounded-2xl border bg-white text-sm">
-                            {log.map((l) => (
+                        <ul id="transaction-log" className="divide-y rounded-2xl border bg-white text-sm">
+                            {log.slice(0, shown).map((l) => (
                                 <li key={l.id} className="flex flex-wrap items-start justify-between gap-2 p-3">
                                     <span>
                                         <span className="font-mono text-xs">{l.order}</span> · <span className="font-semibold">{events[l.event] ?? l.event}</span>
@@ -188,6 +197,25 @@ export default function Payments({ stats, pending, history, log }: Props) {
                                 </li>
                             ))}
                         </ul>
+                    )}
+                    {log.length > FIRST && (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs text-muted-foreground" role="status">
+                                Showing {Math.min(shown, log.length)} of the latest {log.length}
+                            </p>
+                            <div className="flex gap-2">
+                                {shown > FIRST && (
+                                    <button type="button" onClick={() => setShown(FIRST)} aria-controls="transaction-log" className="h-11 rounded-full border bg-white px-5 text-sm font-semibold hover:bg-[#F3FCF4]">
+                                        Show less
+                                    </button>
+                                )}
+                                {shown < log.length && (
+                                    <button type="button" onClick={() => setShown(shown + 10)} aria-controls="transaction-log" className="h-11 rounded-full bg-[#0D3B2E] px-5 text-sm font-semibold text-white hover:bg-[#0a2f25]">
+                                        See more
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     )}
                 </section>
             </Page>

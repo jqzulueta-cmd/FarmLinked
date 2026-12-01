@@ -6,47 +6,48 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
 import { type SharedData } from '@/types';
-import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import BottomNav from '@/components/bottom-nav';
+import NavSearch from '@/components/nav-search';
 import NotificationsBell from '@/components/notifications-bell';
-import { ChevronDown, MessageCircle, ShoppingCart } from 'lucide-react';
+import { CalendarDays, ChevronDown, ClipboardList, House, MessageCircle, ShoppingCart, Users } from 'lucide-react';
 
 const NAV = [
-    { title: 'Shop', href: '/dashboard' },
+    { title: 'Home', href: '/dashboard' },
     { title: 'Farmers', href: '/farmers' },
     { title: 'Upcoming Harvests', href: '/upcoming-harvests' },
-    { title: 'Market Prices', href: '/market-prices' },
     { title: 'Orders', href: '/orders' },
 ];
 const MORE = [
     { title: 'Pre-orders', href: '/pre-orders' },
-    { title: 'Delivery Tracking', href: '/delivery-tracking' },
     { title: 'Cancellations & Refunds', href: '/cancellations-refunds' },
     { title: 'Wishlist', href: '/wishlist' },
     { title: 'Messages', href: '/messages' },
 ];
 
+// phones and tablets: the four main places sit in the bottom bar, the rest under More
+const PHONE_TABS = [
+    { title: 'Home', href: '/dashboard', icon: House },
+    { title: 'Farmers', href: '/farmers', icon: Users },
+    { title: 'Harvests', href: '/upcoming-harvests', icon: CalendarDays },
+    { title: 'Orders', href: '/orders', icon: ClipboardList },
+];
 
 // Storefront shell for buyers and sellers: top bar (admins keep the sidebar).
 export default function BuyerLayout({ children }: { children: React.ReactNode }) {
     const { auth, cartCount, unreadMessages } = usePage<SharedData & { cartCount?: number; unreadMessages?: number }>().props;
 
-    // near real time: refresh the message badge and cart count every 15 s (the bell polls itself)
-    useEffect(() => {
-        const t = setInterval(() => router.reload({ only: ['unreadMessages', 'cartCount'] }), 15000);
-        return () => clearInterval(t);
-    }, []);
     const { url } = usePage();
     const getInitials = useInitials();
     const link = (active: boolean) =>
-        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${active ? 'bg-white/10 font-semibold text-[#D1F047]' : 'text-white/75 hover:text-white'}`;
+        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${active ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#D4F34A]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">
-            <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a1914]/90 text-white backdrop-blur-md print:hidden">
-                <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+            <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-white/10 dark:bg-neutral-900/95 dark:text-white">
+                <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
                     <Link href="/dashboard" aria-label="FarmLinked home" className="flex shrink-0 items-center gap-2">
-                        <Logo tone="light" />
+                        <Logo className="dark:[&>span]:text-white max-sm:[&>span]:hidden" />
                     </Link>
 
                     <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -69,22 +70,32 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                         </DropdownMenu>
                     </nav>
 
-                    <div className="ml-auto flex items-center gap-3">
-                        <Link href="/messages" className="relative rounded-lg bg-white/10 px-3 py-2.5 text-sm font-medium hover:bg-white/20" aria-label="Messages">
+                    <NavSearch />
+
+                    <div className="flex items-center gap-1.5 sm:gap-3 xl:ml-auto">
+                        <Link href="/messages" className="relative rounded-full bg-[#F3FCF4] px-3 py-2.5 text-sm font-medium hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" aria-label="Messages">
                             <MessageCircle className="h-4 w-4" aria-hidden="true" />
                             {!!unreadMessages && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{unreadMessages}</span>}
                         </Link>
-                        <NotificationsBell className="rounded-lg bg-white/10 px-3 py-2.5 hover:bg-white/20" />
-                        <Link href="/cart" className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-3 text-sm font-medium hover:bg-white/20">
+                        <NotificationsBell className="rounded-full bg-[#F3FCF4] px-3 py-2.5 hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" />
+                        <Link href="/cart" className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#D4F34A] px-4 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                             <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-                            Cart · {cartCount ?? 0}
+                            <span className="max-xl:sr-only">Cart · </span>
+                            {cartCount ?? 0}
+                            {!!cartCount && (
+                                <span className="absolute -top-1 -right-1 flex h-3 w-3" aria-hidden="true">
+                                    <span className="absolute h-full w-full animate-ping rounded-full bg-[#FACC15] opacity-75 motion-reduce:hidden" />
+                                    <span className="relative h-3 w-3 rounded-full border-2 border-white bg-[#FACC15] shadow-[0_0_8px_2px_rgba(250,204,21,0.7)]" />
+                                </span>
+                            )}
                         </Link>
-                        <AppearanceToggleDropdown className="rounded-lg bg-white/10 text-white [&_button]:text-white [&_button]:hover:bg-white/20 [&_button]:hover:text-white" />
+                        {/* very narrow phones: the theme switch stays reachable in Settings > Appearance */}
+                        <AppearanceToggleDropdown className="rounded-full bg-[#F3FCF4] text-[#0D3B2E] max-[419px]:hidden [&_button]:rounded-full [&_button]:hover:bg-[#E7F0E9] dark:bg-white/10 dark:text-white dark:[&_button]:hover:bg-white/20" />
                         <DropdownMenu>
                             <DropdownMenuTrigger aria-label="Account" className="rounded-full">
                                 <Avatar className="size-9">
                                     <AvatarImage src={auth.user.avatar} alt={auth.user.name} />
-                                    <AvatarFallback className="bg-[#D4F34A] font-bold text-[#0D3B2E]">{getInitials(auth.user.name)}</AvatarFallback>
+                                    <AvatarFallback className="bg-[#0D3B2E] font-bold text-[#D4F34A]">{getInitials(auth.user.name)}</AvatarFallback>
                                 </Avatar>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56" align="end">
@@ -94,19 +105,13 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                     </div>
                 </div>
 
-                {/* phones/tablets: all links in a scrollable row */}
-                <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden">
-                    {[...NAV, ...MORE].map((n) => (
-                        <Link key={n.href} href={n.href} className={link(url.split('?')[0] === n.href)}>
-                            {n.title}
-                        </Link>
-                    ))}
-                </nav>
             </header>
-            <main className="mx-auto w-full max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-                {url.split('?')[0] !== '/dashboard' && <div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
+            <main className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 max-lg:pb-28 sm:px-6">
+                {/* no Back button on pages the navbar already links to */}
+                {![...NAV, ...MORE].some((n) => n.href === url.split('?')[0]) && <div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
                 <div key={url} className="fl-page">{children}</div>
             </main>
+            <BottomNav label="Main" tabs={PHONE_TABS} more={MORE} />
         </div>
     );
 }

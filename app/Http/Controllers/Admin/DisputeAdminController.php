@@ -12,7 +12,10 @@ class DisputeAdminController extends Controller
 {
     public function index()
     {
-        $rows = Dispute::with(['buyer:id,name', 'seller:id,name', 'payout'])->latest()->limit(100)->get()->map(fn (Dispute $d) => [
+        // urgent (seller never replied) first, then the longest waiting
+        $rows = Dispute::with(['buyer:id,name', 'seller:id,name', 'payout'])->latest()->limit(100)->get()
+            ->sortBy(fn (Dispute $d) => [$d->status === 'escalated' && $d->seller_response === null ? 0 : 1, $d->isActive() ? $d->id : -$d->id])->values()
+            ->map(fn (Dispute $d) => [
             'id' => $d->id,
             'order' => 'FL-' . str_pad($d->order_id, 5, '0', STR_PAD_LEFT),
             'buyer' => $d->buyer?->name,
@@ -25,6 +28,8 @@ class DisputeAdminController extends Controller
             'resolution_note' => $d->resolution_note,
             'resolved_by' => $d->resolved_by,
             'when' => $d->created_at->diffForHumans(),
+            'photo' => $d->photoUrl(),
+            'delivery_photo' => $d->payout->deliveryPhotoUrl(),
         ]);
 
         return Inertia::render('admin/disputes', ['disputes' => $rows]);

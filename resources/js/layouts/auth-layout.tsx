@@ -34,6 +34,9 @@ const theme = {
     '--color-input': 'rgba(17,17,17,0.12)',
     '--color-ring': '#0D3B2E',
     fontFamily: "'Figtree', system-ui, sans-serif",
+    // auth pages are always light: body text inherits the dark theme's near-white otherwise (labels vanished on white)
+    color: '#111111',
+    colorScheme: 'light',
 } as CSSProperties;
 
 export default function AuthLayout({ title, description, children }: PropsWithChildren<{ title?: string; description?: string }>) {

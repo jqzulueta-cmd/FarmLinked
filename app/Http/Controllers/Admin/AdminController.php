@@ -20,44 +20,32 @@ class AdminController extends Controller
     public function dashboard()
     {
         $farmers = User::where('seller_status', 'approved')->count();
-        $buyers  = User::where('role', '!=', 'admin')->where('seller_status', '!=', 'approved')->count();
+        $buyers  = User::whereNotIn('role', ['admin', 'courier'])->where('seller_status', '!=', 'approved')->count();
+        $couriers = User::where('role', 'courier')->where('seller_status', '!=', 'approved')->count();
         $pending = User::where('seller_status', 'pending')->count();
         $rejected = User::where('seller_status', 'rejected')->count();
 
         return Inertia::render('admin/dashboard', [
             'stats' => [
-                'users'    => $farmers + $buyers,
+                'users'    => $farmers + $buyers + $couriers,
                 'buyers'   => $buyers,
                 'farmers'  => $farmers,
                 'pending'  => $pending,
                 'rejected' => $rejected,
-                'logins'   => $this->has('login_activities') ? DB::table('login_activities')->whereDate('created_at', today())->count() : 0,
-                'failed'   => $this->has('login_activities') ? DB::table('login_activities')->where('status', 'failed')->whereDate('created_at', today())->count() : 0,
+                'logins'   => $this->has('login_activities') ? DB::table('login_activities')->where('status', 'success')->where('created_at', '>=', now('Asia/Manila')->startOfDay()->utc())->count() : 0,
+                'failed'   => $this->has('login_activities') ? DB::table('login_activities')->where('status', 'failed')->where('created_at', '>=', now('Asia/Manila')->startOfDay()->utc())->count() : 0,
                 // profit = 5% commission on paid / cash sales (refunds excluded); volume = sales those commissions came from
                 'revenue'  => (float) Payout::whereIn('status', ['released', 'collected'])->sum('commission'),
                 'unpaid'   => (float) Payout::whereIn('status', ['released', 'collected', 'commission_due'])->sum('gross'),
-                'reviews'  => $this->has('reviews') ? DB::table('reviews')->count() : 0,
-                'rating'   => $this->has('reviews') ? round((float) DB::table('reviews')->avg('rating'), 1) : 0,
+                'reviews'  => $this->has('platform_reviews') ? DB::table('platform_reviews')->where('is_hidden', false)->count() : 0,
+                'rating'   => $this->has('platform_reviews') ? round((float) DB::table('platform_reviews')->where('is_hidden', false)->avg('rating'), 1) : 0,
             ],
-            // latest pickup orders with the seller's meet-up point
-            'pickups' => \App\Models\Payout::with(['seller', 'order.user:id,name'])
-                ->whereHas('order', fn ($q) => $q->where('fulfillment', 'pickup'))
-                ->where('status', '!=', 'awaiting_payment')->latest()->take(5)->get()
-                ->map(fn ($p) => [
-                    'id' => $p->id,
-                    'order' => 'FL-' . str_pad($p->order_id, 5, '0', STR_PAD_LEFT),
-                    'buyer' => $p->order->user?->name,
-                    'seller' => $p->seller?->name,
-                    'status' => $p->fulfillment_status,
-                    'address' => $p->seller?->pickup_address,
-                    'note' => $p->seller?->pickup_note,
-                ]),
             'recentUsers' => User::where('role', '!=', 'admin')->latest()->take(6)
-                ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+                ->get(['id', 'name', 'email', 'role', 'seller_status', 'created_at', 'suspended_at']),
             'recentLogins' => $this->has('login_activities')
                 ? DB::table('login_activities')->leftJoin('users', 'users.id', '=', 'login_activities.user_id')
                     ->latest('login_activities.created_at')->take(5)
-                    ->get(['users.name', 'login_activities.status', 'login_activities.created_at'])
+                    ->get(['users.name', 'login_activities.note', 'login_activities.status', 'login_activities.created_at'])
                 : [],
         ]);
     }
@@ -65,14 +53,26 @@ class AdminController extends Controller
     public function users(Request $request)
     {
         $s = $request->search;
-        $base = User::where('role', '!=', 'admin')->when($s, fn ($q) =>
+        $base = User::where('role', '!=', 'admin')->whereNull('account_deleted_at')->when($s, fn ($q) =>
             $q->where(fn ($q) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")));
 
         return Inertia::render('admin/users', [
-            'buyers'  => (clone $base)->where('seller_status', '!=', 'approved')->latest()
-                            ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+            'buyers'  => (clone $base)->where('role', '!=', 'courier')->where('seller_status', '!=', 'approved')->latest()
+                            ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
             'farmers' => (clone $base)->where('seller_status', 'approved')->latest()
-                            ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+                            ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
+            // view and suspend only: admins do not create or assign couriers
+            'couriers' => (clone $base)->where('role', 'courier')->latest()
+                            ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
+            // deleted accounts stay as anonymized rows; who they were is in the 'deleted' login activity line
+            'deleted' => User::whereNotNull('account_deleted_at')
+                ->leftJoin('login_activities as la', fn ($j) => $j->on('la.user_id', '=', 'users.id')->where('la.status', 'deleted'))
+                ->when($s, fn ($q) => $q->where('la.note', 'like', "%$s%"))
+                ->select(['users.id', 'users.role', 'users.created_at', 'users.account_deleted_at', 'la.note'])
+                ->selectSub(DB::table('orders')->whereColumn('orders.user_id', 'users.id')->selectRaw('count(*)'), 'orders_count')
+                ->selectSub(DB::table('payouts')->whereColumn('payouts.seller_id', 'users.id')->selectRaw('count(*)'), 'sales_count')
+                ->latest('users.account_deleted_at')
+                ->get(),
             'filters' => ['search' => $s],
         ]);
     }
@@ -80,6 +80,8 @@ class AdminController extends Controller
     public function revoke(User $user)
     {
         $user->forceFill(['role' => 'buyer', 'seller_status' => 'none'])->save();
+        \App\Support\Sellers::shutDown($user->id, request()->user()->id, 'Seller access removed by FarmLinked');
+
         return back();
     }
 
@@ -90,33 +92,55 @@ class AdminController extends Controller
                 ? DB::table('login_activities')->leftJoin('users', 'users.id', '=', 'login_activities.user_id')
                     ->latest('login_activities.created_at')->take(100)
                     ->get(['login_activities.*', 'users.name', 'users.email'])
+                    // mark the time as UTC so the browser shows it in local time
+                    ->each(fn ($l) => $l->created_at = \Carbon\Carbon::parse($l->created_at, 'UTC')->toIso8601String())
                 : [],
         ]);
     }
 
     public function reviews()
     {
-        $rows = $this->has('reviews')
-            ? DB::table('reviews')
-                ->leftJoin('users as r', 'r.id', '=', 'reviews.reviewer_id')
-                ->leftJoin('users as f', 'f.id', '=', 'reviews.farmer_id')
-                ->latest('reviews.created_at')->take(100)
-                ->get(['reviews.*', 'r.name as reviewer', 'f.name as farmer'])
+        $rows = $this->has('platform_reviews')
+            ? DB::table('platform_reviews')
+                ->leftJoin('users', 'users.id', '=', 'platform_reviews.user_id')
+                ->latest('platform_reviews.created_at')->take(100)
+                ->get(['platform_reviews.*', 'users.name as reviewer'])
             : collect();
+
+        // reviews buyers leave on products and their sellers
+        $products = DB::table('reviews')
+            ->leftJoin('users as r', 'r.id', '=', 'reviews.reviewer_id')
+            ->leftJoin('users as f', 'f.id', '=', 'reviews.farmer_id')
+            ->leftJoin('products', 'products.id', '=', 'reviews.product_id')
+            ->latest('reviews.created_at')->take(100)
+            ->get(['reviews.id', 'reviews.rating', 'reviews.comment', 'reviews.is_hidden', 'reviews.created_at', 'r.name as reviewer', 'f.name as seller', 'products.name as product']);
 
         return Inertia::render('admin/reviews', [
             'reviews' => $rows,
-            'average' => round((float) $rows->avg('rating'), 1),
+            'productReviews' => $products,
         ]);
     }
 
     public function toggleReview($id)
     {
-        DB::table('reviews')->where('id', $id)->update(['is_hidden' => DB::raw('NOT is_hidden')]);
+        DB::table('platform_reviews')->where('id', $id)->update(['is_hidden' => DB::raw('NOT is_hidden')]);
         return back();
     }
 
     public function deleteReview($id)
+    {
+        DB::table('platform_reviews')->where('id', $id)->delete();
+        return back();
+    }
+
+    // hidden reviews drop out of the product page, seller rating and the seller's Reviews page
+    public function toggleProductReview($id)
+    {
+        DB::table('reviews')->where('id', $id)->update(['is_hidden' => DB::raw('NOT is_hidden')]);
+        return back();
+    }
+
+    public function deleteProductReview($id)
     {
         DB::table('reviews')->where('id', $id)->delete();
         return back();

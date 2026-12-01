@@ -1,5 +1,4 @@
 import { Head, Link } from '@inertiajs/react';
-import { directionsUrl } from '@/lib/directions';
 import { Avatar, Badge, Card, Page, Stat, btnPrimary, date, peso } from '@/components/admin-ui';
 
 type S = Record<string, number>;
@@ -13,12 +12,10 @@ const Bar = ({ label, value, text }: { label: string; value: number; text: strin
   </div>
 );
 
-type Pickup = { id: number; order: string; buyer: string | null; seller: string | null; status: string; address: string | null; note: string | null };
-
-export default function Dashboard({ stats, recentUsers, recentLogins, pickups }: {
-  stats: S; recentUsers: any[]; recentLogins: any[]; pickups: Pickup[];
+export default function Dashboard({ stats, recentUsers, recentLogins }: {
+  stats: S; recentUsers: any[]; recentLogins: any[];
 }) {
-  const total = stats.buyers + stats.farmers || 1;
+  const total = stats.users || 1;
   const decided = stats.farmers + stats.rejected || 1;
 
   return (
@@ -35,36 +32,6 @@ export default function Dashboard({ stats, recentUsers, recentLogins, pickups }:
           <Stat delay={360} label="Sales volume" value={peso(stats.unpaid)} />
           <Stat delay={420} label="Avg. rating" value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
         </div>
-
-        <Card className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-[#151D19]">Pickup orders</h2>
-            <Link href="/admin/payments" className="text-xs font-medium text-[#0D3B2E] hover:underline">View payments</Link>
-          </div>
-          <ul className="divide-y divide-black/5">
-            {pickups.length === 0 && <li className="py-2 text-sm text-[#5A6B62]">No pickup orders yet.</li>}
-            {pickups.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0">
-                  <p className="font-medium text-[#151D19]">{p.order} · {p.buyer ?? 'Buyer'} → {p.seller ?? 'Farmer'}</p>
-                  <p className="text-xs text-[#5A6B62]">
-                    {p.address ? `Meet-up: ${p.address}` : 'Seller has not set a meet-up point'}{p.note ? ` (${p.note})` : ''}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge tone={p.status === 'shipped' ? 'green' : p.status === 'confirmed' ? 'blue' : 'amber'}>
-                    {p.status === 'shipped' ? 'ready' : p.status}
-                  </Badge>
-                  {p.address && (
-                    <a href={directionsUrl(p.address)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-black/15 px-3 py-1 text-xs font-medium text-[#151D19] hover:bg-black/5">
-                      Get directions
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Card className="space-y-5 p-5">
@@ -91,7 +58,7 @@ export default function Dashboard({ stats, recentUsers, recentLogins, pickups }:
                     <p className="text-xs text-[#5A6B62]">{date(u.created_at)}</p>
                   </div>
                   <Badge tone={u.seller_status === 'approved' ? 'green' : u.seller_status === 'pending' ? 'amber' : 'blue'}>
-                    {u.seller_status === 'approved' ? 'farmer' : u.seller_status === 'pending' ? 'pending' : 'buyer'}
+                    {u.role === 'courier' ? 'courier' : u.seller_status === 'approved' ? 'farmer' : u.seller_status === 'pending' ? 'pending' : 'buyer'}
                   </Badge>
                 </li>
               ))}
@@ -107,8 +74,8 @@ export default function Dashboard({ stats, recentUsers, recentLogins, pickups }:
               {recentLogins.length === 0 && <li className="text-sm text-[#5A6B62]">No activity yet.</li>}
               {recentLogins.map((l, i) => (
                 <li key={i} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-[#151D19]">{l.name ?? 'Unknown'}</span>
-                  <Badge tone={l.status === 'failed' ? 'red' : 'green'}>{l.status}</Badge>
+                  <span className="truncate text-[#151D19]">{l.status === 'deleted' ? l.note : (l.name ?? 'Unknown')}</span>
+                  <Badge tone={l.status === 'failed' ? 'red' : l.status === 'deleted' ? 'amber' : 'green'}>{l.status}</Badge>
                 </li>
               ))}
             </ul>

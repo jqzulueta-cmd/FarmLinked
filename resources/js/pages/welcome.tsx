@@ -233,10 +233,10 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                 <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:600,700,800|manrope:400,500,600,700|space-grotesk:600,700" rel="stylesheet" />
             </Head>
 
-            <div className="min-h-screen scroll-smooth bg-[#F3FCF4] text-[#151D19]" style={body}>
+            <div className="min-h-screen overflow-x-clip scroll-smooth bg-[#F3FCF4] text-[#151D19]" style={body}>
                 {/* ============ HEADER ============ */}
                 <header className="fixed top-0 right-0 left-0 z-50 border-b border-white/10 bg-[#0a1914]/75 backdrop-blur-md">
-                    <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3.5 sm:px-6 lg:px-8">
                         <Link href="/" aria-label={BRAND}>
                             <Logo tone="light" />
                         </Link>
@@ -249,9 +249,9 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                             ))}
                         </nav>
 
-                        <div className="flex items-center gap-3 sm:gap-4">
+                        <div className="flex items-center gap-2 sm:gap-4">
                             {auth.user ? (
-                                <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-5 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>
+                                <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
                                     Dashboard <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
                             ) : (
@@ -261,7 +261,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     </Link>
                                     <Link
                                         href={reg()}
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-5 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase shadow-[0_4px_16px_rgba(209,240,71,0.35)] transition-transform hover:scale-[1.03]"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5 shadow-[0_4px_16px_rgba(209,240,71,0.35)] transition-transform hover:scale-[1.03]"
                                         style={label}
                                     >
                                         Register <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -399,7 +399,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             <p className="text-[15px] leading-6 text-[#E1EAE3]">Skip the long chain of traders. One direct deal between the grower and the buyer.</p>
                                         </div>
                                         <div className="flex items-center gap-2 text-xs font-semibold text-[#EDF6EF]">
-                                            <Check className="h-4 w-4 shrink-0 text-[#D1F047]" aria-hidden="true" /> Seller paid right away, refunds if something is wrong
+                                            <Check className="h-4 w-4 shrink-0 text-[#D1F047]" aria-hidden="true" /> Payment held until you confirm receipt, refunds if something is wrong
                                         </div>
                                     </Reveal>
                                 </div>
@@ -590,7 +590,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             ))}
                                         </ul>
                                         <Link
-                                            href={reg()}
+                                            href={r.featured ? route('sell.start') : reg()}
                                             className={`mt-6 block rounded-full py-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase transition-colors ${r.featured ? 'bg-[#D1F047] text-[#00241A] hover:bg-[#B6D32A]' : 'bg-[#00241A] text-[#D1F047] hover:bg-[#0D3B2E]'}`}
                                             style={label}
                                         >

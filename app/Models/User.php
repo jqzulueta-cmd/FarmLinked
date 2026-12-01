@@ -25,8 +25,11 @@ class User extends Authenticatable
         'age',
         'phone',
         'address',
+        'address_lat',
+        'address_lng',
+        'landmark',
         'terms_accepted_at',
-        'onboarding_skipped_at',
+        'notifications_read_at',
     ];
 
     /**
@@ -39,6 +42,14 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /** The pages read `user.avatar`; it is null until a photo is uploaded, so initials show instead. */
+    protected $appends = ['avatar'];
+
+    public function getAvatarAttribute(): ?string
+    {
+        return $this->profile_photo_path ? asset('storage/' . $this->profile_photo_path) : null;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -49,8 +60,16 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'address_lat' => 'float',
+            'address_lng' => 'float',
             'terms_accepted_at' => 'datetime',
-            'onboarding_skipped_at' => 'datetime',
+            'notifications_read_at' => 'datetime',
         ];
+    }
+
+    /** A seller can only sell once buyers know where the farm is: address plus map pin. */
+    public function hasPickupPin(): bool
+    {
+        return filled($this->pickup_address) && $this->pickup_lat !== null && $this->pickup_lng !== null;
     }
 }

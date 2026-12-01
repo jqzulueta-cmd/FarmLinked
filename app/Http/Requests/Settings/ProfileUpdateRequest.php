@@ -27,6 +27,13 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+
+            // saved delivery details; 'sometimes' keeps them as they are when a form does not send them
+            'phone' => ['sometimes', 'nullable', 'digits:11'],
+            'address' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'landmark' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'address_lat' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
+            'address_lng' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
         ];
     }
 }

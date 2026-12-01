@@ -1,3 +1,5 @@
+import { confirmAsk, notify } from '@/lib/ask';
+import { PhotoView } from '@/components/photo-view';
 import { router, useForm } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +13,8 @@ export type DisputeInfo = {
     seller_response: string | null;
     resolution_note: string | null;
     resolved_by: string | null;
+    reply_by?: string; // seller side only
+    photo?: string | null;
 };
 
 const tone: Record<string, string> = {
@@ -30,6 +34,7 @@ export function DisputeBox({ d, children }: { d: DisputeInfo; children?: React.R
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone[d.status]}`}>{label[d.status]}</span>
             </p>
             <p className="text-muted-foreground">“{d.details}”</p>
+            <PhotoView src={d.photo} label="View the buyer's photo" />
             {d.seller_response && <p className="text-muted-foreground">Seller said: “{d.seller_response}”</p>}
             {d.resolution_note && (
                 <p className="text-muted-foreground">
@@ -44,7 +49,7 @@ export function DisputeBox({ d, children }: { d: DisputeInfo; children?: React.R
 /** Buyer: report a problem with one seller's part of the order. */
 export function ReportProblem({ orderId, sellerId, reasons }: { orderId: number; sellerId: number; reasons: Record<string, string> }) {
     const [open, setOpen] = useState(false);
-    const form = useForm({ seller_id: sellerId, reason: Object.keys(reasons)[0], details: '' });
+    const form = useForm({ seller_id: sellerId, reason: Object.keys(reasons)[0], details: '', photo: null as File | null });
     const errors = form.errors as Record<string, string | undefined>;
 
     const submit = (e: FormEvent) => {
@@ -78,7 +83,11 @@ export function ReportProblem({ orderId, sellerId, reasons }: { orderId: number;
                 placeholder="Tell us what happened (at least 10 characters)"
                 className="w-full rounded-lg border bg-white p-2 dark:bg-neutral-800"
             />
-            {(errors.details || errors.reason) && <p className="text-xs text-red-600">{errors.details ?? errors.reason}</p>}
+            <label className="block text-xs font-semibold">
+                Photo <span className="font-normal text-muted-foreground">(optional, up to 4 MB)</span>
+                <input type="file" accept="image/*" onChange={(e) => form.setData('photo', e.target.files?.[0] ?? null)} className="mt-1 block w-full text-xs font-normal" />
+            </label>
+            {(errors.details || errors.reason || errors.photo) && <p className="text-xs text-red-600">{errors.details ?? errors.reason ?? errors.photo}</p>}
             <div className="flex gap-2">
                 <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A] disabled:opacity-60">
                     Send report
@@ -87,22 +96,27 @@ export function ReportProblem({ orderId, sellerId, reasons }: { orderId: number;
                     Cancel
                 </button>
             </div>
-            <p className="text-xs text-muted-foreground">The seller can agree to refund you. If they disagree, FarmLinked decides.</p>
+            <p className="text-xs text-muted-foreground">The seller has 48 hours to reply. If they disagree or do not reply, FarmLinked decides.</p>
         </form>
     );
 }
 
 /** Seller: agree to refund, or contest (sends it to the admin). */
-export function SellerResponse({ id }: { id: number }) {
+export function SellerResponse({ id, replyBy }: { id: number; replyBy?: string }) {
     const [note, setNote] = useState('');
-    const send = (action: 'refund' | 'contest') => {
-        if (action === 'contest' && note.trim().length < 5) return alert('Please explain why you disagree.');
-        if (action === 'refund' && !confirm('Refund the buyer? The sale will be reversed.')) return;
+    const send = async (action: 'refund' | 'contest') => {
+        if (action === 'contest' && note.trim().length < 5) return void notify('Please explain why you disagree.');
+        if (action === 'refund' && !(await confirmAsk({ title: 'Refund the buyer?', message: 'The sale will be reversed.', action: 'Refund buyer' }))) return;
         router.post(`/disputes/${id}/respond`, { action, note }, { preserveScroll: true });
     };
 
     return (
         <div className="space-y-2 pt-1">
+            {replyBy && (
+                <p className="text-xs font-semibold text-amber-700">
+                    Reply by {new Date(replyBy).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, or it goes to FarmLinked admin as urgent.
+                </p>
+            )}
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="Your side (needed if you disagree)" className="w-full rounded-lg border bg-white p-2 text-sm dark:bg-neutral-800" />
             <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => send('refund')} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A]">
@@ -113,5 +127,45 @@ export function SellerResponse({ id }: { id: number }) {
                 </button>
             </div>
         </div>
+    );
+}
+
+/** Buyer: ask the seller to cancel their part (after they accepted, before shipping). */
+export function CancelRequest({ orderId, sellerId, canRequest, state }: { orderId: number; sellerId: number; canRequest: boolean; state: 'pending' | 'declined' | null }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ seller_id: sellerId, reason: '' });
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(`/orders/${orderId}/cancel-request`, { preserveScroll: true, onSuccess: () => setOpen(false) });
+    };
+
+    if (state === 'pending') return <p className="text-xs font-semibold text-amber-700 print:hidden">Cancellation requested. Waiting for the seller to answer.</p>;
+    if (state === 'declined') return <p className="text-xs font-semibold text-muted-foreground print:hidden">The seller declined your cancellation request.</p>;
+    if (!canRequest) return null;
+
+    if (!open) {
+        return (
+            <button type="button" onClick={() => setOpen(true)} className="rounded-full border-2 border-red-300 px-4 py-1.5 text-xs font-bold text-red-700 print:hidden">
+                Request cancellation
+            </button>
+        );
+    }
+
+    return (
+        <form onSubmit={submit} className="space-y-2 rounded-xl border p-3 text-sm print:hidden">
+            <p className="font-semibold">Why do you want to cancel?</p>
+            <textarea value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} rows={2} maxLength={500} placeholder="Your reason (at least 5 characters)" className="w-full rounded-lg border bg-white p-2 dark:bg-neutral-800" />
+            {form.errors.reason && <p className="text-xs text-red-600">{form.errors.reason}</p>}
+            <div className="flex gap-2">
+                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A] disabled:opacity-60">
+                    Send request
+                </button>
+                <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-full border px-5 text-xs font-semibold">
+                    Back
+                </button>
+            </div>
+            <p className="text-xs text-muted-foreground">The seller decides. If they approve, anything you paid for this part is refunded.</p>
+        </form>
     );
 }

@@ -41,7 +41,7 @@ class PaymentAdminController extends Controller
     {
         // in progress = not yet received by the buyer, or a cash commission still owed
         $pending = Payout::with(['seller:id,name,pickup_address,pickup_note', 'order.user:id,name'])
-            ->where(fn ($q) => $q->where('status', 'commission_due')->orWhere(fn ($q) => $q->where('status', 'released')->whereNull('received_at')))
+            ->where(fn ($q) => $q->whereIn('status', ['commission_due', 'holding'])->orWhere(fn ($q) => $q->where('status', 'released')->whereNull('received_at')))
             ->oldest()
             ->get()
             ->map(fn (Payout $p) => $this->row($p));
@@ -57,6 +57,7 @@ class PaymentAdminController extends Controller
             'stats' => [
                 'volume' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('gross'),
                 'owed' => (float) Payout::where('status', 'commission_due')->sum('commission'),
+                'held' => (float) Payout::where('status', 'holding')->sum('gross'),
                 'earned' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('commission'),
                 'inprogress' => (int) $pending->count(),
             ],

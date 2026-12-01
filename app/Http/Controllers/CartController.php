@@ -11,7 +11,7 @@ class CartController extends Controller
 {
     public function index(Request $request)
     {
-        return Inertia::render('cart', CartItem::summaryFor($request->user()->id));
+        return Inertia::render('cart', [...CartItem::summaryFor($request->user()->id), 'notice' => session('notice')]);
     }
 
     public function store(Request $request)
@@ -24,6 +24,7 @@ class CartController extends Controller
         ]);
 
         $product = Product::findOrFail($data['product_id']);
+        abort_if($product->status === 'removed', 404);
 
         // NEW: sellers cannot buy their own product
         if ((int) $product->user_id === (int) $request->user()->id) {

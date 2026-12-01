@@ -20,9 +20,11 @@ class ReviewController extends Controller
         ]);
 
         // only the buyer of a shipped order can review a product in it, once
-        $order = Order::where('id', $data['order_id'])->where('user_id', $request->user()->id)->where('status', 'shipped')->firstOrFail();
+        $order = Order::where('id', $data['order_id'])->where('user_id', $request->user()->id)->firstOrFail();
         abort_unless($order->items()->where('product_id', $data['product_id'])->exists(), 403);
         $product = Product::findOrFail($data['product_id']);
+        // reviews come after the buyer confirmed they received this seller's part
+        abort_unless($order->payouts()->where('seller_id', $product->user_id)->whereNotNull('received_at')->exists(), 403, 'Confirm you received the order before reviewing it.');
 
         DB::table('reviews')->insertOrIgnore([
             'reviewer_id' => $request->user()->id,
@@ -53,5 +55,28 @@ class ReviewController extends Controller
             'reviews' => $rows,
             'average' => round((float) $rows->avg('rating'), 1),
         ]);
+    }
+
+    /* One website review per user; sending again edits it */
+    public function storePlatform(Request $request)
+    {
+        abort_if($request->user()->role === 'admin', 403);
+
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::table('platform_reviews')->updateOrInsert(
+            ['user_id' => $request->user()->id],
+            [
+                'rating' => $data['rating'],
+                'comment' => $data['comment'] ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        );
+
+        return back();
     }
 }

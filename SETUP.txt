@@ -1,0 +1,51 @@
+FarmLinked - quick setup (XAMPP on Windows)
+
+1. Start Apache + MySQL in XAMPP.
+2. In phpMyAdmin create a database named "farmlinked", then Import database/dump/farmlinked.sql.
+3. In this folder: copy .env.example to .env and set:
+     DB_CONNECTION=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_DATABASE=farmlinked
+     DB_USERNAME=root
+     DB_PASSWORD=
+   For real emails (password reset, verification, notifications) also set:
+     MAIL_MAILER=smtp
+     MAIL_USERNAME=farmlinked45@gmail.com
+     MAIL_PASSWORD=<Gmail App Password, ask the team; never put it in .env.example>
+     MAIL_FROM_ADDRESS=farmlinked45@gmail.com
+   Test it with: php artisan mail:test you@example.com
+4. Run:
+     php artisan key:generate
+     php artisan storage:link
+     php artisan migrate
+     php artisan serve
+5. Open http://127.0.0.1:8000
+6. In a second terminal keep this running (refunds orders sellers ignore for 3 days,
+   auto-confirms deliveries after 7 days):
+     php artisan schedule:work
+
+Demo logins (email and password are written at the top of each file):
+  Seller Aling Rosa Farm  database/seeders/AlingRosaSeeder.php
+  Courier Rider Ramon     database/seeders/DemoCourierSeeder.php
+  Seller Demo Farmer      database/seeders/DemoFarmerSeeder.php
+If one stops working: php artisan db:seed --class=AlingRosaSeeder (or the other names).
+
+To back up or submit: double-click make-zip.bat (MySQL running). It exports the database,
+builds the pages and writes a complete zip into backups\. Run it after every change.
+
+Online payment goes through the built-in FarmLinked Pay SANDBOX (Pay / Fail / Cancel buttons,
+no real money, no card details) and only shows on 127.0.0.1/localhost.
+Never put this online with APP_ENV=local or APP_DEBUG=true.
+
+vendor/ and public/build/ are included, so composer/npm are not needed to run it.
+To change the front end: npm install, then npm run build (or npm run dev).
+Email is sent through Gmail SMTP (step 3). Without the MAIL_* settings, set MAIL_MAILER=log
+and emails are only written to storage/logs/laravel.log.
+.env is never put in the zip (it holds the Gmail password), so each copy needs step 3.
+
+Photo credits (Wikimedia Commons), in storage/app/public/products/:
+  fresh-tomatoes.jpg    "Ripe Red Tomatoes" by Glenda Green, CC0
+  sweet-mangoes.jpg     "Carabao mangoes (Philippines)" by Obsidian Soul, CC0
+  native-chicken-ph.jpg "Native Philippine chicken" by FroyAgta, CC BY-SA 4.0
+  sitaw.jpg             "Long Bean" by David, public domain

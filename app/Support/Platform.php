@@ -11,12 +11,8 @@ class Platform
     // shortcut: replace with a real gateway (PayMongo/GCash) and drop this check before going live.
     public static function onlinePayments(): bool
     {
-        return app()->environment('local', 'testing');
+        // also needs a localhost address, so a copy put online by mistake with APP_ENV=local still cannot take free orders
+        return app()->environment('local', 'testing') && in_array(request()->getHost(), ['127.0.0.1', 'localhost', '::1'], true);
     }
 
-    // Where buyers send online payments. REPLACE with your real accounts.
-    public const PAY_TO = [
-        'GCash' => '09XX XXX XXXX (FarmLinked)',
-        'Bank transfer' => 'BANK NAME 0000 0000 0000 (FarmLinked)',
-    ];
 }

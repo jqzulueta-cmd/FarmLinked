@@ -8,14 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Product extends Model
 {
     protected $fillable = [
-        'user_id', 'name', 'description', 'price', 'unit', 'stock', 'harvest_date', 'photo_path', 'status',
-        'category', 'kg_per_base', 'unit_options',
+        'user_id', 'name', 'description', 'price', 'unit', 'stock', 'harvest_date', 'best_before', 'photo_path', 'status',
+        'category', 'kg_per_base', 'unit_options', 'size',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'stock' => 'decimal:2',
         'harvest_date' => 'date',
+        'best_before' => 'date',
         'kg_per_base' => 'float',
         'unit_options' => 'array',
     ];
@@ -41,6 +42,14 @@ class Product extends Model
     public function getPhotoUrlAttribute(): ?string
     {
         return $this->photoUrl();
+    }
+
+    /** A harvest date still ahead (Manila day) makes this a pre-order; returns that date, else null. */
+    public function preOrderDate(): ?string
+    {
+        return $this->harvest_date && $this->harvest_date->toDateString() > now('Asia/Manila')->toDateString()
+            ? $this->harvest_date->format('M j, Y')
+            : null;
     }
 
     /** Units this product is sold in, e.g. ['piece' => 1, 'tray' => 30] */

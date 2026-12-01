@@ -7,7 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif;
     --font-label: 'Space Grotesk', ui-monospace, monospace;
 
@@ -165,6 +165,31 @@
     }
 }
 
+
+/* shared page parts: one title, card, chip and input style for every page. Utilities can still override them. */
+/* phones: a long name or a wide table may not stretch its column past the screen */
+@layer base {
+    .grid > * { min-width: 0; }
+}
+
+@layer components {
+    .fl-title { font-size: 1.625rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; color: #0d3b2e; }
+    @media (min-width: 640px) { .fl-title { font-size: 2rem; } }
+    .fl-panel { background: #fff; border: 1px solid #e2e8df; border-radius: 1rem; box-shadow: 0 4px 20px -2px rgba(13, 59, 46, 0.05), 0 2px 6px -1px rgba(13, 59, 46, 0.03); }
+    .fl-chip { display: inline-flex; height: 2.25rem; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 9999px; border: 1px solid #e2e8df; background: #fff; padding: 0 1rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: #151d19; transition: background-color 0.15s, border-color 0.15s; }
+    .fl-chip:hover { border-color: #0d3b2e; }
+    .fl-chip[aria-pressed='true'] { border-color: #0d3b2e; background: #0d3b2e; color: #fff; }
+    .fl-input { height: 2.75rem; width: 100%; border-radius: 0.75rem; border: 1px solid #d1d9ce; background: #fff; padding: 0 0.875rem; font-size: 0.875rem; color: #151d19; outline: none; }
+    .fl-input:focus { border-color: #0d3b2e; box-shadow: 0 0 0 2px #d4f34a; }
+    .dark .fl-title { color: #fff; }
+    .dark .fl-panel, .dark .fl-chip, .dark .fl-input { background: #171717; border-color: rgba(255, 255, 255, 0.1); color: #fafafa; }
+    .dark .fl-chip[aria-pressed='true'] { background: #d4f34a; border-color: #d4f34a; color: #0d3b2e; }
+    /* admin pages stay light */
+    .fl-light .fl-panel { background: #fff; border-color: #e2e8df; color: #151d19; }
+}
+
+/* hint text inside boxes: darker than the default 50%, and it follows each box's own text color */
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, currentColor 75%, transparent); opacity: 1; }
 
 /* native inputs, selects and scrollbars follow the theme */
 :root { color-scheme: light; }

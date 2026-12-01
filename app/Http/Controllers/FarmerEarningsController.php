@@ -41,6 +41,7 @@ class FarmerEarningsController extends Controller
                 'commission' => (float) $sold->sum('commission'),
                 'net' => (float) $sold->sum(fn ($p) => $p->gross - $p->commission),
                 'paid_online' => (float) $sold->where('status', 'released')->sum('net'),
+                'held' => (float) $all->where('status', 'holding')->sum('net'),
                 'cash_sales' => (float) $cash->sum('gross'),
                 'owed' => (float) $all->where('status', 'commission_due')->sum('commission'),
                 'refunded' => (float) $all->where('status', 'refunded')->sum('gross'),

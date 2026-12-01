@@ -64,6 +64,7 @@ class ProfileUpdateTest extends TestCase
     public function test_user_can_delete_their_account()
     {
         $user = User::factory()->create();
+        $who = "{$user->name} <{$user->email}> (buyer)"; // read before the account is wiped
 
         $response = $this
             ->actingAs($user)
@@ -74,9 +75,17 @@ class ProfileUpdateTest extends TestCase
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect('/');
-
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+
+        // anonymized, never removed, so the admin can still trace it
+        $gone = $user->fresh();
+        $this->assertSame('Deleted user', $gone->name);
+        $this->assertNotNull($gone->account_deleted_at);
+        $this->assertDatabaseHas('login_activities', ['user_id' => $user->id, 'status' => 'deleted', 'note' => $who]);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/users')->assertInertia(fn ($p) => $p->where('deleted.0.id', $user->id)->where('buyers', fn ($b) => collect($b)->doesntContain('id', $user->id)));
+        $this->actingAs($admin)->delete('/settings/profile', ['password' => 'password'])->assertForbidden(); // the platform keeps its admin
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

@@ -1,8 +1,9 @@
+import { confirmAsk, notify } from '@/lib/ask';
 import { Page } from '@/components/admin-ui';
+import { PhotoView } from '@/components/photo-view';
 import { Head, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-const breadcrumbs = [{ title: 'Disputes', href: '/admin/disputes' }];
 
 type Row = {
     id: number;
@@ -17,6 +18,8 @@ type Row = {
     resolution_note: string | null;
     resolved_by: string | null;
     when: string;
+    photo: string | null;
+    delivery_photo: string | null;
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -25,9 +28,9 @@ const label: Record<string, string> = { open: 'Waiting for seller', escalated: '
 
 function Decide({ id, amount }: { id: number; amount: number }) {
     const [note, setNote] = useState('');
-    const go = (outcome: 'refund' | 'reject') => {
-        if (note.trim().length < 3) return alert('Add a short note so both sides see why.');
-        if (confirm(outcome === 'refund' ? `Refund the buyer ${peso(amount)}? The seller's payment and your commission are reversed.` : 'Close this report with no refund?')) {
+    const go = async (outcome: 'refund' | 'reject') => {
+        if (note.trim().length < 3) return void notify('Add a short note so both sides see why.');
+        if (await confirmAsk(outcome === 'refund' ? { title: `Refund the buyer ${peso(amount)}?`, message: "The seller's payment and your commission are reversed.", action: 'Refund buyer' } : { title: 'Close this report with no refund?', action: 'Close report', danger: true })) {
             router.post(`/admin/disputes/${id}/resolve`, { outcome, note }, { preserveScroll: true });
         }
     };
@@ -48,25 +51,24 @@ function Decide({ id, amount }: { id: number; amount: number }) {
 }
 
 export default function Disputes({ disputes }: { disputes: Row[] }) {
-    useEffect(() => {
-        const t = setInterval(() => router.reload({ only: ['disputes'] }), 15000);
-        return () => clearInterval(t);
-    }, []);
 
     const active = disputes.filter((d) => d.status === 'open' || d.status === 'escalated');
     const closed = disputes.filter((d) => d.status === 'refunded' || d.status === 'rejected');
 
+    const urgent = (d: Row) => d.status === 'escalated' && !d.seller_response;
     const card = (d: Row) => (
         <div key={d.id} className="space-y-1.5 rounded-2xl border bg-white p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">
                     #{d.id} · {d.order} · {d.buyer ?? 'Buyer'} → {d.seller ?? 'Seller'} · {peso(d.amount)}
                 </p>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone[d.status]}`}>{label[d.status]}</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${urgent(d) ? 'bg-red-600 text-white' : tone[d.status]}`}>{urgent(d) ? 'Urgent: seller did not reply' : label[d.status]}</span>
             </div>
             <p>
                 <span className="font-semibold">{d.reason}.</span> <span className="text-muted-foreground">“{d.details}”</span>
             </p>
+            <PhotoView src={d.photo} label="View the buyer's photo" />
+            <PhotoView src={d.delivery_photo} label="View proof of delivery" />
             {d.seller_response && <p className="text-muted-foreground">Seller: “{d.seller_response}”</p>}
             {d.resolution_note && (
                 <p className="text-muted-foreground">
@@ -81,7 +83,7 @@ export default function Disputes({ disputes }: { disputes: Row[] }) {
     return (
         <>
             <Head title="Disputes" />
-            <Page title="Disputes and refunds" subtitle={`Buyers report problems. Sellers can agree to refund; if they disagree you decide. You can also step in on an open report.`}>
+            <Page title="Disputes and refunds" subtitle={`Buyers report problems. Sellers have 48 hours to agree or disagree; if they disagree or do not reply, you decide. You can also step in on an open report.`}>
 
                 <section className="space-y-3">
                     <h2 className="font-semibold">Needs attention ({active.length})</h2>

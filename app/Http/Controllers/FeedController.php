@@ -12,21 +12,37 @@ use Inertia\Response;
 
 class FeedController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
+        if ($user->role === 'courier') {
+            return redirect('/courier'); // couriers have their own portal, not the shop
+        }
         $application = SellerApplication::where('user_id', $user->id)->latest()->first();
 
-        $status = $user->role === 'farmer' ? 'approved' : $application?->status;
+        // a revoked seller keeps the old "approved" application as history, but is only a buyer again
+        $status = $user->role === 'farmer' ? 'approved' : ($application?->status === 'approved' ? null : $application?->status);
 
         $wished = DB::table('wishlists')->where('user_id', $user->id)->pluck('product_id')->all();
 
         $list = Product::with('farmer:id,name')
             ->where('status', 'active')
             ->where('stock', '>', 0)
+            ->where(function ($q) {
+                $q->whereNull('best_before')->orWhere('best_before', '>=', now()->toDateString());
+            })
             ->latest()
-            ->limit(30)
-            ->get();
+            ->get(); // all of them: the page splits them into pages of 9, and search must find older ones too
+
+        // pre-ordered and still waiting: not refunded and not shipped (same rule as the seller's harvest schedule)
+        $reserved = DB::table('order_items')
+            ->join('payouts', fn ($j) => $j->on('payouts.order_id', '=', 'order_items.order_id')->whereColumn('payouts.seller_id', 'order_items.seller_id'))
+            ->whereIn('order_items.product_id', $list->pluck('id'))
+            ->where('payouts.status', '!=', 'refunded')
+            ->where('payouts.fulfillment_status', '!=', 'shipped')
+            ->groupBy('order_items.product_id')
+            ->selectRaw('order_items.product_id, sum(order_items.base_qty) as qty')
+            ->pluck('qty', 'product_id');
 
         $seller = Sellers::stats($list->pluck('user_id'));
         $prod = Sellers::productStats($list->pluck('id'));
@@ -45,6 +61,11 @@ class FeedController extends Controller
                 'unit' => $p->unit,
                 'stock' => (float) $p->stock,
                 'harvest_date' => $p->harvest_date?->format('M d, Y'),
+                'preorder' => $p->preOrderDate(),
+                'harvest_sort' => $p->harvest_date?->toDateString(),
+                'reserved_qty' => (float) ($reserved[$p->id] ?? 0),
+                // share of this harvest already taken: reserved / (reserved + still available)
+                'reserved_pct' => ($r = (float) ($reserved[$p->id] ?? 0)) > 0 ? (int) round($r / ($r + (float) $p->stock) * 100) : 0,
                 'photo' => $p->photoUrl(),
                 'farmer' => $p->farmer?->name,
                 'posted' => $p->created_at->diffForHumans(),
@@ -52,6 +73,8 @@ class FeedController extends Controller
 
         return Inertia::render('dashboard', [
             'products' => $products,
+            'canRateSite' => $user->role !== 'admin',
+            'siteReview' => DB::table('platform_reviews')->where('user_id', $user->id)->first(['rating', 'comment']),
             'sellerStatus' => $status,
             'rejectionNote' => $status === 'rejected' ? $application?->admin_note : null,
         ]);

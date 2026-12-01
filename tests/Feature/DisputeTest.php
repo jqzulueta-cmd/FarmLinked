@@ -15,7 +15,7 @@ class DisputeTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** A paid online order: buyer, farmer, product (stock 10, 2 sold), payout already released. */
+    /** A paid online order: buyer, farmer, product (stock 10, 2 sold), money held by FarmLinked. */
     private function paid(string $fulfillment = 'pending'): array
     {
         $buyer = User::factory()->create();
@@ -25,7 +25,7 @@ class DisputeTest extends TestCase
             'payment_method' => 'online', 'payment_status' => 'awaiting_payment']);
         $order->items()->create(['product_id' => $product->id, 'seller_id' => $farmer->id, 'name' => 'Tomato', 'unit' => 'kg', 'quantity' => 2, 'base_qty' => 2, 'kg' => 2, 'unit_price' => 50, 'subtotal' => 100]);
         $payout = $order->payouts()->create(['seller_id' => $farmer->id, 'gross' => 100, 'commission' => 5, 'net' => 95, 'mode' => 'release', 'status' => 'awaiting_payment']);
-        $this->actingAs($buyer)->post("/orders/{$order->id}/pay", ['channel' => 'gcash']);
+        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid']);
         $payout->update(['fulfillment_status' => $fulfillment]);
 
         return [$buyer, $farmer, $order, $payout->fresh(), $product];
@@ -42,7 +42,7 @@ class DisputeTest extends TestCase
         $this->assertSame('refunded', $payout->fresh()->status);
         $this->assertSame(10.0, (float) $product->fresh()->stock);
         $this->assertTrue(BillingLog::where('event', 'refund_issued')->where('amount', 100)->exists());
-        $this->assertTrue(BillingLog::where('event', 'commission_reversed')->where('amount', 5)->exists());
+        $this->assertFalse(BillingLog::where('event', 'commission_reversed')->exists(), 'money was only held, so no commission was ever earned');
     }
 
     public function test_cannot_cancel_after_seller_accepted(): void
@@ -104,7 +104,8 @@ class DisputeTest extends TestCase
 
     public function test_seller_earnings_page_totals_exclude_refunds(): void
     {
-        [, $farmer] = $this->paid('shipped');                 // released: sale 100, commission 5
+        [$buyer, $farmer, $order] = $this->paid('shipped');
+        $this->actingAs($buyer)->post("/orders/{$order->id}/received"); // released: sale 100, commission 5
         [$buyer2, $farmer2, $order2] = $this->paid('pending');
         $this->actingAs($buyer2)->post("/orders/{$order2->id}/cancel");  // refunded, must not count
 
