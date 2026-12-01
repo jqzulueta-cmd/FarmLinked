@@ -182,7 +182,7 @@ export default function Apply({ status, rejectionNote, submitted, prefillName, p
                             To check that sellers are real people. Only admins can view it. It is kept until you ask for it to be deleted.{' '}
                             <a href="/privacy" target="_blank" className="font-semibold underline">Privacy Policy</a>
                         </p>
-                        <p className="font-semibold text-red-700 dark:text-red-400">Demo only: use a sample ID, not your real one.</p>
+                        <p className="font-semibold text-red-700 dark:text-red-300">Demo only: use a sample ID, not your real one.</p>
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2">

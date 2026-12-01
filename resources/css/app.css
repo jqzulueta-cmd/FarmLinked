@@ -183,10 +183,10 @@
     .fl-input { height: 2.75rem; width: 100%; border-radius: 0.75rem; border: 1px solid #d1d9ce; background: #fff; padding: 0 0.875rem; font-size: 0.875rem; color: #151d19; outline: none; }
     .fl-input:focus { border-color: #0d3b2e; box-shadow: 0 0 0 2px #d4f34a; }
     .dark .fl-title { color: #fff; }
-    .dark .fl-panel, .dark .fl-chip, .dark .fl-input { background: #171717; border-color: rgba(255, 255, 255, 0.1); color: #fafafa; }
+    .dark .fl-panel, .dark .fl-chip, .dark .fl-input { background: var(--fl-d-surface); border-color: var(--fl-d-border); color: var(--fl-d-ink); }
     .dark .fl-chip[aria-pressed='true'] { background: #d4f34a; border-color: #d4f34a; color: #0d3b2e; }
-    /* admin pages stay light */
-    .fl-light .fl-panel { background: #fff; border-color: #e2e8df; color: #151d19; }
+    /* admin pages pin light panels, except in dark mode */
+    html:not(.dark) .fl-light .fl-panel { background: #fff; border-color: #e2e8df; color: #151d19; }
 }
 
 /* hint text inside boxes: darker than the default 50%, and it follows each box's own text color */

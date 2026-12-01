@@ -6,19 +6,21 @@
  * New light colours in pages need a line here too, or they stay light in dark mode.
  */
 
+/* "Forest night": the same deep greens as the sidebar, lime for primary actions, sage for secondary text */
 html.dark {
-    --fl-d-bg: #090b0a;
-    --fl-d-surface: #121514;
-    --fl-d-surface2: #1a1f1d;
-    --fl-d-hover: #232927;
-    --fl-d-border: #262c2a;
-    --fl-d-ink: #f4f6f5;
-    --fl-d-muted: #9ca3a0;
-    --fl-d-green: #34d399;
-    --fl-d-lime: #c5e84d;
-    --fl-d-brand-border: #3f5e4d;
+    --fl-d-bg: #081510;
+    --fl-d-surface: #0f2219;
+    --fl-d-surface2: #142c21;
+    --fl-d-hover: #1a3729;
+    --fl-d-border: #21412f;
+    --fl-d-ink: #eaf4ee;
+    --fl-d-muted: #a7bfb1;
+    --fl-d-green: #7fe0a6;
+    --fl-d-lime: #d4f34a;
+    --fl-d-brand-border: #4d8a6c;
+    --fl-d-panel: #164433;
 
-    /* shadcn tokens, in the obsidian & harvest family */
+    /* shadcn tokens, same family */
     --background: var(--fl-d-bg);
     --foreground: var(--fl-d-ink);
     --card: var(--fl-d-surface);
@@ -26,7 +28,7 @@ html.dark {
     --popover: var(--fl-d-surface);
     --popover-foreground: var(--fl-d-ink);
     --primary: var(--fl-d-lime);
-    --primary-foreground: #090b0a;
+    --primary-foreground: #0d3b2e;
     --secondary: var(--fl-d-surface2);
     --secondary-foreground: var(--fl-d-ink);
     --muted: var(--fl-d-surface2);
@@ -42,11 +44,11 @@ html.dark {
     --sidebar-accent-foreground: var(--fl-d-ink);
     --sidebar-border: var(--fl-d-border);
 
-    /* the dark: variants already in pages use neutral-700..950: match obsidian */
-    --color-neutral-700: #262c2a;
-    --color-neutral-800: #1a1f1d;
-    --color-neutral-900: #121514;
-    --color-neutral-950: #090b0a;
+    /* the dark: variants already in pages use neutral-700..950: tint them to the same greens */
+    --color-neutral-700: #21412f;
+    --color-neutral-800: #142c21;
+    --color-neutral-900: #0f2219;
+    --color-neutral-950: #081510;
 }
 
 /* admin pages pin light tokens on .fl-light; in dark mode they follow the theme instead */
@@ -255,17 +257,28 @@ html.dark {
     color: #0d3b2e;
 }
 
-/* dark-green buttons and panels: one shade lighter so they stand out from the dark page */
+/* dark-green panels (accent stats, avatars, banners): a richer forest than the cards around them */
 .dark [class~='bg-[#0D3B2E]' i]:not([class*='dark:bg-']) {
-    background-color: #1d5240;
+    background-color: var(--fl-d-panel);
 }
-.dark :is([class~='hover:bg-[#0a2f25]' i], [class~='hover:bg-[#0B4A2F]' i], [class~='hover:bg-[#1B4E3E]' i]):not([class*='dark:hover:bg-']):hover {
-    background-color: #246650;
+/* dark-green pill buttons are the primary action: in dark mode they turn lime, like the active sidebar item */
+.dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) {
+    background-color: var(--fl-d-lime);
+    color: #0d3b2e;
+}
+.dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) :is([class*='text-[#D4F34A]' i], [class*='text-[#D1F047]' i], .text-white) {
+    color: #0d3b2e;
+}
+.dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']):not([class*='dark:text-']):is([class*='text-[#D4F34A]' i], [class*='text-[#D1F047]' i], .text-white) {
+    color: #0d3b2e;
+}
+.dark :is(a, button, [role='button']):is([class~='hover:bg-[#0a2f25]' i], [class~='hover:bg-[#0B4A2F]' i], [class~='hover:bg-[#1B4E3E]' i]):not([class*='dark:hover:bg-']):hover {
+    background-color: #e0f86e;
 }
 
 /* translucent lime chips ("120 kg left"): solid enough in dark mode to keep their dark text readable */
 .dark :is([class~='bg-[#D4F34A]/60' i], [class~='bg-[#D4F34A]/50' i], [class~='bg-[#D4F34A]/40' i]):not([class*='dark:bg-']):not([class*='dark:text-']) {
-    background-color: rgb(197 232 77 / 0.9);
+    background-color: rgb(212 243 74 / 0.9);
 }
 
 /* other light badges keep their light fill, so put their own text colour back (revert-layer = the Tailwind class value) */
