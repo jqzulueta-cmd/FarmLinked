@@ -4,6 +4,7 @@ use App\Models\Order;
 use App\Models\Payout;
 use App\Support\Billing;
 use App\Support\Refunds;
+use App\Support\Uploads;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -31,3 +32,7 @@ Artisan::command('orders:expire', function () {
 
 Schedule::command('orders:expire')->hourly();
 Schedule::command('products:archive-expired')->daily();
+
+Artisan::command('uploads:restore', function () {
+    $this->info(Uploads::restore().' uploads restored from the database.');
+})->purpose('Write uploads kept in the database back to disk (run on boot)');

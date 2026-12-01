@@ -53,10 +53,10 @@ class ProfileController extends Controller
 
         $user = $request->user();
         $old = $user->profile_photo_path;
-        $user->forceFill(['profile_photo_path' => $request->file('photo')->store('avatars', 'public')])->save();
+        $user->forceFill(['profile_photo_path' => Uploads::store($request->file('photo'), 'avatars', 'public')])->save();
 
         if ($old) {
-            Storage::disk('public')->delete($old);
+            Uploads::delete('public', $old);
         }
 
         return back();
@@ -68,7 +68,7 @@ class ProfileController extends Controller
 
         if ($old = $user->profile_photo_path) {
             $user->forceFill(['profile_photo_path' => null])->save();
-            Storage::disk('public')->delete($old);
+            Uploads::delete('public', $old);
         }
 
         return back();

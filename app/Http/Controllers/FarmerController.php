@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Support\Catalog;
+use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -136,7 +136,7 @@ class FarmerController extends Controller
 
         Product::create($this->fields($request) + [
             'user_id' => $request->user()->id,
-            'photo_path' => $request->file('photo')?->store('products', 'public'),
+            'photo_path' => Uploads::store($request->file('photo'), 'products', 'public'),
             'status' => 'active',
         ]);
 
@@ -177,13 +177,13 @@ class FarmerController extends Controller
         $fields = $this->fields($request, $product);
         if ($request->hasFile('photo')) {
             $old = $product->photo_path;
-            $fields['photo_path'] = $request->file('photo')->store('products', 'public');
+            $fields['photo_path'] = Uploads::store($request->file('photo'), 'products', 'public');
         }
         $product->update($fields);
 
         // only delete files this app stored for this product; shared sample images stay
         if (isset($old) && $old && Product::where('photo_path', $old)->doesntExist()) {
-            Storage::disk('public')->delete($old);
+            Uploads::delete('public', $old);
         }
 
         return redirect()->route('farmer.products');
@@ -269,11 +269,11 @@ class FarmerController extends Controller
         $request->validate(['photo' => ['required', 'image', 'max:4096']]);
 
         $old = $product->photo_path;
-        $product->update(['photo_path' => $request->file('photo')->store('products', 'public')]);
+        $product->update(['photo_path' => Uploads::store($request->file('photo'), 'products', 'public')]);
 
         // only delete files this app stored for this product; shared sample images stay
         if ($old && Product::where('photo_path', $old)->doesntExist()) {
-            Storage::disk('public')->delete($old);
+            Uploads::delete('public', $old);
         }
 
         return back();
@@ -285,7 +285,7 @@ class FarmerController extends Controller
         abort_unless($product->user_id === $request->user()->id, 403);
 
         if ($product->photo_path) {
-            Storage::disk('public')->delete($product->photo_path);
+            Uploads::delete('public', $product->photo_path);
         }
         $product->delete();
 

@@ -85,7 +85,7 @@ class Accounts
         ])->save();
 
         if ($photo) {
-            Storage::disk('public')->delete($photo);
+            Uploads::delete('public', $photo);
         }
     }
 }

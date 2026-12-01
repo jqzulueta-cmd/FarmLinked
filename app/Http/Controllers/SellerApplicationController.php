@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SellerApplication;
 use App\Support\Catalog;
+use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -78,8 +79,8 @@ class SellerApplicationController extends Controller
             'crops' => implode(', ', $sells),
             'farm_size' => $data['farm_size'] ?? null,
             'id_type' => $data['id_type'],
-            'id_photo_path' => $request->file('id_photo')->store('seller-applications', 'local'),
-            'farm_photo_path' => $request->file('farm_photo')?->store('seller-applications', 'local'),
+            'id_photo_path' => Uploads::store($request->file('id_photo'), 'seller-applications', 'local'),
+            'farm_photo_path' => Uploads::store($request->file('farm_photo'), 'seller-applications', 'local'),
             'status' => 'pending',
         ]);
 

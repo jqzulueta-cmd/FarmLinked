@@ -56,7 +56,7 @@ class CourierController extends Controller
             'photo' => ['nullable', 'image', 'max:4096'], // proof of delivery
         ]);
 
-        $payout->update(['delivered_at' => now(), 'delivery_note' => $data['note'] ?? null, 'delivery_photo_path' => $request->file('photo')?->store('delivery-photos', 'local')]);
+        $payout->update(['delivered_at' => now(), 'delivery_note' => $data['note'] ?? null, 'delivery_photo_path' => Uploads::store($request->file('photo'), 'delivery-photos', 'local')]);
         Billing::log($payout->order_id, 'courier_delivered', $payout, null, $data['note'] ?? null, $me);
         $payout->order->touch(); // refreshes the buyer's notification: "confirm once you receive it"
 

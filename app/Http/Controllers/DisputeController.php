@@ -95,7 +95,7 @@ class DisputeController extends Controller
 
         $dispute = Dispute::create([
             'order_id' => $order->id, 'payout_id' => $payout->id, 'buyer_id' => $request->user()->id, 'seller_id' => $payout->seller_id,
-            'reason' => $data['reason'], 'details' => $data['details'], 'photo_path' => $request->file('photo')?->store('dispute-photos', 'local'),
+            'reason' => $data['reason'], 'details' => $data['details'], 'photo_path' => Uploads::store($request->file('photo'), 'dispute-photos', 'local'),
         ]);
         Billing::log($order, 'dispute_opened', $payout, (float) $payout->gross, "Dispute #{$dispute->id}: {$data['reason']}", $request->user()->id);
 
