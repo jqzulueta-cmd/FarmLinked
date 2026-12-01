@@ -4,6 +4,9 @@ set -e
 sed -ri "s/^Listen 80$/Listen ${PORT:-80}/" /etc/apache2/ports.conf
 sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT:-80}>/" /etc/apache2/sites-available/000-default.conf
 
+case "$APP_KEY" in base64:*) ;; *) export APP_KEY="base64:$APP_KEY" ;; esac
+export APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}"
+
 php artisan storage:link --force
 php artisan migrate --force
 
