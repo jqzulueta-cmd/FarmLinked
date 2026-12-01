@@ -67,7 +67,7 @@ export default function PreOrders({ rows }: { rows: PreOrder[] }) {
                                         <StatusBadge status={r.status} />
                                     </td>
                                     <td className="px-4 py-3 text-right">
-                                        <Link href={`/orders/${r.order_id}/confirmation`} className="text-sm font-semibold text-[#0D3B2E] hover:underline dark:text-[#D4F34A]">
+                                        <Link href={`/orders/${r.order_id}/confirmation`} className="inline-block py-2 text-sm font-semibold text-[#0D3B2E] hover:underline dark:text-[#D4F34A]">
                                             Track
                                         </Link>
                                     </td>

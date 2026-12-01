@@ -99,7 +99,7 @@ const steps = [
         text: 'Everyone starts as a member. Create an account to reach the shop, farmers and upcoming harvests.',
         art: (
             <div className="space-y-2">
-                <span className="text-[11px] font-bold tracking-wider text-[#717974] uppercase" style={label}>Fast access</span>
+                <span className="text-[11px] font-bold tracking-wider text-[#5A6B62] uppercase" style={label}>Fast access</span>
                 <div className="flex h-10 items-center rounded-lg bg-[#EDF6EF] px-3 text-xs text-[#414845]">juan@farmcoop.ph</div>
                 <div className="flex h-10 items-center rounded-lg bg-[#EDF6EF] px-3 text-xs text-[#414845]">••••••••••••</div>
                 <div className="rounded-lg bg-[#D4F34A] py-2.5 text-center text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>Log in / Register</div>
@@ -115,7 +115,7 @@ const steps = [
             <div className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between border-b border-[#E7F0E9] pb-2">
                     <span className="text-sm font-bold text-[#0D3B2E]" style={head}>Member area</span>
-                    <span className="rounded bg-[#E7F0E9] px-2 py-0.5 text-[#717974]">Shop</span>
+                    <span className="rounded bg-[#E7F0E9] px-2 py-0.5 text-[#5A6B62]">Shop</span>
                 </div>
                 {['Upcoming harvests', 'Farmers to connect with', 'My orders & receipts'].map((t, i) => (
                     <div key={t} className={`flex items-center justify-between rounded-md p-2 ${i === 0 ? 'bg-[#EDF6EF] font-semibold text-[#0D3B2E]' : 'text-[#414845]'}`}>
@@ -137,8 +137,8 @@ const steps = [
                     <IdCard className="h-5 w-5 text-[#556500]" aria-hidden="true" />
                     <span className="text-sm font-bold text-[#0D3B2E]" style={head}>Farmer application</span>
                 </div>
-                <div className="flex justify-between rounded bg-[#EDF6EF] p-2"><span className="text-[#717974]">Farm</span><span className="font-medium text-[#0D3B2E]">Gapan City, Nueva Ecija</span></div>
-                <div className="flex justify-between rounded bg-[#EDF6EF] p-2"><span className="text-[#717974]">Crops</span><span className="font-medium text-[#0D3B2E]">Kalabasa, corn, palay</span></div>
+                <div className="flex justify-between rounded bg-[#EDF6EF] p-2"><span className="text-[#5A6B62]">Farm</span><span className="font-medium text-[#0D3B2E]">Gapan City, Nueva Ecija</span></div>
+                <div className="flex justify-between rounded bg-[#EDF6EF] p-2"><span className="text-[#5A6B62]">Crops</span><span className="font-medium text-[#0D3B2E]">Kalabasa, corn, palay</span></div>
                 <div className="flex items-center justify-center gap-1.5 rounded border border-dashed border-[#C0C8C3] p-2 text-[#556500]"><Upload className="h-4 w-4" aria-hidden="true" />Valid ID attached</div>
             </div>
         ),
@@ -151,14 +151,14 @@ const steps = [
         art: (
             <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold tracking-wider text-[#717974] uppercase" style={label}>Admin screening</span>
+                    <span className="text-[11px] font-bold tracking-wider text-[#5A6B62] uppercase" style={label}>Admin screening</span>
                     <span className="inline-flex items-center gap-1 rounded bg-[#D4F34A] px-2 py-0.5 text-[11px] font-bold text-[#0D3B2E]"><CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified</span>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D3B2E] font-bold text-white">JD</span>
                     <div>
                         <p className="text-sm font-bold text-[#0D3B2E]">Juan D. · Gapan</p>
-                        <p className="text-[#717974]">Farm details and ID checked</p>
+                        <p className="text-[#5A6B62]">Farm details and ID checked</p>
                     </div>
                 </div>
             </div>
@@ -377,13 +377,13 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                                     <Reveal delay={180} className={`flex flex-col justify-between gap-4 p-6 ${cardBase} ${cardLift}`}>
                                         <div>
-                                            <span className="mb-2 block text-[11px] font-bold tracking-wider text-[#717974] uppercase" style={label}>Direct negotiation</span>
+                                            <span className="mb-2 block text-[11px] font-bold tracking-wider text-[#5A6B62] uppercase" style={label}>Direct negotiation</span>
                                             <h4 className="mb-1 text-xl font-semibold text-[#00241A]" style={head}>Talk without proxies</h4>
                                             <p className="text-[13px] leading-5 text-[#414845]">Settle harvest dates, packing and pickup directly with the farmer.</p>
                                         </div>
                                         <div className="flex flex-col gap-2 rounded-xl bg-[#EDF6EF] p-3 text-[13px]">
                                             <div className="max-w-[85%] self-start rounded-lg bg-white p-2.5 shadow-sm">
-                                                <span className="mb-0.5 block text-[11px] font-bold text-[#717974]">Mang Juan · Farmer</span>
+                                                <span className="mb-0.5 block text-[11px] font-bold text-[#5A6B62]">Mang Juan · Farmer</span>
                                                 Harvest is set for Nov 4. Sweetness is good.
                                             </div>
                                             <div className="max-w-[85%] self-end rounded-lg bg-[#00241A] p-2.5 text-white shadow-sm">Reserving 150 kg for our Manila bistro.</div>
@@ -525,7 +525,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                         </div>
                                         <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                                             <div>
-                                                <div className="mb-1 flex items-center justify-between gap-2 text-xs text-[#717974]">
+                                                <div className="mb-1 flex items-center justify-between gap-2 text-xs text-[#5A6B62]">
                                                     <span className="truncate">{o.farmer ?? 'Local farmer'}</span>
                                                     <span className="shrink-0 font-bold text-[#556500]">{o.category}</span>
                                                 </div>
@@ -534,7 +534,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             <div>
                                                 <div className="mb-1.5 flex items-center justify-between text-xs font-bold" style={label}>
                                                     <span className="text-[#00241A]">{o.reserved}% reserved</span>
-                                                    <span className="text-[#717974]">{o.stock.toLocaleString()} {unitLabel(o.unit)} left</span>
+                                                    <span className="text-[#5A6B62]">{o.stock.toLocaleString()} {unitLabel(o.unit)} left</span>
                                                 </div>
                                                 <GrowBar pct={Math.max(o.reserved, 3)} />
                                                 <Link
@@ -600,7 +600,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     </Reveal>
                                 ))}
                             </div>
-                            <p className="mt-5 text-xs text-[#717974]">
+                            <p className="mt-5 text-xs text-[#5A6B62]">
                                 Already have an account?{' '}
                                 <Link href={route('login')} className="font-semibold underline">Log in</Link>
                             </p>

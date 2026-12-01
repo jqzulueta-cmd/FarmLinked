@@ -199,7 +199,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                             {children}
 
                             <div className="mt-8 text-center lg:hidden">
-                                <Link href="/" className="text-[11px] tracking-[0.14em] text-[#727E6E] uppercase underline" style={{ fontFamily: MONO }}>
+                                <Link href="/" className="text-[11px] tracking-[0.14em] text-[#5A6B62] uppercase underline" style={{ fontFamily: MONO }}>
                                     Back to home
                                 </Link>
                             </div>
