@@ -1,0 +1,365 @@
+/*
+ * Dark mode for the FarmLinked look.
+ * Pages hard-code their light palette (text-[#0D3B2E], bg-white, ...). Instead of a dark: twin on ~700 classes,
+ * these rules remap those exact classes while <html class="dark"> is on. Light mode is untouched.
+ * Rules are unlayered, so they win over Tailwind utilities; elements that already set their own dark: colour are skipped.
+ * New light colours in pages need a line here too, or they stay light in dark mode.
+ */
+
+html.dark {
+    --fl-d-bg: #0b1511;
+    --fl-d-surface: #12201a;
+    --fl-d-surface2: #182a22;
+    --fl-d-hover: #1f362c;
+    --fl-d-border: #2a4236;
+    --fl-d-ink: #e6f0ea;
+    --fl-d-muted: #a6b8ae;
+    --fl-d-green: #7fdca4;
+    --fl-d-lime: #d4f34a;
+    --fl-d-brand-border: #5c8a75;
+
+    /* shadcn tokens, in the same green-tinted family */
+    --background: var(--fl-d-bg);
+    --foreground: var(--fl-d-ink);
+    --card: var(--fl-d-surface);
+    --card-foreground: var(--fl-d-ink);
+    --popover: var(--fl-d-surface);
+    --popover-foreground: var(--fl-d-ink);
+    --primary: var(--fl-d-lime);
+    --primary-foreground: #0d3b2e;
+    --secondary: var(--fl-d-surface2);
+    --secondary-foreground: var(--fl-d-ink);
+    --muted: var(--fl-d-surface2);
+    --muted-foreground: var(--fl-d-muted);
+    --accent: var(--fl-d-hover);
+    --accent-foreground: var(--fl-d-ink);
+    --border: var(--fl-d-border);
+    --input: var(--fl-d-border);
+    --ring: var(--fl-d-lime);
+    --sidebar-background: var(--fl-d-surface);
+    --sidebar-foreground: var(--fl-d-ink);
+    --sidebar-accent: var(--fl-d-hover);
+    --sidebar-accent-foreground: var(--fl-d-ink);
+    --sidebar-border: var(--fl-d-border);
+
+    /* the dark: variants already in pages use neutral-700..950: tint them to match */
+    --color-neutral-700: #2a4236;
+    --color-neutral-800: #182a22;
+    --color-neutral-900: #12201a;
+    --color-neutral-950: #0b1511;
+}
+
+/* admin pages pin light tokens on .fl-light; in dark mode they follow the theme instead */
+.dark .fl-light {
+    --foreground: var(--fl-d-ink);
+    --muted-foreground: var(--fl-d-muted);
+    --muted: var(--fl-d-surface2);
+    --border: var(--fl-d-border);
+    --input: var(--fl-d-border);
+    --accent: var(--fl-d-hover);
+    --background: var(--fl-d-bg);
+    color: var(--fl-d-ink);
+}
+
+/* ---------- backgrounds ---------- */
+
+/* page backgrounds */
+.dark :is([class~='bg-[#F3FCF4]' i], [class~='bg-[#F6F8F6]' i], [class~='bg-[#F6F6F4]' i]):not([class*='dark:bg-']) {
+    background-color: var(--fl-d-bg);
+}
+
+/* cards and panels */
+.dark :is(.bg-white, [class~='bg-[#FFFFFF]' i]):not([class*='dark:bg-']) {
+    background-color: var(--fl-d-surface);
+}
+.dark :is([class~='bg-white/95'], [class~='bg-white/90'], [class~='bg-white/85'], [class~='bg-white/80'], [class~='bg-white/70'], [class~='bg-white/60']):not([class*='dark:bg-']) {
+    background-color: rgb(18 32 26 / 0.88);
+}
+
+/* tinted panels, chips, table headers */
+.dark
+    :is(
+        [class~='bg-[#EDF6EF]' i],
+        [class~='bg-[#E8F5EE]' i],
+        [class~='bg-[#E7F0E9]' i],
+        [class~='bg-[#E6EFE1]' i],
+        [class~='bg-[#F1F6EA]' i],
+        [class~='bg-[#E8EEE4]' i],
+        [class~='bg-[#DCE5DE]' i],
+        [class~='bg-[#E4E9E5]' i],
+        .bg-neutral-50,
+        .bg-neutral-100,
+        .bg-neutral-200
+    ):not([class*='dark:bg-']) {
+    background-color: var(--fl-d-surface2);
+}
+
+/* hover and focus fills that were light */
+.dark
+    :is(
+        [class~='hover:bg-[#EDF6EF]' i],
+        [class~='hover:bg-[#E8F5EE]' i],
+        [class~='hover:bg-[#F6F8F6]' i],
+        [class~='hover:bg-[#DCE5DE]' i],
+        [class~='hover:bg-[#0D3B2E]/5' i],
+        [class~='hover:bg-neutral-50'],
+        [class~='hover:bg-neutral-100'],
+        [class~='hover:bg-neutral-200/60'],
+        [class~='hover:bg-black/5']
+    ):not([class*='dark:hover:bg-']):hover,
+.dark [class~='focus:bg-white']:focus {
+    background-color: var(--fl-d-hover);
+}
+
+/* ---------- text ---------- */
+
+.dark
+    :is(
+        [class~='text-[#0D3B2E]' i],
+        [class~='text-[#151D19]' i],
+        [class~='text-[#00241A]' i],
+        [class~='text-[#14201A]' i],
+        [class~='text-[#111111]' i],
+        [class~='text-[#0A3A28]' i],
+        [class~='text-[#181E00]' i],
+        .text-black,
+        .text-neutral-900,
+        .text-neutral-800
+    ):not([class*='dark:text-']) {
+    color: var(--fl-d-ink);
+}
+.dark
+    :is(
+        [class~='text-[#0D3B2E]/70' i],
+        [class~='text-[#0D3B2E]/50' i],
+        [class~='text-[#151D19]/80' i],
+        [class~='text-[#151D19]/70' i],
+        [class~='text-[#111111]/65' i],
+        [class~='text-[#5A6B62]' i],
+        [class~='text-[#414845]' i],
+        [class~='text-[#717974]' i],
+        [class~='text-[#66756C]' i],
+        [class~='text-[#727E6E]' i],
+        [class~='text-[#44524A]' i],
+        .text-neutral-600,
+        .text-neutral-500
+    ):not([class*='dark:text-']) {
+    color: var(--fl-d-muted);
+}
+.dark :is([class~='text-[#0F5B3A]' i], [class~='text-[#2F8F4E]' i], [class~='text-[#0B4A2F]' i]):not([class*='dark:text-']) {
+    color: var(--fl-d-green);
+}
+.dark :is([class~='text-[#556500]' i], [class~='text-[#5A6B00]' i], [class~='text-[#3F4C00]' i]):not([class*='dark:text-']) {
+    color: var(--fl-d-lime);
+}
+.dark
+    :is(
+        [class~='hover:text-[#0D3B2E]' i],
+        [class~='hover:text-[#151D19]' i],
+        [class~='hover:text-neutral-900'],
+        [class~='hover:text-neutral-800'],
+        [class~='hover:text-black']
+    ):not([class*='dark:hover:text-']):hover,
+.dark [class~='focus:text-[#0D3B2E]' i]:focus {
+    color: var(--fl-d-ink);
+}
+.dark [class~='hover:text-[#5A6B00]' i]:hover {
+    color: var(--fl-d-lime);
+}
+
+/* ---------- borders ---------- */
+
+.dark
+    :is(
+        [class~='border-[#D5DDD8]' i],
+        [class~='border-[#E2E8DF]' i],
+        [class~='border-[#E4E9E5]' i],
+        [class~='border-[#D2DECD]' i],
+        [class~='border-[#BFE3CF]' i],
+        [class~='border-[#E7F0E9]' i],
+        [class~='border-[#C0C8C3]' i],
+        [class~='border-black/15'],
+        .border-neutral-200,
+        .border-neutral-300
+    ):not([class*='dark:border-']),
+.dark [class~='divide-[#E2E8DF]' i]:not([class*='dark:divide-']) > :not(:last-child) {
+    border-color: var(--fl-d-border);
+}
+.dark
+    :is(
+        [class~='border-[#0D3B2E]' i],
+        [class~='border-[#0D3B2E]/40' i],
+        [class~='border-[#0D3B2E]/30' i],
+        [class~='border-[#0D3B2E]/25' i],
+        [class~='border-[#0F5B3A]' i]
+    ):not([class*='dark:border-']) {
+    border-color: var(--fl-d-brand-border);
+}
+.dark :is([class~='hover:border-[#0D3B2E]' i], [class~='hover:border-[#0D3B2E]/40' i]):not([class*='dark:hover:border-']):hover,
+.dark :is([class~='focus:border-[#0D3B2E]' i], [class~='focus:border-[#0F5B3A]' i]):focus {
+    border-color: var(--fl-d-lime);
+}
+
+/* ---------- light badges and lime buttons stay light, so their text stays dark ---------- */
+
+.dark
+    :is(
+        [class~='bg-[#D4F34A]' i],
+        [class~='bg-[#D1F047]' i],
+        [class~='bg-[#B6D32A]' i],
+        [class~='bg-[#C4D3CA]' i],
+        [class~='bg-[#A3D0BE]' i],
+        [class~='hover:bg-[#D4F34A]' i]:hover,
+        [class~='hover:bg-[#D1F047]' i]:hover,
+        [class~='hover:bg-[#B6D32A]' i]:hover
+    )
+    :is(
+        [class~='text-[#0D3B2E]' i],
+        [class~='text-[#151D19]' i],
+        [class~='text-[#00241A]' i],
+        [class~='text-[#14201A]' i],
+        [class~='text-[#111111]' i],
+        [class~='text-[#0A3A28]' i],
+        [class~='text-[#181E00]' i],
+        [class~='text-[#0D3B2E]/70' i],
+        [class~='text-[#3F4C00]' i],
+        [class~='text-[#556500]' i],
+        [class~='text-[#5A6B00]' i],
+        .text-black
+    ):not([class*='dark:text-']),
+.dark
+    :is(
+        [class~='bg-[#D4F34A]' i],
+        [class~='bg-[#D1F047]' i],
+        [class~='bg-[#B6D32A]' i],
+        [class~='bg-[#C4D3CA]' i],
+        [class~='bg-[#A3D0BE]' i],
+        [class~='hover:bg-[#D4F34A]' i]:hover,
+        [class~='hover:bg-[#D1F047]' i]:hover,
+        [class~='hover:bg-[#B6D32A]' i]:hover
+    ):is(
+        [class~='text-[#0D3B2E]' i],
+        [class~='text-[#151D19]' i],
+        [class~='text-[#00241A]' i],
+        [class~='text-[#14201A]' i],
+        [class~='text-[#111111]' i],
+        [class~='text-[#0A3A28]' i],
+        [class~='text-[#181E00]' i],
+        [class~='text-[#3F4C00]' i],
+        [class~='text-[#556500]' i],
+        [class~='text-[#5A6B00]' i],
+        [class~='hover:text-[#0D3B2E]' i],
+        .text-black
+    ):not([class*='dark:text-']) {
+    color: #0d3b2e;
+}
+
+/* dark-green buttons and panels: one shade lighter so they stand out from the dark page */
+.dark [class~='bg-[#0D3B2E]' i]:not([class*='dark:bg-']) {
+    background-color: #1d5240;
+}
+.dark :is([class~='hover:bg-[#0a2f25]' i], [class~='hover:bg-[#0B4A2F]' i], [class~='hover:bg-[#1B4E3E]' i]):not([class*='dark:hover:bg-']):hover {
+    background-color: #246650;
+}
+
+/* translucent lime chips ("120 kg left"): solid enough in dark mode to keep their dark text readable */
+.dark :is([class~='bg-[#D4F34A]/60' i], [class~='bg-[#D4F34A]/50' i], [class~='bg-[#D4F34A]/40' i]):not([class*='dark:bg-']) {
+    background-color: rgb(212 243 74 / 0.9);
+}
+
+/* other light badges keep their light fill, so put their own text colour back (revert-layer = the Tailwind class value) */
+.dark
+    :is(
+        [class~='bg-[#D4F34A]/60' i],
+        [class~='bg-[#D4F34A]/50' i],
+        [class~='bg-[#D4F34A]/40' i],
+        .bg-amber-50,
+        .bg-amber-100,
+        .bg-amber-300,
+        .bg-amber-400,
+        .bg-green-100,
+        .bg-red-50,
+        .bg-red-100
+    )
+    :is([class*='text-[#' i], .text-black, .text-neutral-900, .text-neutral-800, .text-neutral-600, .text-red-600, .text-red-700):not([class*='dark:text-']),
+.dark
+    :is(
+        [class~='bg-[#D4F34A]/60' i],
+        [class~='bg-[#D4F34A]/50' i],
+        [class~='bg-[#D4F34A]/40' i],
+        .bg-amber-50,
+        .bg-amber-100,
+        .bg-amber-300,
+        .bg-amber-400,
+        .bg-green-100,
+        .bg-red-50,
+        .bg-red-100
+    ):is([class*='text-[#' i], .text-black, .text-neutral-900, .text-neutral-800, .text-neutral-600, .text-red-600, .text-red-700):not([class*='dark:text-']) {
+    color: revert-layer;
+}
+
+/* red actions ("Delete", "Suspend") on dark cards */
+.dark .text-red-600:not([class*='dark:text-']) {
+    color: #f87171;
+}
+.dark .text-red-700:not([class*='dark:text-']),
+.dark [class~='hover:text-red-700']:hover {
+    color: #fca5a5;
+}
+.dark .border-red-200:not([class*='dark:border-']) {
+    border-color: rgb(248 113 113 / 0.4);
+}
+
+/* auth pages pin a light palette with inline variables; swap it in dark mode */
+.dark .fl-auth {
+    --background: var(--fl-d-surface) !important;
+    --foreground: var(--fl-d-ink) !important;
+    --card: var(--fl-d-surface) !important;
+    --card-foreground: var(--fl-d-ink) !important;
+    --secondary: var(--fl-d-surface2) !important;
+    --secondary-foreground: var(--fl-d-ink) !important;
+    --muted: var(--fl-d-surface2) !important;
+    --muted-foreground: var(--fl-d-muted) !important;
+    --border: var(--fl-d-border) !important;
+    --input: var(--fl-d-border) !important;
+    --ring: var(--fl-d-lime) !important;
+    --color-background: var(--fl-d-surface) !important;
+    --color-foreground: var(--fl-d-ink) !important;
+    --color-secondary: var(--fl-d-surface2) !important;
+    --color-secondary-foreground: var(--fl-d-ink) !important;
+    --color-muted: var(--fl-d-surface2) !important;
+    --color-muted-foreground: var(--fl-d-muted) !important;
+    --color-border: var(--fl-d-border) !important;
+    --color-input: var(--fl-d-border) !important;
+    --color-ring: var(--fl-d-lime) !important;
+    color: var(--fl-d-ink) !important;
+    color-scheme: dark !important;
+}
+.dark .fl-auth {
+    --primary: #1d5240 !important;
+    --color-primary: #1d5240 !important;
+}
+.dark .fl-auth input:not([type='checkbox']) {
+    background: var(--fl-d-surface2);
+    color: var(--fl-d-ink);
+}
+.dark .fl-auth input:not([type='checkbox']):focus-visible {
+    background: var(--fl-d-bg);
+    border-color: var(--fl-d-lime);
+}
+.dark .fl-auth input:-webkit-autofill,
+.dark .fl-auth input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--fl-d-surface2) inset;
+    -webkit-text-fill-color: var(--fl-d-ink);
+    caret-color: var(--fl-d-ink);
+}
+/* the white wave edge blends the green panel into the form panel */
+.dark .fl-auth path[fill='#FFFFFF' i] {
+    fill: var(--fl-d-surface);
+}
+
+/* placeholders were tuned for white inputs (placeholder-black/30, ...) */
+.dark :is(input, textarea)::placeholder {
+    color: var(--fl-d-muted);
+    opacity: 0.75;
+}

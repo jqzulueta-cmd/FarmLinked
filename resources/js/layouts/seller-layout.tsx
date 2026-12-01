@@ -35,7 +35,7 @@ export default function SellerLayout({ children, courier = false }: { children: 
             <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a1914]/90 text-white backdrop-blur-md print:hidden">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
                     <Link href={courier ? '/courier' : '/farmer'} aria-label={courier ? 'My deliveries' : 'Seller dashboard'} className="flex shrink-0 items-center gap-2">
-                        <Logo tone="light" />
+                        <Logo tone="light" className="[&>span]:hidden sm:[&>span]:inline" />
                         <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{courier ? 'Courier' : 'Seller'}</span>
                     </Link>
 
@@ -47,7 +47,7 @@ export default function SellerLayout({ children, courier = false }: { children: 
                         ))}
                     </nav>
 
-                    <div className="ml-auto flex items-center gap-3">
+                    <div className="ml-auto flex items-center gap-2 sm:gap-3">
                         {!courier && (
                             <>
                                 <Link href="/dashboard" className="hidden h-10 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10 sm:inline-flex">

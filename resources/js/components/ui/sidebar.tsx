@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import { VariantProps, cva } from 'class-variance-authority';
-import { PanelLeft } from 'lucide-react';
+import { Menu, PanelLeft } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -227,7 +227,7 @@ Sidebar.displayName = 'Sidebar';
 
 const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.ComponentProps<typeof Button>>(
     ({ className, onClick, ...props }, ref) => {
-        const { toggleSidebar } = useSidebar();
+        const { toggleSidebar, isMobile } = useSidebar();
 
         return (
             <Button
@@ -242,8 +242,9 @@ const SidebarTrigger = React.forwardRef<React.ElementRef<typeof Button>, React.C
                 }}
                 {...props}
             >
-                <PanelLeft />
-                <span className="sr-only">Toggle Sidebar</span>
+                {/* phones get the familiar hamburger; it opens the sidebar as a slide-out menu */}
+                {isMobile ? <Menu /> : <PanelLeft />}
+                <span className="sr-only">{isMobile ? 'Open menu' : 'Toggle Sidebar'}</span>
             </Button>
         );
     },
