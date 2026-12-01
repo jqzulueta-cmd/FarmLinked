@@ -19,6 +19,8 @@ unset MYSQL_PWD
 
 php artisan storage:link --force
 php artisan migrate --force
+# as www-data so the app can still write into folders this creates
+su -s /bin/sh www-data -c "php artisan uploads:restore"
 
 # shortcut: scheduler pauses while Render's free instance sleeps, orders:expire catches up on wake; use a paid Render cron job if it must run on time
 su -s /bin/sh www-data -c "php artisan schedule:work" &
