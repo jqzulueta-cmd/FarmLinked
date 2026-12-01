@@ -4,7 +4,7 @@ import PrintReceipt from '@/components/print-receipt';
 import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Check, MessageCircle, Printer, Store } from 'lucide-react';
+import { Check, MessageCircle, Printer, Store, Truck } from 'lucide-react';
 import { useEffect } from 'react';
 import type { FormEvent } from 'react';
 
@@ -28,6 +28,7 @@ type Order = {
         seller: string;
         seller_status: string;
         seller_received: boolean;
+        courier: { name: string; phone: string | null; delivered: boolean; note: string | null } | null;
         seller_refunded: boolean;
         can_report: boolean;
         dispute: DisputeInfo | null;
@@ -120,10 +121,10 @@ export default function OrderConfirmation({ order }: { order: Order }) {
     const breadcrumbs = [{ title: 'Order confirmation', href: '#' }];
     const isPickup = order.fulfillment === 'pickup';
     // one block per seller, in the order they first appear
-    const sellers = order.items.reduce<{ id: number; name: string; status: string; received: boolean; refunded: boolean; canReport: boolean; dispute: DisputeInfo | null; items: Order['items'] }[]>((acc, i) => {
+    const sellers = order.items.reduce<{ id: number; name: string; status: string; received: boolean; refunded: boolean; canReport: boolean; dispute: DisputeInfo | null; courier: Order['items'][number]['courier']; items: Order['items'] }[]>((acc, i) => {
         const group = acc.find((s) => s.id === i.seller_id);
         if (group) group.items.push(i);
-        else acc.push({ id: i.seller_id, name: i.seller, status: i.seller_status, received: i.seller_received, refunded: i.seller_refunded, canReport: i.can_report, dispute: i.dispute, items: [i] });
+        else acc.push({ id: i.seller_id, name: i.seller, status: i.seller_status, received: i.seller_received, refunded: i.seller_refunded, canReport: i.can_report, dispute: i.dispute, courier: i.courier, items: [i] });
         return acc;
     }, []);
     const statusText = (s: string) => (s === 'shipped' ? (isPickup ? 'Ready for pickup' : 'Shipped') : s === 'confirmed' ? 'Accepted' : 'Waiting for seller');
@@ -180,6 +181,16 @@ export default function OrderConfirmation({ order }: { order: Order }) {
                                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message seller
                                 </Link>
                             </div>
+                            {s.courier && !s.refunded && (
+                                <p className="flex flex-wrap items-center gap-1.5 px-1 text-xs">
+                                    <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {s.courier.delivered ? 'Delivered by courier' : 'On the way with courier'} <b>{s.courier.name}</b>
+                                    {s.courier.phone && !s.courier.delivered && (
+                                        <a href={'tel:' + s.courier.phone} className="underline print:hidden">{s.courier.phone}</a>
+                                    )}
+                                    {s.courier.note && <span className="w-full text-muted-foreground">Courier note: {s.courier.note}</span>}
+                                </p>
+                            )}
                             <ol className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs print:hidden">
                                 {steps(s).map((st) => (
                                     <li key={st.label} className={`inline-flex items-center gap-1 ${st.done ? 'font-semibold text-green-700 dark:text-green-400' : 'text-muted-foreground'}`}>
@@ -195,7 +206,7 @@ export default function OrderConfirmation({ order }: { order: Order }) {
                                     <li key={i.id} className="flex justify-between gap-2">
                                         <span>
                                             {i.name} · {i.quantity} {unitLabel(i.unit)} ({fmt(i.kg)} kg)
-                                            {order.status === 'shipped' && i.product_id && (
+                                            {s.received && i.product_id && (
                                                 <>
                                                     {' · '}
                                                     {i.reviewed ? (
@@ -254,7 +265,7 @@ export default function OrderConfirmation({ order }: { order: Order }) {
                     <div className="space-y-2 rounded-2xl border-2 border-[#0D3B2E] bg-[#D4F34A]/30 p-4 print:hidden dark:border-[#D4F34A]">
                         <p className="text-sm font-semibold">Your order is ready</p>
                         <p className="text-xs text-muted-foreground">
-                            Tap below once you have it. This completes the order and lets you rate the seller.
+                            Tap below once you have it. This completes the order, releases your held payment to the seller, and lets you rate them.
                         </p>
                         <button type="button" onClick={confirmReceived} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#D4F34A] hover:bg-[#0a2f25]">
                             I received my order

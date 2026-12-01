@@ -25,7 +25,7 @@ type Payout = {
 type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string };
 
 type Props = {
-    stats: { volume: number; owed: number; earned: number; inprogress: number };
+    stats: { volume: number; owed: number; earned: number; held: number; inprogress: number };
     pending: Payout[];
     history: Payout[];
     log: Log[];
@@ -38,6 +38,13 @@ const events: Record<string, string> = {
     order_placed: 'Order placed',
     payment_secured: 'Payment received',
     billing_statement: 'Billing statement',
+    payment_held: 'Payment held',
+    seller_rejected: 'Seller rejected',
+    seller_removed: 'Seller suspended or removed',
+    order_expired: 'Expired (seller did not accept)',
+    delivery_failed: 'Delivery failed',
+    courier_delivered: 'Courier delivered',
+    courier_changed: 'Courier changed',
     seller_accepted: 'Seller accepted',
     seller_shipped: 'Seller shipped / ready',
     buyer_confirmed: 'Buyer confirmed receipt',
@@ -86,7 +93,7 @@ export default function Payments({ stats, pending, history, log }: Props) {
     return (
         <>
             <Head title="Transactions" />
-            <Page title="Transactions" subtitle={`Buyers pay online and the seller is paid right away. FarmLinked keeps a 5% commission on every sale. Nothing is held and nothing needs approval.`}>
+            <Page title="Transactions" subtitle={`Buyers pay online and FarmLinked holds the money. When the buyer confirms receipt, 95% goes to the seller and FarmLinked keeps 5%. If the buyer reports a problem, the money stays held until the dispute is decided.`}>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl border border-[#0D3B2E] bg-[#0D3B2E] p-4 text-white">
@@ -98,8 +105,8 @@ export default function Payments({ stats, pending, history, log }: Props) {
                         <p className="text-2xl font-bold">{peso(stats.volume)}</p>
                     </div>
                     <div className={stat}>
-                        <p className="text-xs text-muted-foreground">Orders in progress</p>
-                        <p className="text-2xl font-bold">{stats.inprogress}</p>
+                        <p className="text-xs text-muted-foreground">Held for {stats.inprogress} order(s) in progress</p>
+                        <p className="text-2xl font-bold">{peso(stats.held)}</p>
                     </div>
                     <div className={stat}>
                         <p className="text-xs text-muted-foreground">Commission owed (cash orders)</p>
@@ -136,7 +143,9 @@ export default function Payments({ stats, pending, history, log }: Props) {
                                     )}
                                     <p className="text-xs text-muted-foreground">
                                         {p.mode === 'release'
-                                            ? 'Paid online. The seller was paid right away and you kept the commission. Waiting for the buyer to confirm receipt.'
+                                            ? p.status === 'holding'
+                                                ? 'Paid online. FarmLinked holds the money until the buyer confirms receipt (or a dispute is decided).'
+                                                : 'Paid online. The seller was paid and you kept the commission. Waiting for the buyer to confirm receipt.'
                                             : 'Cash order. The seller keeps the sale and owes you the commission.'}
                                     </p>
                                 </div>

@@ -12,7 +12,6 @@ use Illuminate\Validation\Rule;
 
 class DisputeController extends Controller
 {
-    private const WINDOW_DAYS = 14;
 
     /* Buyer's page: their reports and cancelled orders */
     public function mine(Request $request)
@@ -47,7 +46,7 @@ class DisputeController extends Controller
 
         abort_if($payout->status === 'refunded', 422, 'This order was already refunded.');
         abort_if($payout->fulfillment_status === 'pending', 422, 'The seller has not accepted yet. Cancel the order instead.');
-        abort_if($order->created_at->lt(now()->subDays(self::WINDOW_DAYS)), 422, 'Problems must be reported within ' . self::WINDOW_DAYS . ' days of the order.');
+        abort_unless($payout->reportWindowOpen(), 422, 'Problems must be reported within ' . Payout::REPORT_DAYS . ' days of the seller shipping it.');
         abort_if(Dispute::where('payout_id', $payout->id)->whereIn('status', ['open', 'escalated'])->exists(), 422, 'There is already an open report for this order.');
 
         $dispute = Dispute::create([

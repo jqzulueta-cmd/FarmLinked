@@ -6,6 +6,15 @@ use Illuminate\Support\Facades\DB;
 
 class Sellers
 {
+    /** Seller suspended, revoked or deleted: take their listings down and refund orders they never accepted. */
+    public static function shutDown(int $sellerId, ?int $actorId, string $why): void
+    {
+        \App\Models\Product::where('user_id', $sellerId)->where('status', 'active')->update(['status' => 'hidden']);
+
+        \App\Models\Payout::where('seller_id', $sellerId)->where('fulfillment_status', 'pending')->whereIn('status', ['holding', 'commission_due'])->get()
+            ->each(fn ($p) => Refunds::rejectPayout($p, $actorId, $why, 'seller_removed'));
+    }
+
     /** Rating, review count and "Top seller" flag per farmer id (hidden reviews ignored). */
     public static function stats(iterable $ids): array
     {

@@ -12,7 +12,16 @@ class Payout extends Model
         'done_at' => 'datetime',
         'confirmed_at' => 'datetime',
         'shipped_at' => 'datetime',
+        'delivered_at' => 'datetime',
     ];
+
+    public const REPORT_DAYS = 14;
+
+    /** Buyer can report a problem until 14 days after the seller shipped (pre-orders can ship weeks after ordering). */
+    public function reportWindowOpen(): bool
+    {
+        return ! $this->shipped_at || $this->shipped_at->gte(now()->subDays(self::REPORT_DAYS));
+    }
 
     public function order()
     {
@@ -22,5 +31,10 @@ class Payout extends Model
     public function seller()
     {
         return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    public function courier()
+    {
+        return $this->belongsTo(User::class, 'courier_id');
     }
 }

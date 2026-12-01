@@ -7,7 +7,7 @@ const breadcrumbs = [{ title: 'Sales & Earnings', href: '/farmer/earnings' }];
 
 type Row = { id: number; number: string; buyer: string | null; items: string; gross: number; commission: number; net: number; status: string; mode: string; when: string };
 type Props = {
-    stats: { sales: number; commission: number; net: number; paid_online: number; cash_sales: number; owed: number; refunded: number; orders: number };
+    stats: { sales: number; commission: number; net: number; paid_online: number; held: number; cash_sales: number; owed: number; refunded: number; orders: number };
     months: { label: string; net: number }[];
     top: { name: string; total: number; orders: number }[];
     rows: Row[];
@@ -15,6 +15,7 @@ type Props = {
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const badge: Record<string, [string, string]> = {
+    holding: ['Held until buyer confirms', 'bg-sky-100 text-sky-800'],
     released: ['Paid to you', 'bg-green-100 text-green-800'],
     commission_due: ['Cash: commission owed', 'bg-amber-100 text-amber-800'],
     collected: ['Cash: settled', 'bg-green-100 text-green-800'],
@@ -68,7 +69,7 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
                             <div className={card}>
                                 <p className="text-xs text-muted-foreground">Paid to you online</p>
                                 <p className="text-xl font-bold">{peso(stats.paid_online)}</p>
-                                <p className="text-xs text-muted-foreground">Sent the moment the buyer paid.</p>
+                                <p className="text-xs text-muted-foreground">Released when the buyer confirms receipt. {peso(stats.held)} is still held.</p>
                             </div>
                             <div className={`${card} ${stats.owed > 0 ? 'border-amber-300' : ''}`}>
                                 <p className="text-xs text-muted-foreground">Cash orders: you collected {peso(stats.cash_sales)}</p>

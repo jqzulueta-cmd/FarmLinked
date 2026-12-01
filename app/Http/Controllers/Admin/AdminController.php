@@ -39,6 +39,7 @@ class AdminController extends Controller
                 'reviews'  => $this->has('reviews') ? DB::table('reviews')->count() : 0,
                 'rating'   => $this->has('reviews') ? round((float) DB::table('reviews')->avg('rating'), 1) : 0,
             ],
+            'delivery' => \App\Support\Delivery::rules(),
             // latest pickup orders with the seller's meet-up point
             'pickups' => \App\Models\Payout::with(['seller', 'order.user:id,name'])
                 ->whereHas('order', fn ($q) => $q->where('fulfillment', 'pickup'))
@@ -53,7 +54,7 @@ class AdminController extends Controller
                     'note' => $p->seller?->pickup_note,
                 ]),
             'recentUsers' => User::where('role', '!=', 'admin')->latest()->take(6)
-                ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+                ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
             'recentLogins' => $this->has('login_activities')
                 ? DB::table('login_activities')->leftJoin('users', 'users.id', '=', 'login_activities.user_id')
                     ->latest('login_activities.created_at')->take(5)
@@ -69,17 +70,51 @@ class AdminController extends Controller
             $q->where(fn ($q) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")));
 
         return Inertia::render('admin/users', [
-            'buyers'  => (clone $base)->where('seller_status', '!=', 'approved')->latest()
-                            ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+            'buyers'  => (clone $base)->where('role', '!=', 'courier')->where('seller_status', '!=', 'approved')->latest()
+                            ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
             'farmers' => (clone $base)->where('seller_status', 'approved')->latest()
-                            ->get(['id', 'name', 'email', 'seller_status', 'created_at']),
+                            ->get(['id', 'name', 'email', 'seller_status', 'created_at', 'suspended_at']),
+            'couriers' => (clone $base)->where('role', 'courier')->latest()
+                            ->get(['id', 'name', 'email', 'phone', 'seller_status', 'created_at', 'suspended_at']),
             'filters' => ['search' => $s],
         ]);
+    }
+
+    /* Admin creates a courier account (couriers do not sign up themselves), like Barista Byte's staff accounts */
+    public function addCourier(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'digits:11'],
+            'password' => ['required', \Illuminate\Validation\Rules\Password::defaults()],
+        ]);
+
+        // trusted fields set by the admin: role, verified email, terms (the courier skips the buyer setup popup)
+        (new User)->forceFill($data + ['role' => 'courier', 'email_verified_at' => now(), 'terms_accepted_at' => now()])->save();
+
+        return back();
+    }
+
+    /* Delivery rules from the IPT flow: minimum order kg and maximum buyer-to-farm distance */
+    public function deliveryRules(Request $request)
+    {
+        $data = $request->validate([
+            'min_kg' => ['required', 'numeric', 'min:0', 'max:100000'],
+            'max_km' => ['required', 'numeric', 'min:1', 'max:5000'],
+        ]);
+        foreach ($data as $key => $value) {
+            DB::table('settings')->updateOrInsert(['key' => $key], ['value' => (string) $value]);
+        }
+
+        return back();
     }
 
     public function revoke(User $user)
     {
         $user->forceFill(['role' => 'buyer', 'seller_status' => 'none'])->save();
+        \App\Support\Sellers::shutDown($user->id, request()->user()->id, 'Seller access removed by FarmLinked');
+
         return back();
     }
 

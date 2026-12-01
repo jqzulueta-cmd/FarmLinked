@@ -9,7 +9,7 @@ class Product extends Model
 {
     protected $fillable = [
         'user_id', 'name', 'description', 'price', 'unit', 'stock', 'harvest_date', 'photo_path', 'status',
-        'category', 'kg_per_base', 'unit_options',
+        'category', 'kg_per_base', 'unit_options', 'size',
     ];
 
     protected $casts = [

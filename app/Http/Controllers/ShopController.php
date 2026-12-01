@@ -15,11 +15,13 @@ class ShopController extends Controller
     public function show(Request $request, Product $product)
     {
         $me = $request->user()->id;
+        abort_if($product->status === 'removed' && $product->user_id !== $me, 404); // taken down by the admin after a report
         $seller = Sellers::stats([$product->user_id])[$product->user_id] ?? null;
 
-        // orders of mine that shipped this product and that I have not reviewed yet
+        // my orders of this product that I confirmed receiving and have not reviewed yet
         $reviewOrder = DB::table('orders')->join('order_items', 'order_items.order_id', '=', 'orders.id')
-            ->where('orders.user_id', $me)->where('orders.status', 'shipped')->where('order_items.product_id', $product->id)
+            ->join('payouts', fn ($j) => $j->on('payouts.order_id', '=', 'orders.id')->where('payouts.seller_id', $product->user_id))
+            ->where('orders.user_id', $me)->whereNotNull('payouts.received_at')->where('order_items.product_id', $product->id)
             ->whereNotExists(fn ($q) => $q->from('reviews')->whereColumn('reviews.order_id', 'orders.id')->where('reviews.product_id', $product->id))
             ->value('orders.id');
 
@@ -48,7 +50,8 @@ class ShopController extends Controller
                 'posted' => $product->created_at->diffForHumans(),
                 'units' => $product->unitList(),
             ],
-            'distanceKm' => Delivery::DISTANCE_KM,
+            'needKg' => Delivery::rules()['min_kg'],
+            'maxKm' => Delivery::rules()['max_km'],
         ]);
     }
 }

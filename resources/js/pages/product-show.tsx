@@ -2,8 +2,9 @@ import ProductPlaceholder from '@/components/product-placeholder';
 import { Reveal } from '@/components/reveal';
 import { Stars } from '@/components/stars';
 import AppLayout from '@/layouts/app-layout';
-import { requiredKg, unitLabel } from '@/lib/units';
+import { unitLabel } from '@/lib/units';
 import { type SharedData } from '@/types';
+import ReportButton from '@/components/report-button';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Store, Truck, UserCheck, UserPlus } from 'lucide-react';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ const label = { fontFamily: "'Space Grotesk', ui-monospace, monospace" };
 
 type Extra = { farmerId: number; seller: Seller; following: boolean; wished: boolean; reviewOrderId: number | null; reviews: Review[] };
 
-export default function ProductShow({ product, distanceKm, farmerId, seller, following, wished, reviewOrderId, reviews }: { product: Product; distanceKm: number } & Extra) {
+export default function ProductShow({ product, needKg, maxKm, farmerId, seller, following, wished, reviewOrderId, reviews }: { product: Product; needKg: number; maxKm: number } & Extra) {
     const own = usePage<SharedData>().props.auth.user.id === farmerId; // sellers cannot buy their own product
     const [stars, setStars] = useState(5);
     const [comment, setComment] = useState('');
@@ -55,7 +56,6 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
 
     const totalKg = fmt(safeQty * (current?.kg ?? 0));
     const totalPrice = fmt(safeQty * (current?.price ?? 0));
-    const needKg = requiredKg(distanceKm);
     const pct = Math.min(100, Math.round((totalKg / needKg) * 100));
     const qualifies = totalKg >= needKg;
 
@@ -141,6 +141,12 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message farmer
                             </Link>
                         </div>
+                        {!own && (
+                            <div className="mt-3 flex flex-wrap gap-4">
+                                <ReportButton productId={product.id} label="Report this listing" />
+                                <ReportButton userId={farmerId} label="Report this seller" />
+                            </div>
+                        )}
                     </Reveal>
 
                     <Reveal delay={120} className="flex flex-wrap items-end justify-between gap-3">
@@ -218,7 +224,7 @@ export default function ProductShow({ product, distanceKm, farmerId, seller, fol
                             <div className="my-2 h-2 overflow-hidden rounded-full bg-white dark:bg-neutral-700">
                                 <div className={`h-full origin-left rounded-full transition-transform duration-500 ease-out ${qualifies ? 'bg-[#0D3B2E]' : 'bg-orange-400'}`} style={{ transform: `scaleX(${pct / 100})` }} />
                             </div>
-                            <p className="text-sm">{qualifies ? 'You qualify for delivery!' : `Add ${fmt(needKg - totalKg)} kg more for delivery, or choose pickup at checkout.`}</p>
+                            <p className="text-sm">{qualifies ? `You meet the ${needKg} kg minimum. Delivery also needs you within ${maxKm} km of the farm.` : `Add ${fmt(needKg - totalKg)} kg more for delivery (within ${maxKm} km), or choose pickup at checkout.`}</p>
                         </div>
 
                         {own && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">This is your own product. Manage it from your seller dashboard.</p>}

@@ -26,7 +26,6 @@ class User extends Authenticatable
         'phone',
         'address',
         'terms_accepted_at',
-        'onboarding_skipped_at',
     ];
 
     /**
@@ -50,7 +49,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'terms_accepted_at' => 'datetime',
-            'onboarding_skipped_at' => 'datetime',
         ];
     }
 }

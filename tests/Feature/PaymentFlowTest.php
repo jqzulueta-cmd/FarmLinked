@@ -26,21 +26,24 @@ class PaymentFlowTest extends TestCase
         return [$buyer, $farmer, $order, $payout->fresh()];
     }
 
-    public function test_seller_is_paid_at_once_and_commission_is_profit(): void
+    public function test_money_is_held_until_buyer_confirms_then_split_95_5(): void
     {
         [$buyer, $farmer, $order, $payout] = $this->paidOrder();
 
-        $this->assertSame('released', $payout->status, 'nothing is held');
-        $this->assertSame(95.0, (float) BillingLog::where('event', 'payout_released')->value('amount'));
-        $this->assertSame(5.0, (float) BillingLog::where('event', 'commission_earned')->value('amount'));
+        $this->assertSame('holding', $payout->status, 'FarmLinked holds the payment');
+        $this->assertFalse(BillingLog::where('event', 'payout_released')->exists());
         $this->assertTrue(BillingLog::where('event', 'billing_statement')->where('amount', 100)->exists());
 
         $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status")->assertRedirect(); // accept
         $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status")->assertRedirect(); // ready / shipped
+        $this->assertSame('holding', $payout->fresh()->status, 'shipping alone releases nothing');
+
         $this->actingAs($buyer)->post("/orders/{$order->id}/received")->assertRedirect();
 
         $this->assertNotNull($payout->fresh()->received_at);
-        $this->assertSame(1, BillingLog::where('event', 'payout_released')->count(), 'confirming moves no money');
+        $this->assertSame('released', $payout->fresh()->status);
+        $this->assertSame(95.0, (float) BillingLog::where('event', 'payout_released')->value('amount'));
+        $this->assertSame(5.0, (float) BillingLog::where('event', 'commission_earned')->value('amount'));
     }
 
     public function test_cannot_confirm_before_seller_ships_and_admin_has_no_manual_release(): void

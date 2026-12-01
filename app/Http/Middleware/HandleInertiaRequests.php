@@ -48,8 +48,13 @@ class HandleInertiaRequests extends Middleware
             ->map(function ($o) {
                 $num = 'FL-' . str_pad($o->id, 5, '0', STR_PAD_LEFT);
                 $text = $o->payment_status === 'paid' ? "Order {$num}: payment received. Status: {$o->status}" : "Order {$num} is {$o->status}";
-                if ($o->payouts->contains(fn ($p) => $p->fulfillment_status === 'shipped' && ! $p->received_at)) {
+                if ($o->payouts->contains(fn ($p) => $p->delivered_at && ! $p->received_at)) {
+                    $text .= '. The courier delivered it. Open it and confirm you received it';
+                } elseif ($o->payouts->contains(fn ($p) => $p->fulfillment_status === 'shipped' && ! $p->received_at)) {
                     $text .= '. Your order is ready. Open it and confirm once you receive it';
+                }
+                if ($o->status !== 'cancelled' && $o->payouts->contains(fn ($p) => $p->status === 'refunded')) {
+                    $text .= '. A seller rejected their part and you were refunded for it';
                 }
                 if ($o->fulfillment === 'pickup') {
                     $text .= '. Pickup: ' . $o->pickupPoints()->map(fn ($p) => $p['seller'] . ' - ' . ($p['address'] ?? 'meet-up not set yet') . ($p['note'] ? " ({$p['note']})" : ''))->join('; ');
@@ -67,9 +72,12 @@ class HandleInertiaRequests extends Middleware
                 $text = 'Order FL-' . str_pad($o->id, 5, '0', STR_PAD_LEFT) . ' from ' . ($o->user?->name ?? 'a buyer');
                 $net = number_format((float) $p->net, 2);
                 $text .= match (true) {
-                    $p->received_at => ': received by the buyer. Completed',
-                    $p->status === 'released' && $p->fulfillment_status === 'pending' => ": paid. PHP {$net} was sent to you. Accept it and start preparing",
-                    $p->status === 'released' => ": paid. PHP {$net} was sent to you. Status: {$p->fulfillment_status}",
+                    $p->status === 'refunded' => ': cancelled and refunded',
+                    $p->received_at && $p->status === 'holding' => ": received by the buyer. PHP {$net} stays held until the report is decided",
+                    $p->received_at => ": received by the buyer. Completed" . ($p->status === 'released' ? ". PHP {$net} was released to you" : ''),
+                    $p->status === 'holding' && $p->fulfillment_status === 'pending' => ": paid. FarmLinked holds PHP {$net} for you until the buyer confirms receipt. Accept or reject it",
+                    $p->status === 'holding' => ": paid (PHP {$net} held until the buyer confirms receipt). Status: {$p->fulfillment_status}",
+                    $p->status === 'released' => ": paid. PHP {$net} was released to you. Status: {$p->fulfillment_status}",
                     default => " is {$p->fulfillment_status} (cash order)",
                 };
                 if ($o->fulfillment === 'pickup') {
@@ -104,7 +112,20 @@ class HandleInertiaRequests extends Middleware
                 return ['text' => "Your report #{$d->id} on {$num($d->order_id)}: {$status[$d->status]}", 'href' => '/cancellations-refunds', 'at' => (string) $d->updated_at];
             })->filter();
 
-        return $msgs->concat($orders)->concat($incoming)->concat($profit)->concat($disputes)->sortByDesc('at')->values()->all();
+        // Courier: deliveries handed to them that are not dropped off yet
+        $deliveries = $user?->role !== 'courier' ? collect() : \App\Models\Payout::where('courier_id', $me)->where('fulfillment_status', 'shipped')->whereNull('delivered_at')->whereNull('received_at')->where('status', '!=', 'refunded')->latest('shipped_at')->limit(5)->get()
+            ->map(fn ($p) => ['text' => 'New delivery FL-' . str_pad($p->order_id, 5, '0', STR_PAD_LEFT) . ': pick it up at the farm', 'href' => '/courier', 'at' => (string) $p->shipped_at]);
+
+        // Admin: new accounts and open user/listing reports. Everyone: warnings the admin sent them.
+        $isAdmin = $user?->role === 'admin';
+        $signups = ! $isAdmin ? collect() : \App\Models\User::where('created_at', '>=', now()->subDays(7))->latest()->limit(5)->get(['id', 'name', 'created_at'])
+            ->map(fn ($u) => ['text' => "New account registered: {$u->name}", 'href' => '/admin/users', 'at' => (string) $u->created_at]);
+        $reports = ! $isAdmin ? collect() : \App\Models\Report::with('user:id,name')->where('status', 'open')->latest()->limit(5)->get()
+            ->map(fn ($r) => ['text' => 'New report against ' . ($r->user?->name ?? 'a user') . ($r->product_id ? ' (listing)' : ''), 'href' => '/admin/reports', 'at' => (string) $r->created_at]);
+        $warnings = \App\Models\Report::where('user_id', $me)->where('status', 'warned')->where('handled_at', '>=', now()->subDays(7))->latest('handled_at')->limit(3)->get()
+            ->map(fn ($r) => ['text' => 'Warning from FarmLinked: ' . (\App\Models\Report::REASONS[$r->reason] ?? $r->reason) . ($r->admin_note ? ". {$r->admin_note}" : ''), 'href' => '/dashboard', 'at' => (string) $r->handled_at]);
+
+        return $msgs->concat($orders)->concat($incoming)->concat($profit)->concat($disputes)->concat($signups)->concat($reports)->concat($warnings)->concat($deliveries)->sortByDesc('at')->values()->all();
     }
 
     public function share(Request $request): array
@@ -126,11 +147,8 @@ class HandleInertiaRequests extends Middleware
             // Bell: unread messages per sender + my orders changed in the last 7 days
             'notifications' => fn () => $request->user() ? $this->notifications($request->user()->id) : [],
 
-            // NEW: show the account setup popup only if the user
-            // has not accepted the terms and has not skipped it yet
-            'needsOnboarding' => $request->user()
-                && !$request->user()->terms_accepted_at
-                && !$request->user()->onboarding_skipped_at,
+            // one-time account setup popup until the user accepts the terms
+            'needsOnboarding' => $request->user() && ! $request->user()->terms_accepted_at,
         ]);
     }
 }

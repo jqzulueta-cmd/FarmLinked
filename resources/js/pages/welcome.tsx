@@ -399,7 +399,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             <p className="text-[15px] leading-6 text-[#E1EAE3]">Skip the long chain of traders. One direct deal between the grower and the buyer.</p>
                                         </div>
                                         <div className="flex items-center gap-2 text-xs font-semibold text-[#EDF6EF]">
-                                            <Check className="h-4 w-4 shrink-0 text-[#D1F047]" aria-hidden="true" /> Seller paid right away, refunds if something is wrong
+                                            <Check className="h-4 w-4 shrink-0 text-[#D1F047]" aria-hidden="true" /> Payment held until you confirm receipt, refunds if something is wrong
                                         </div>
                                     </Reveal>
                                 </div>
@@ -590,7 +590,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             ))}
                                         </ul>
                                         <Link
-                                            href={reg()}
+                                            href={r.featured ? route('sell.start') : reg()}
                                             className={`mt-6 block rounded-full py-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase transition-colors ${r.featured ? 'bg-[#D1F047] text-[#00241A] hover:bg-[#B6D32A]' : 'bg-[#00241A] text-[#D1F047] hover:bg-[#0D3B2E]'}`}
                                             style={label}
                                         >

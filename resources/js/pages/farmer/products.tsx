@@ -1,7 +1,7 @@
 import ProductPlaceholder from '@/components/product-placeholder';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Camera, Eye, EyeOff, Leaf, Plus, Trash2 } from 'lucide-react';
+import { Camera, Eye, EyeOff, Leaf, Pencil, Plus, Trash2 } from 'lucide-react';
 
 const breadcrumbs = [{ title: 'My Products', href: '/farmer/products' }];
 
@@ -96,8 +96,18 @@ export default function FarmerProducts({ products }: Props) {
                                     </div>
                                     <p className="mt-1 text-xs text-muted-foreground">Posted {p.posted}</p>
 
-                                    <div className="mt-4 grid grid-cols-2 gap-2">
+                                    <div className={`mt-4 grid gap-2 ${p.status === 'removed' ? 'grid-cols-1' : 'grid-cols-3'}`}>
+                                        {p.status !== 'removed' && (
+                                            <Link
+                                                href={`/farmer/products/${p.id}/edit`}
+                                                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-2.5 text-sm font-semibold text-[#D4F34A] transition hover:bg-[#0a2f25]"
+                                            >
+                                                <Pencil className="h-4 w-4" />
+                                                Edit
+                                            </Link>
+                                        )}
                                         <button
+                                            hidden={p.status === 'removed'}
                                             type="button"
                                             onClick={() => toggle(p)}
                                             className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0D3B2E] py-2.5 text-sm font-semibold text-[#0D3B2E] transition hover:bg-[#0D3B2E]/5 dark:border-white/40 dark:text-white"

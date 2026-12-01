@@ -49,6 +49,12 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (Auth::user()->suspended_at) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages(['email' => 'This account is suspended. Contact FarmLinked for help.']);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

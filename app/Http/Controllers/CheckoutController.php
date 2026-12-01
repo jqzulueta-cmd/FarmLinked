@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\Billing;
+use App\Support\Delivery;
 use App\Support\Platform;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,8 @@ class CheckoutController extends Controller
             'address' => ['required_if:fulfillment,delivery', 'nullable', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:30'],
             'payment_method' => ['required', Platform::onlinePayments() ? 'in:online,cod' : 'in:cod'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         $userId = $request->user()->id;
@@ -61,11 +64,19 @@ class CheckoutController extends Controller
             ]);
         }
 
-        // delivery needs the minimum kilos, pickup does not
-        if ($data['fulfillment'] === 'delivery' && $summary['totalKg'] < $summary['needKg']) {
-            throw ValidationException::withMessages([
-                'delivery' => 'Your cart does not meet the delivery requirement. Choose pickup or add more.',
-            ]);
+        // a listing hidden by its seller or removed by the admin after it went into the cart cannot be bought
+        $gone = Product::whereIn('id', $summary['items']->pluck('product_id'))->where('status', '!=', 'active')->pluck('name');
+        if ($gone->isNotEmpty()) {
+            throw ValidationException::withMessages(['delivery' => 'No longer for sale: ' . $gone->join(', ') . '. Remove it from your cart.']);
+        }
+
+        // delivery needs the admin's minimum kg and every farm within the max distance; pickup has no rules
+        if ($data['fulfillment'] === 'delivery') {
+            $sellers = \App\Models\User::whereIn('id', Product::whereIn('id', $summary['items']->pluck('product_id'))->pluck('user_id'))->get();
+            $why = Delivery::blocker($summary['totalKg'], isset($data['lat']) ? (float) $data['lat'] : null, isset($data['lng']) ? (float) $data['lng'] : null, $sellers);
+            if ($why) {
+                throw ValidationException::withMessages(['delivery' => $why]);
+            }
         }
 
         $online = $data['payment_method'] === 'online';
@@ -80,6 +91,8 @@ class CheckoutController extends Controller
                     ? 'Pickup at the seller\'s meet-up point (see pickup location)'
                     : $data['address'],
                 'phone' => $data['phone'],
+                'lat' => $data['fulfillment'] === 'delivery' ? ($data['lat'] ?? null) : null,
+                'lng' => $data['fulfillment'] === 'delivery' ? ($data['lng'] ?? null) : null,
                 'status' => 'pending',
                 'payment_method' => $data['payment_method'],
                 // online = buyer pays FarmLinked first, cod = buyer pays the farmer directly
@@ -146,7 +159,7 @@ class CheckoutController extends Controller
         abort_unless($order->user_id === $request->user()->id, 403);
 
         // what each seller has done so far, and which products the buyer already reviewed
-        $payouts = $order->payouts()->get()->keyBy('seller_id');
+        $payouts = $order->payouts()->with('courier:id,name,phone')->get()->keyBy('seller_id');
         $disputes = \App\Models\Dispute::where('order_id', $order->id)->latest('id')->get()->groupBy('seller_id')->map(fn ($g) => $g->first());
         $reviewed = DB::table('reviews')->where('reviewer_id', $request->user()->id)->where('order_id', $order->id)->pluck('product_id')->all();
 
@@ -174,6 +187,7 @@ class CheckoutController extends Controller
                     'seller' => $order->sellerNames()[$i->seller_id] ?? 'Seller',
                     'seller_status' => $payouts[$i->seller_id]->fulfillment_status ?? 'pending',
                     'seller_received' => (bool) ($payouts[$i->seller_id]->received_at ?? false),
+                    'courier' => ($c = $payouts[$i->seller_id]->courier ?? null) ? ['name' => $c->name, 'phone' => $c->phone, 'delivered' => (bool) $payouts[$i->seller_id]->delivered_at, 'note' => $payouts[$i->seller_id]->delivery_note] : null,
                     'seller_refunded' => ($payouts[$i->seller_id]->status ?? null) === 'refunded',
                     'can_report' => $this->canReport($order, $payouts[$i->seller_id] ?? null, $disputes[$i->seller_id] ?? null),
                     'dispute' => ($d = $disputes[$i->seller_id] ?? null) ? [
@@ -193,11 +207,11 @@ class CheckoutController extends Controller
         ]);
     }
 
-    // report a problem: seller accepted, not refunded yet, no open report, inside the 14-day window
+    // report a problem: seller accepted, not refunded yet, no open report, within 14 days of shipping
     private function canReport(Order $order, ?\App\Models\Payout $p, ?\App\Models\Dispute $d): bool
     {
         return $p && $p->fulfillment_status !== 'pending' && $p->status !== 'refunded'
-            && ! ($d && $d->isActive()) && $order->created_at->gte(now()->subDays(14));
+            && ! ($d && $d->isActive()) && $p->reportWindowOpen();
     }
 
     /* MOCK payment: no real money. It confirms instantly like a real gateway would. */
@@ -222,7 +236,7 @@ class CheckoutController extends Controller
                 'paid_at' => now(),
             ]);
 
-            // seller is paid right away (net) and the commission becomes FarmLinked profit
+            // FarmLinked holds the money until the buyer confirms receipt
             Billing::paymentSecured($order->load('payouts'), $request->user()->id);
         });
 

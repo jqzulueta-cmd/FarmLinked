@@ -17,8 +17,7 @@ type Order = {
     status: string;
     payment_method: string;
     payment_status: string;
-    can_review: boolean;
-    items: { id: number; seller: string; name: string; unit: string; quantity: number; product_id: number | null; reviewed: boolean }[];
+    items: { id: number; seller: string; name: string; unit: string; quantity: number; product_id: number | null; reviewed: boolean; can_review: boolean }[];
 };
 
 const fmt = (n: number) => Math.round(n * 100) / 100;
@@ -84,7 +83,7 @@ export default function Orders({ orders }: { orders: Order[] }) {
                                 {o.items.map((i) => (
                                     <li key={i.id}>
                                         {i.name} · {i.quantity} {unitLabel(i.unit)} <span className="text-muted-foreground">· by {i.seller}</span>
-                                        {o.can_review && i.product_id && (
+                                        {i.can_review && i.product_id && (
                                             <>
                                                 {' · '}
                                                 {i.reviewed ? (

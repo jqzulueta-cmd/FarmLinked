@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { directionsUrl } from '@/lib/directions';
 import { Avatar, Badge, Card, Page, Stat, btnPrimary, date, peso } from '@/components/admin-ui';
 
@@ -15,9 +15,10 @@ const Bar = ({ label, value, text }: { label: string; value: number; text: strin
 
 type Pickup = { id: number; order: string; buyer: string | null; seller: string | null; status: string; address: string | null; note: string | null };
 
-export default function Dashboard({ stats, recentUsers, recentLogins, pickups }: {
-  stats: S; recentUsers: any[]; recentLogins: any[]; pickups: Pickup[];
+export default function Dashboard({ stats, recentUsers, recentLogins, pickups, delivery }: {
+  stats: S; recentUsers: any[]; recentLogins: any[]; pickups: Pickup[]; delivery: { min_kg: number; max_km: number };
 }) {
+  const rules = useForm(delivery);
   const total = stats.buyers + stats.farmers || 1;
   const decided = stats.farmers + stats.rejected || 1;
 
@@ -35,6 +36,22 @@ export default function Dashboard({ stats, recentUsers, recentLogins, pickups }:
           <Stat delay={360} label="Sales volume" value={peso(stats.unpaid)} />
           <Stat delay={420} label="Avg. rating" value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
         </div>
+
+        <Card className="p-5">
+          <h2 className="font-semibold text-[#151D19]">Delivery rules</h2>
+          <p className="mb-3 text-xs text-[#5A6B62]">Buyers get delivery only if the cart meets the minimum and every farm is within the distance. Otherwise they can only pick up.</p>
+          <form onSubmit={(e) => { e.preventDefault(); rules.post('/admin/delivery-rules', { preserveScroll: true }); }} className="flex flex-wrap items-end gap-3 text-sm">
+            <label className="flex flex-col gap-1">Minimum order (kg)
+              <input type="number" min={0} step="0.5" required value={rules.data.min_kg} onChange={(e) => rules.setData('min_kg', Number(e.target.value))} className="h-10 w-36 rounded-lg border px-3" />
+            </label>
+            <label className="flex flex-col gap-1">Maximum distance (km)
+              <input type="number" min={1} step="1" required value={rules.data.max_km} onChange={(e) => rules.setData('max_km', Number(e.target.value))} className="h-10 w-36 rounded-lg border px-3" />
+            </label>
+            <button type="submit" disabled={rules.processing} className={btnPrimary}>Save rules</button>
+            {rules.recentlySuccessful && <span className="text-green-700">Saved.</span>}
+            {(rules.errors.min_kg ?? rules.errors.max_km) && <span className="text-red-600">{rules.errors.min_kg ?? rules.errors.max_km}</span>}
+          </form>
+        </Card>
 
         <Card className="p-5">
           <div className="mb-3 flex items-center justify-between">

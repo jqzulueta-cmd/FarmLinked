@@ -15,7 +15,7 @@ class DisputeTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** A paid online order: buyer, farmer, product (stock 10, 2 sold), payout already released. */
+    /** A paid online order: buyer, farmer, product (stock 10, 2 sold), money held by FarmLinked. */
     private function paid(string $fulfillment = 'pending'): array
     {
         $buyer = User::factory()->create();
@@ -42,7 +42,7 @@ class DisputeTest extends TestCase
         $this->assertSame('refunded', $payout->fresh()->status);
         $this->assertSame(10.0, (float) $product->fresh()->stock);
         $this->assertTrue(BillingLog::where('event', 'refund_issued')->where('amount', 100)->exists());
-        $this->assertTrue(BillingLog::where('event', 'commission_reversed')->where('amount', 5)->exists());
+        $this->assertFalse(BillingLog::where('event', 'commission_reversed')->exists(), 'money was only held, so no commission was ever earned');
     }
 
     public function test_cannot_cancel_after_seller_accepted(): void
@@ -104,7 +104,8 @@ class DisputeTest extends TestCase
 
     public function test_seller_earnings_page_totals_exclude_refunds(): void
     {
-        [, $farmer] = $this->paid('shipped');                 // released: sale 100, commission 5
+        [$buyer, $farmer, $order] = $this->paid('shipped');
+        $this->actingAs($buyer)->post("/orders/{$order->id}/received"); // released: sale 100, commission 5
         [$buyer2, $farmer2, $order2] = $this->paid('pending');
         $this->actingAs($buyer2)->post("/orders/{$order2->id}/cancel");  // refunded, must not count
 

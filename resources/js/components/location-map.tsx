@@ -21,7 +21,7 @@ const reverse = async (lat: number, lng: number): Promise<string | null> => {
 };
 
 /** Live map. `onAddress` fills the delivery address; `pins` are farms (pickup). Position follows the device in real time. */
-export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: string) => void; pins?: Pin[] }) {
+export default function LocationMap({ onAddress, onPin, pins = [] }: { onAddress?: (a: string) => void; onPin?: (lat: number, lng: number) => void; pins?: Pin[] }) {
     const el = useRef<HTMLDivElement>(null);
     const map = useRef<L.Map | null>(null);
     const me = useRef<L.Marker | null>(null);
@@ -42,6 +42,7 @@ export default function LocationMap({ onAddress, pins = [] }: { onAddress?: (a: 
     };
 
     const fill = async (lat: number, lng: number) => {
+        onPin?.(lat, lng);
         if (!onAddress) return;
         try {
             const a = await reverse(lat, lng);

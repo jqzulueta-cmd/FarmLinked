@@ -43,7 +43,8 @@ class CartItem extends Model
             'items' => $rows,
             'subtotal' => round($rows->sum('subtotal'), 2),
             'totalKg' => round($rows->sum('kg'), 2),
-            'needKg' => Delivery::requiredKg(Delivery::DISTANCE_KM),
+            'needKg' => Delivery::rules()['min_kg'],
+            'maxKm' => Delivery::rules()['max_km'],
         ];
     }
 }

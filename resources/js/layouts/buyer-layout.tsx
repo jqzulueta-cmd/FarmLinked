@@ -15,12 +15,10 @@ const NAV = [
     { title: 'Shop', href: '/dashboard' },
     { title: 'Farmers', href: '/farmers' },
     { title: 'Upcoming Harvests', href: '/upcoming-harvests' },
-    { title: 'Market Prices', href: '/market-prices' },
     { title: 'Orders', href: '/orders' },
 ];
 const MORE = [
     { title: 'Pre-orders', href: '/pre-orders' },
-    { title: 'Delivery Tracking', href: '/delivery-tracking' },
     { title: 'Cancellations & Refunds', href: '/cancellations-refunds' },
     { title: 'Wishlist', href: '/wishlist' },
     { title: 'Messages', href: '/messages' },

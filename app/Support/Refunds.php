@@ -20,13 +20,14 @@ class Refunds
             return;
         }
 
-        $wasPaidOnline = $p->mode === 'release' && $p->status === 'released';
+        $wasPaidOnline = $p->mode === 'release' && in_array($p->status, ['holding', 'released']);
+        $wasReleased = $p->status === 'released'; // held money never reached the seller, so there is nothing to reverse
         $hadCommission = in_array($p->status, ['released', 'collected']);
 
         $p->update(['status' => 'refunded', 'done_at' => now()]);
 
         Billing::log($p->order_id, $wasPaidOnline ? 'refund_issued' : 'refund_recorded', $p, (float) $p->gross, $note, $actorId);
-        if ($wasPaidOnline) {
+        if ($wasReleased) {
             Billing::log($p->order_id, 'payout_reversed', $p, (float) $p->net);
         }
         if ($hadCommission) {
@@ -39,12 +40,30 @@ class Refunds
         }
     }
 
+    /** One seller drops out of an order (rejected, expired, suspended, failed delivery): refund their part, put their stock back, update the order. $event names why in the billing log. */
+    public static function rejectPayout(Payout $p, ?int $actorId, string $note, string $event = 'seller_rejected'): void
+    {
+        DB::transaction(function () use ($p, $actorId, $note, $event) {
+            $p = Payout::lockForUpdate()->findOrFail($p->id); // a buyer cancel at the same moment must not restock twice
+            if ($p->status === 'refunded') {
+                return;
+            }
+            Billing::log($p->order_id, $event, $p, null, $note, $actorId);
+            self::refundPayout($p, $actorId, $note);
+
+            foreach ($p->order->items()->where('seller_id', $p->seller_id)->with('product')->get() as $i) {
+                $i->product?->increment('stock', (float) $i->base_qty);
+            }
+            $p->order->syncFulfillment();
+        });
+    }
+
     /** Buyer cancels before any seller accepted: refund what was paid and put the stock back. */
-    public static function cancelOrder(Order $order, int $actorId): void
+    public static function cancelOrder(Order $order, ?int $actorId): void
     {
         DB::transaction(function () use ($order, $actorId) {
             foreach ($order->payouts as $p) {
-                if ($p->status === 'released') {
+                if (in_array($p->status, ['holding', 'released'])) {
                     self::refundPayout($p, $actorId, 'Order cancelled by the buyer');
                 } else {
                     $p->update(['status' => 'refunded', 'done_at' => now()]); // cash / unpaid: nothing was paid, commission cancelled
@@ -68,6 +87,9 @@ class Refunds
                 self::refundPayout($d->payout, $actorId, "Dispute #{$d->id} refunded by {$by}");
             }
 
+            if ($outcome !== 'refund') {
+                Billing::release($d->payout, $actorId); // report rejected: the held money goes to the seller
+            }
             $d->update(['status' => $outcome === 'refund' ? 'refunded' : 'rejected', 'resolved_by' => $by, 'resolution_note' => $note, 'resolved_at' => now()]);
             Billing::log($d->order_id, $outcome === 'refund' ? 'dispute_refunded' : 'dispute_rejected', $d->payout, null, "Dispute #{$d->id} ({$by})", $actorId);
         });

@@ -17,6 +17,7 @@ import {
     LayoutGrid,
     LogOut,
     MessageSquare,
+    Flag,
     Package,
     PlusCircle,
     RotateCcw,
@@ -25,8 +26,6 @@ import {
     SquareCheckBig,
     Star,
     Store,
-    TrendingUp,
-    Truck,
     Users,
     Wallet,
     type LucideIcon,
@@ -210,6 +209,7 @@ const adminItems: NavItem[] = [
     { title: 'Login Activity', href: '/admin/login-activity', icon: History, section: 'Records' },
     { title: 'Transactions', href: '/admin/payments', icon: Wallet, section: 'Records' },
     { title: 'Disputes', href: '/admin/disputes', icon: AlertTriangle, section: 'Records' },
+    { title: 'Reports', href: '/admin/reports', icon: Flag, section: 'Records' },
     { title: 'Reviews', href: '/admin/reviews', icon: Star, section: 'Records' },
 ];
 
@@ -225,11 +225,9 @@ export function AppSidebar() {
         { title: 'Home', href: '/dashboard', icon: Home, exact: true, section: 'Browse' },
         { title: 'Upcoming Harvests', href: '/upcoming-harvests', icon: Archive, section: 'Browse' },
         { title: 'Farmers', href: '/farmers', icon: Users, section: 'Browse' },
-        { title: 'Market Prices', href: '/market-prices', icon: TrendingUp, section: 'Browse' },
         { title: 'My Pre-orders', href: '/pre-orders', icon: SquareCheckBig, section: 'My purchases' },
         { title: 'My Cart', href: '/cart', icon: ShoppingCart, section: 'My purchases' },
         { title: 'Orders & Receipts', href: '/orders', icon: FileText, section: 'My purchases' },
-        { title: 'Delivery Tracking', href: '/delivery-tracking', icon: Truck, section: 'My purchases' },
         { title: 'Cancellations & Refunds', href: '/cancellations-refunds', icon: RotateCcw, section: 'My purchases' },
         { title: 'Messages', href: '/messages', icon: MessageSquare, badge: unread, section: 'My purchases' },
     ];

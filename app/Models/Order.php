@@ -49,4 +49,20 @@ class Order extends Model
     {
         return $this->hasMany(Payout::class);
     }
+
+    /** Order status follows the sellers still in it; refunded (rejected) parts no longer hold it back. */
+    public function syncFulfillment(): void
+    {
+        $live = $this->payouts()->where('status', '!=', 'refunded')->pluck('fulfillment_status');
+
+        if ($live->isEmpty()) {
+            $this->update(['status' => 'cancelled']);
+        } elseif ($live->every(fn ($s) => $s === 'shipped')) {
+            $this->update(['status' => 'shipped']);
+        } elseif ($live->every(fn ($s) => in_array($s, ['confirmed', 'shipped']))) {
+            $this->update(['status' => 'confirmed']);
+        } else {
+            $this->touch(); // nothing changed for the order as a whole, but the buyer's notification should refresh
+        }
+    }
 }

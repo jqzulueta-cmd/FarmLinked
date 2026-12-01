@@ -12,9 +12,12 @@ use Inertia\Response;
 
 class FeedController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
+        if ($user->role === 'courier') {
+            return redirect('/courier'); // couriers have their own portal, not the shop
+        }
         $application = SellerApplication::where('user_id', $user->id)->latest()->first();
 
         $status = $user->role === 'farmer' ? 'approved' : $application?->status;

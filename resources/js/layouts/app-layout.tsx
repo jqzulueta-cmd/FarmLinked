@@ -15,6 +15,7 @@ export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => {
     const role = auth.user.role;
     const path = usePage().url.split('?')[0];
     if (role === 'farmer' && (path === '/farmer' || path.startsWith('/farmer/'))) return <SellerLayout>{children}</SellerLayout>;
+    if (role === 'courier') return <SellerLayout courier>{children}</SellerLayout>;
     if (role !== 'admin') return <BuyerLayout>{children}</BuyerLayout>;
 
     return (

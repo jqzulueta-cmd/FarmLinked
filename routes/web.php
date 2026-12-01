@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DisputeAdminController;
 use App\Http\Controllers\Admin\PaymentAdminController;
+use App\Http\Controllers\Admin\ReportAdminController;
 use App\Http\Controllers\Admin\SellerApplicationAdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\FarmersController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\OnboardingController;
@@ -25,14 +27,18 @@ use Inertia\Inertia;
 
 Route::get('/', \App\Http\Controllers\LandingController::class)->name('home');
 
+// Landing "apply to sell" button: guests register first, then land on the seller form (login honours the intended URL).
+Route::get('sell', fn () => auth()->check()
+    ? redirect()->route('sell.apply')
+    : redirect()->setIntendedUrl(route('sell.apply'))->route('register'))->name('sell.start');
+
 /* Logged-in users */
 Route::middleware(['auth'])->group(function () {
     // Home = product feed
     Route::get('dashboard', [FeedController::class, 'index'])->name('dashboard');
 
-    // Account setup popup (save details / skip)
+    // One-time account setup (name, address, phone, terms) shown after the first login
     Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
-    Route::post('onboarding/skip', [OnboardingController::class, 'skip'])->name('onboarding.skip');
 
     // Become a seller
     Route::get('sell/apply', [SellerApplicationController::class, 'create'])->name('sell.apply');
@@ -45,6 +51,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('products', [FarmerController::class, 'products'])->name('products');
         Route::get('products/create', [FarmerController::class, 'create'])->name('products.create');
         Route::post('products', [FarmerController::class, 'store'])->name('products.store');
+        Route::get('products/{product}/edit', [FarmerController::class, 'edit'])->name('products.edit');
+        Route::put('products/{product}', [FarmerController::class, 'update'])->name('products.update');
         Route::post('products/{product}/photo', [FarmerController::class, 'photo'])->name('products.photo');
         Route::patch('products/{product}/toggle', [FarmerController::class, 'toggle'])->name('products.toggle');
         Route::delete('products/{product}', [FarmerController::class, 'destroy'])->name('products.destroy');
@@ -52,12 +60,19 @@ Route::middleware(['auth'])->group(function () {
         // Incoming orders: farmer moves each order Pending -> Confirmed -> Shipped
         Route::get('orders', [FarmerOrderController::class, 'index'])->name('orders');
         Route::patch('orders/{payout}/status', [FarmerOrderController::class, 'update'])->name('orders.status');
+        Route::patch('orders/{payout}/reject', [FarmerOrderController::class, 'reject'])->name('orders.reject');
+        Route::patch('orders/{payout}/courier', [FarmerOrderController::class, 'courier'])->name('orders.courier');
 
-        Route::get('harvests', function () { abort_unless(auth()->user()?->role === 'farmer', 403); return Inertia::render('farmer/harvests'); })->name('harvests');
+        Route::get('harvests', [FarmerController::class, 'harvests'])->name('harvests');
         Route::get('earnings', [FarmerEarningsController::class, 'index'])->name('earnings');
         Route::get('messages', [MessageController::class, 'index'])->name('messages');
         Route::get('reviews', [ReviewController::class, 'farmer'])->name('reviews');
     });
+
+    // Courier portal: only role = courier (checked inside the controller)
+    Route::get('courier', [\App\Http\Controllers\CourierController::class, 'index'])->name('courier');
+    Route::post('courier/{payout}/delivered', [\App\Http\Controllers\CourierController::class, 'delivered'])->name('courier.delivered');
+    Route::post('courier/{payout}/failed', [\App\Http\Controllers\CourierController::class, 'failed'])->name('courier.failed');
 
     // Buyer: product details
     Route::get('products/{product}', [ShopController::class, 'show'])->name('products.show');
@@ -83,20 +98,20 @@ Route::middleware(['auth'])->group(function () {
 
     // Buyer pages
     Route::get('upcoming-harvests', fn () => Inertia::render('upcoming-harvests', [
-        'harvests' => \App\Models\Product::with('user')->whereDate('harvest_date', '>=', today())->orderBy('harvest_date')->get()->map(fn ($p) => [
+        'harvests' => \App\Models\Product::with('user')->where('status', 'active')->whereDate('harvest_date', '>=', today())->orderBy('harvest_date')->get()->map(fn ($p) => [
             'id' => $p->id, 'crop' => $p->name, 'farmer' => $p->user?->name ?? 'Farmer', 'photo' => $p->photo_url,
             'date' => \Carbon\Carbon::parse($p->harvest_date)->format('M j, Y'), 'qty' => (float) $p->stock.' '.$p->unit, 'price' => (float) $p->price, 'unit' => $p->unit,
         ]),
     ]))->name('upcoming-harvests');
     Route::get('farmers', [FarmersController::class, 'index'])->name('farmers');
-    Route::get('market-prices', fn () => Inertia::render('market-prices'))->name('market-prices');
-    Route::get('pre-orders', fn () => Inertia::render('pre-orders'))->name('pre-orders');
-    Route::get('delivery-tracking', fn () => Inertia::render('delivery-tracking'))->name('delivery-tracking');
+    Route::get('pre-orders', [OrderController::class, 'preOrders'])->name('pre-orders');
+    Route::redirect('delivery-tracking', '/orders'); // order tracking lives on My Orders
     Route::get('cancellations-refunds', [DisputeController::class, 'mine'])->name('cancellations-refunds');
     Route::get('messages', [MessageController::class, 'index'])->name('messages');
     Route::post('messages', [MessageController::class, 'store'])->name('messages.store');
 
     Route::post('reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
     Route::get('wishlist', [WishlistController::class, 'index'])->name('wishlist');
     Route::post('wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::post('farmers/{farmer}/follow', [FollowController::class, 'toggle'])->name('farmers.follow');
@@ -110,6 +125,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/login-activity', [AdminController::class, 'loginActivity'])->name('login-activity');
     Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
     Route::post('/users/{user}/revoke',      [AdminController::class, 'revoke'])->name('users.revoke');
+    Route::post('/delivery-rules', [AdminController::class, 'deliveryRules'])->name('delivery-rules');
+    Route::post('/couriers', [AdminController::class, 'addCourier'])->name('couriers.store');
+    Route::get('/reports', [ReportAdminController::class, 'index'])->name('reports');
+    Route::post('/reports/{report}', [ReportAdminController::class, 'act'])->name('reports.act');
+    Route::post('/users/{user}/suspend', [ReportAdminController::class, 'suspend'])->name('users.suspend');
     Route::post('/reviews/{id}/toggle',      [AdminController::class, 'toggleReview'])->name('reviews.toggle');
     Route::delete('/reviews/{id}',           [AdminController::class, 'deleteReview'])->name('reviews.delete');
 

@@ -1,7 +1,7 @@
 import LocationMap from '@/components/location-map';
 import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import PickupPoints, { type PickupPoint } from '@/components/pickup-points';
 import type { FormEvent } from 'react';
 
@@ -22,21 +22,24 @@ type Item = {
     subtotal: number;
 };
 
-type Props = { items: Item[]; subtotal: number; totalKg: number; needKg: number; farms: PickupPoint[]; onlinePayments: boolean };
+type Props = { items: Item[]; subtotal: number; totalKg: number; needKg: number; maxKm: number; farms: PickupPoint[]; onlinePayments: boolean };
 
 const field = 'rounded-xl border bg-white text-sm text-neutral-900 outline-none focus:border-[#0D3B2E] dark:bg-neutral-800 dark:text-white';
 
 const fmt = (n: number) => Math.round(n * 100) / 100;
 
-export default function Checkout({ items, subtotal, totalKg, needKg, farms, onlinePayments }: Props) {
+export default function Checkout({ items, subtotal, totalKg, needKg, maxKm, farms, onlinePayments }: Props) {
+    const me = usePage<{ auth: { user: { address?: string | null; phone?: string | null } } }>().props.auth.user;
     const qualifies = totalKg >= needKg;
     const pct = Math.min(100, Math.round((totalKg / needKg) * 100));
 
     const form = useForm({
         fulfillment: 'delivery',
-        address: '',
-        phone: '',
+        address: me.address ?? '', // saved during first-login setup, so returning buyers are not asked again
+        phone: me.phone ?? '',
         payment_method: 'cod',
+        lat: null as number | null,
+        lng: null as number | null,
     });
 
     const errors = form.errors as Record<string, string | undefined>;
@@ -53,7 +56,7 @@ export default function Checkout({ items, subtotal, totalKg, needKg, farms, onli
         {
             value: 'delivery',
             title: 'Delivery',
-            note: `We deliver to your address. Minimum ${needKg} kg.`,
+            note: `We deliver within ${maxKm} km of the farm. Minimum ${needKg} kg.`,
         },
         {
             value: 'pickup',
@@ -160,7 +163,10 @@ export default function Checkout({ items, subtotal, totalKg, needKg, farms, onli
                             </>
                         ) : (
                             <div className="space-y-3">
-                                <LocationMap onAddress={(a) => form.setData('address', a)} />
+                                <LocationMap onAddress={(a) => form.setData('address', a)} onPin={(lat, lng) => form.setData((d) => ({ ...d, lat, lng }))} />
+                                {form.data.lat === null && (
+                                    <p className="text-xs text-muted-foreground">Pin your location on the map (tap it or use your location) so we can check the {maxKm} km delivery limit.</p>
+                                )}
                                 <label className="text-sm">Delivery address</label>
                                 <textarea
                                     value={form.data.address}

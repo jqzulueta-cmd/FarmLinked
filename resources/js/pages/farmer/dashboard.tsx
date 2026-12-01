@@ -7,10 +7,14 @@ import type { FormEvent } from 'react';
 const breadcrumbs = [{ title: 'Seller Dashboard', href: '/farmer' }];
 
 type Product = { id: number; name: string; price: number; unit: string; stock: number; photo: string | null; status: string; posted: string };
-type Props = { stats: { products: number; active: number; stock: number }; recent: Product[]; pickup: { address: string | null; note: string | null } };
+type Props = {
+    stats: { products: number; active: number; stock: number };
+    recent: Product[];
+    pickup: { address: string | null; note: string | null; lat: string | null; lng: string | null };
+};
 
 export default function FarmerDashboard({ stats, recent, pickup: saved }: Props) {
-    const pickup = useForm({ pickup_address: saved.address ?? '', pickup_note: saved.note ?? '' });
+    const pickup = useForm({ pickup_address: saved.address ?? '', pickup_note: saved.note ?? '', pickup_lat: saved.lat, pickup_lng: saved.lng });
     const savePickup = (e: FormEvent) => {
         e.preventDefault();
         pickup.post('/farmer/pickup', { preserveScroll: true });
@@ -50,9 +54,10 @@ export default function FarmerDashboard({ stats, recent, pickup: saved }: Props)
                 {/* stats */}
                 <div className="grid gap-4 md:grid-cols-3">
                     {cards.map((c) => (
-                        <div
+                        <Link
                             key={c.label}
-                            className={`flex items-center justify-between rounded-3xl p-6 ${
+                            href="/farmer/products"
+                            className={`flex items-center justify-between rounded-3xl p-6 transition hover:shadow-md ${
                                 c.dark ? 'bg-[#0D3B2E] text-white' : 'border bg-[#F1F6EA] text-[#0D3B2E] dark:bg-card dark:text-white'
                             }`}
                         >
@@ -63,7 +68,7 @@ export default function FarmerDashboard({ stats, recent, pickup: saved }: Props)
                             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4F34A] text-[#0D3B2E]">
                                 <c.icon className="h-5 w-5" />
                             </span>
-                        </div>
+                        </Link>
                     ))}
                 </div>
 
@@ -93,9 +98,15 @@ export default function FarmerDashboard({ stats, recent, pickup: saved }: Props)
                         <h2 className="flex items-center gap-2 text-lg font-bold text-[#0D3B2E] dark:text-white">
                             <MapPin className="h-5 w-5" aria-hidden="true" /> Pickup location
                         </h2>
-                        <p className="text-sm text-muted-foreground">Where buyers meet you to collect their orders. Pin it on the map or type it.</p>
+                        <p className="text-sm text-muted-foreground">
+                            Where buyers meet you to collect their orders. Pin it on the map: delivery is only offered to buyers within the admin's distance limit
+                            of this pin. {saved.lat ? 'Your farm is pinned.' : 'Not pinned yet, so buyers can only pick up.'}
+                        </p>
                     </div>
-                    <LocationMap onAddress={(a) => pickup.setData('pickup_address', a)} pins={saved.address ? [{ label: 'Your pickup point', address: saved.address }] : []} />
+                    <LocationMap
+                        onAddress={(a) => pickup.setData('pickup_address', a)}
+                        onPin={(lat, lng) => pickup.setData((d) => ({ ...d, pickup_lat: String(lat), pickup_lng: String(lng) }))}
+                        pins={saved.address ? [{ label: 'Your pickup point', address: saved.address }] : []} />
                     <textarea
                         value={pickup.data.pickup_address}
                         onChange={(e) => pickup.setData('pickup_address', e.target.value)}
