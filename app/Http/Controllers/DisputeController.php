@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Payout;
 use App\Support\Billing;
 use App\Support\Refunds;
+use App\Support\Uploads;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
