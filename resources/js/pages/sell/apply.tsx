@@ -64,7 +64,7 @@ function MultiSelect({ label, options, value, onChange, error }: { label: string
             </span>
             <details ref={box} className="group">
                 <summary aria-labelledby="sells-label" className={`${input} flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden`}>
-                    <span className={`truncate ${value.length ? '' : 'text-neutral-400'}`}>{value.length ? value.join(', ') : 'Choose one or more'}</span>
+                    <span className={`truncate ${value.length ? '' : 'text-neutral-500'}`}>{value.length ? value.join(', ') : 'Choose one or more'}</span>
                     <ChevronDown className="h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <div className="mt-1 max-h-64 overflow-y-auto rounded-xl border bg-white p-1 font-normal text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white">

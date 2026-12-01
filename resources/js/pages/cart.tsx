@@ -104,7 +104,7 @@ export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, spl
                                     </p>
                                     <span
                                         className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                                            qualifies ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                                            qualifies ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-700'
                                         }`}
                                     >
                                         {pct}%

@@ -264,7 +264,7 @@ html.dark {
 }
 
 /* translucent lime chips ("120 kg left"): solid enough in dark mode to keep their dark text readable */
-.dark :is([class~='bg-[#D4F34A]/60' i], [class~='bg-[#D4F34A]/50' i], [class~='bg-[#D4F34A]/40' i]):not([class*='dark:bg-']) {
+.dark :is([class~='bg-[#D4F34A]/60' i], [class~='bg-[#D4F34A]/50' i], [class~='bg-[#D4F34A]/40' i]):not([class*='dark:bg-']):not([class*='dark:text-']) {
     background-color: rgb(197 232 77 / 0.9);
 }
 
@@ -368,4 +368,15 @@ html.dark {
 /* muted hints inside translucent lime panels (order confirmation "Tap below once you have it") */
 .dark :is([class~='bg-[#D4F34A]/20' i], [class~='bg-[#D4F34A]/25' i], [class~='bg-[#D4F34A]/30' i]) .text-muted-foreground {
     color: var(--fl-d-ink);
+}
+
+/* colours added in the v2 redesign */
+.dark :is([class~='bg-[#E7F4E9]' i], [class~='bg-[#EEF2F0]' i]):not([class*='dark:bg-']) {
+    background-color: var(--fl-d-surface2);
+}
+.dark [class~='bg-[#F3FCF5]' i]:not([class*='dark:bg-']) {
+    background-color: var(--fl-d-bg);
+}
+.dark :is([class~='hover:bg-[#E7F0E9]' i], [class~='hover:bg-[#E7F4E9]' i], [class~='hover:bg-[#F3FCF4]' i], [class~='hover:bg-[#F1F6EA]' i]):not([class*='dark:hover:bg-']):hover {
+    background-color: var(--fl-d-hover);
 }

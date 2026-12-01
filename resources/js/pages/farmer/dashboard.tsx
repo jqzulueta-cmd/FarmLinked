@@ -118,7 +118,7 @@ export default function FarmerDashboard({ stats, recent, pickup: saved, delivery
                                 )}
                             </div>
 
-                            <p className="rounded-xl bg-[#D4F34A]/60 px-3 py-2 text-xs font-semibold text-[#0D3B2E] dark:text-white">
+                            <p className="rounded-xl bg-[#D4F34A]/60 px-3 py-2 text-xs font-semibold text-[#0D3B2E] dark:bg-[#D4F34A]/15 dark:text-[#D4F34A]">
                                 {canSell ? 'Your farm is pinned.' : 'Required: pin your farm before selling.'}
                             </p>
 

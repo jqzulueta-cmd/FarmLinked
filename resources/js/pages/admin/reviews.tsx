@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Badge, Card, Page, Stat, date } from '@/components/admin-ui';
 
 const Stars = ({ n }: { n: number }) => (
-  <span className="text-amber-500">{'★'.repeat(n)}<span className="text-black/15">{'★'.repeat(5 - n)}</span></span>
+  <span className="text-amber-600">{'★'.repeat(n)}<span className="text-black/15">{'★'.repeat(5 - n)}</span></span>
 );
 
 export default function Reviews({ reviews: website, productReviews }: { reviews: any[]; productReviews: any[] }) {
