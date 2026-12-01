@@ -308,11 +308,12 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                             <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 text-center">
                                 <Reveal delay={80}>
-                                    <h1 className="max-w-3xl text-[40px] leading-[1.1] font-extrabold tracking-tight sm:text-6xl" style={head}>
+                                    <h1 className="max-w-3xl text-[40px] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-6xl" style={head}>
                                         Sell the harvest <br className="hidden sm:inline" />
-                                        <span className="relative inline-block text-[#D1F047]">
+                                        {/* phones: the phrase is wider than the screen, so it wraps inline and skips the underline */}
+                                        <span className="relative text-[#D1F047] sm:inline-block">
                                             before you plant it.
-                                            <svg className="absolute -bottom-2 left-0 h-3 w-full text-[#D1F047]/60" fill="none" viewBox="0 0 280 12" aria-hidden="true">
+                                            <svg className="absolute -bottom-2 left-0 hidden h-3 w-full text-[#D1F047]/60 sm:block" fill="none" viewBox="0 0 280 12" aria-hidden="true">
                                                 <path className="fl-draw" d="M3 9C60 3 200 2 277 8" stroke="currentColor" strokeLinecap="round" strokeWidth="4" />
                                             </svg>
                                         </span>
