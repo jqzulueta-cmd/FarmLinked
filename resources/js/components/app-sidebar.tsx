@@ -388,7 +388,7 @@ export function AppSidebar() {
                                         <ChevronUp className="ml-auto !h-4 !w-4 text-white/70 transition-transform group-data-[state=closed]:rotate-180 group-data-[collapsible=icon]:hidden" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] p-1.5 shadow-xl">
+                                <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl">
                                     <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#D4F34A]/50 focus:text-[#0D3B2E]">
                                         <Link href="/settings/profile" className="flex w-full items-center gap-2">
                                             <Settings className="h-4 w-4" />
