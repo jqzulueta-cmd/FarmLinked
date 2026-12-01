@@ -213,3 +213,18 @@
   --background: #f3fcf4;
   color: #151d19;
 }
+
+/* admin tables on phones: each row becomes a card; cells show their column name (data-label, set by Table in admin-ui.tsx) */
+@media (max-width: 639px) {
+  .fl-table, .fl-table tbody, .fl-table tr, .fl-table td { display: block; width: 100%; }
+  .fl-table thead { display: none; }
+  .fl-table tr { padding: 0.875rem 1rem; }
+  .fl-table td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: none; padding: 0.375rem 0; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .fl-table td[data-label]::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+  /* first cell (name, avatar) leads the card; empty headers (action columns) need no label */
+  .fl-table td:first-child, .fl-table td[data-label=''] { justify-content: flex-start; text-align: left; }
+  .fl-table td:first-child::before, .fl-table td[data-label='']::before { content: none; }
+  .fl-table td[data-label=''] { padding-top: 0.25rem; }
+  .fl-table td[data-label=''] :is(a, button) { display: inline-flex; min-height: 44px; align-items: center; }
+  .fl-table td[colspan] { justify-content: center; text-align: center; padding: 3rem 0; }
+}

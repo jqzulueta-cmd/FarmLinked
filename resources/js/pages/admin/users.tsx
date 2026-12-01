@@ -30,7 +30,7 @@ export default function Users({ buyers, farmers, couriers, filters }: {
           <div className="flex w-full gap-1 rounded-full bg-black/5 p-1 sm:w-auto">
             {(['buyers', 'farmers', 'couriers'] as const).map((t) => (
               <button key={t} onClick={() => setTab(t)}
-                className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold capitalize transition sm:flex-none ${
+                className={`flex-1 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap capitalize transition sm:flex-none sm:px-5 ${
                   tab === t ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
                 {t} ({lists[t].length})
               </button>

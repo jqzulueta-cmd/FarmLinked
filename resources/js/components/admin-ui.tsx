@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout'; // the layout that holds the green FarmLinked sidebar
 import { Reveal } from '@/components/reveal';
-import { ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, ReactElement, ReactNode } from 'react';
 
 /** Shared look for every admin page (same design as the shop: soft green canvas, white cards, forest + lime). Change it here and all pages follow. */
 
@@ -37,7 +37,7 @@ export const Stat = ({ label, value, hint, accent = false, delay = 0 }: {
 }) => (
   <Reveal delay={delay} className={`fl-card min-w-0 rounded-2xl border p-4 shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] sm:p-5 ${
     accent ? 'border-[#0D3B2E] bg-[#0D3B2E]' : 'border-[#E2E8DF] bg-white'}`}>
-    <p className={`truncate text-xs font-semibold sm:text-sm ${accent ? 'text-white/70' : 'text-[#5A6B62]'}`}>{label}</p>
+    <p className={`text-xs leading-tight font-semibold sm:truncate sm:text-sm ${accent ? 'text-white/70' : 'text-[#5A6B62]'}`}>{label}</p>
     <p className={`font-label mt-1 truncate text-2xl font-bold tracking-tight sm:text-3xl ${accent ? 'text-[#D4F34A]' : 'text-[#00241A]'}`}>{value}</p>
     {hint && <p className={`mt-1 truncate text-xs ${accent ? 'text-white/60' : 'text-[#5A6B62]'}`}>{hint}</p>}
   </Reveal>
@@ -62,11 +62,19 @@ export const Avatar = ({ name }: { name?: string }) => (
   </div>
 );
 
+/* Phones: .fl-table (app.css) turns each row into a card; every cell gets its column name as data-label. */
+const labelCells = (rows: ReactNode, head: string[]) =>
+  Children.map(rows, (tr) =>
+    isValidElement<{ children?: ReactNode }>(tr)
+      ? cloneElement(tr, {}, Children.toArray(tr.props.children).filter(isValidElement).map((td, i) =>
+          cloneElement(td as ReactElement<Record<string, unknown>>, { 'data-label': head[i] ?? '' })))
+      : tr);
+
 export const Table = ({ head, empty, rows, children }: {
   head: string[]; empty: string; rows: number; children: ReactNode;
 }) => (
   <Card className="overflow-x-auto">
-    <table className="w-full min-w-[640px] text-left text-sm text-[#151D19]">
+    <table className="fl-table w-full text-left text-sm text-[#151D19] sm:min-w-[640px]">
       <thead className="bg-[#EDF6EF] text-xs font-bold tracking-wide text-[#5A6B62] uppercase">
         <tr>{head.map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr>
       </thead>
@@ -74,7 +82,7 @@ export const Table = ({ head, empty, rows, children }: {
         {rows === 0 && (
           <tr><td colSpan={head.length} className="px-5 py-16 text-center text-[#5A6B62]">{empty}</td></tr>
         )}
-        {children}
+        {labelCells(children, head)}
       </tbody>
     </table>
   </Card>
