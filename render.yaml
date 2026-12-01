@@ -27,9 +27,9 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      # Aiven needs SSL: upload its ca.pem as a Render Secret File named ca.pem
+      # TiDB Cloud requires TLS; its cert is publicly trusted, so the system CA bundle works
       - key: MYSQL_ATTR_SSL_CA
-        value: /etc/secrets/ca.pem
+        value: /etc/ssl/certs/ca-certificates.crt
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE
