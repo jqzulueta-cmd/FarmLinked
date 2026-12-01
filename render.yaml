@@ -6,6 +6,8 @@ services:
     region: singapore
     healthCheckPath: /up
     envVars:
+      - key: APP_NAME
+        value: FarmLinked
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
