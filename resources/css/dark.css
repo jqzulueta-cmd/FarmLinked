@@ -306,7 +306,7 @@ html.dark {
 .dark [class~='hover:text-red-700']:hover {
     color: #fca5a5;
 }
-.dark .border-red-200:not([class*='dark:border-']) {
+.dark :is(.border-red-200, .border-red-700):not([class*="dark:border-"]) {
     border-color: rgb(248 113 113 / 0.4);
 }
 

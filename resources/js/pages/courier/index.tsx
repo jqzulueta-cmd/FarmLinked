@@ -18,7 +18,8 @@ type Delivery = {
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-const btn = 'inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold';
+// h-11 and flex-1: thumb-sized buttons that share the row on phones
+const btn = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold sm:flex-none';
 
 function Card({ d }: { d: Delivery }) {
     const done = useForm({ note: '' });
@@ -84,7 +85,7 @@ function Card({ d }: { d: Delivery }) {
                     onChange={(e) => done.setData('note', e.target.value)}
                     maxLength={255}
                     placeholder="e.g. Received by the buyer"
-                    className="h-10 w-full rounded-xl border bg-white px-3 text-sm dark:bg-neutral-800"
+                    className="h-11 w-full rounded-xl border bg-white px-3 text-base sm:text-sm dark:bg-neutral-800"
                 />
                 <button type="submit" disabled={done.processing} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#D4F34A] disabled:opacity-50">
                     Mark as delivered
@@ -92,7 +93,7 @@ function Card({ d }: { d: Delivery }) {
             </form>
 
             <details className="text-sm">
-                <summary className="cursor-pointer font-semibold text-red-700">Could not deliver?</summary>
+                <summary className="cursor-pointer py-2 font-semibold text-red-700">Could not deliver?</summary>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -110,10 +111,10 @@ function Card({ d }: { d: Delivery }) {
                         onChange={(e) => fail.setData('reason', e.target.value)}
                         maxLength={200}
                         placeholder="e.g. Nobody at the address, phone off"
-                        className="h-10 w-full rounded-xl border bg-white px-3 dark:bg-neutral-800"
+                        className="h-11 w-full rounded-xl border bg-white px-3 text-base sm:text-sm dark:bg-neutral-800"
                     />
                     {fail.errors.reason && <p className="text-red-600">{fail.errors.reason}</p>}
-                    <button type="submit" disabled={fail.processing} className="h-10 w-full rounded-full border-2 border-red-700 font-bold text-red-700 disabled:opacity-50">
+                    <button type="submit" disabled={fail.processing} className="h-11 w-full rounded-full border-2 border-red-700 font-bold text-red-700 disabled:opacity-50">
                         Delivery failed
                     </button>
                 </form>
