@@ -24,3 +24,6 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+# local database exports (scripts/make-zip.ps1); never commit: they hold real accounts
+/database/dump/
