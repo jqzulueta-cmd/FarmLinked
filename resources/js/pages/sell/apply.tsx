@@ -34,7 +34,7 @@ function Field({ label, error, required, children }: { label: string; error?: st
 }
 
 const input =
-    'h-11 rounded-xl border bg-white px-3 text-sm font-normal text-neutral-900 outline-none focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#D4F34A] dark:bg-neutral-800 dark:text-white';
+    'h-11 rounded-xl border bg-white px-3 text-sm font-normal text-neutral-900 outline-none focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800 dark:text-white';
 /** Dropdown where more than one choice can be ticked. Not wrapped in Field: a label cannot hold other labels. */
 function MultiSelect({ label, options, value, onChange, error }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void; error?: string }) {
     const box = useRef<HTMLDetailsElement>(null);
@@ -82,7 +82,7 @@ function MultiSelect({ label, options, value, onChange, error }: { label: string
 }
 
 const fileInput =
-    'text-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-[#D4F34A] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#0D3B2E]';
+    'text-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-[#22C55E] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#0D3B2E]';
 
 export default function Apply({ status, rejectionNote, submitted, prefillName, prefillPhone, categories }: Props) {
     const { data, setData, post, processing, errors } = useForm({
@@ -126,7 +126,7 @@ export default function Apply({ status, rejectionNote, submitted, prefillName, p
                     <p className="text-sm text-muted-foreground">
                         Submitted {submitted}. An admin is reviewing your requirements. Once approved, your account gets the seller pages and you can start posting products.
                     </p>
-                    <Link href="/dashboard" className="mt-2 rounded-full bg-[#D4F34A] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">Back to Home</Link>
+                    <Link href="/dashboard" className="mt-2 rounded-full bg-[#22C55E] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">Back to Home</Link>
                 </div>
             </AppLayout>
         );
@@ -176,7 +176,7 @@ export default function Apply({ status, rejectionNote, submitted, prefillName, p
                         </Field>
                     )}
 
-                    <div className="space-y-1 rounded-xl bg-[#D4F34A]/30 p-3 text-sm dark:bg-[#22C55E]/10">
+                    <div className="space-y-1 rounded-xl bg-[#22C55E]/30 p-3 text-sm dark:bg-[#22C55E]/10">
                         <p className="font-semibold">Why we ask for your ID</p>
                         <p>
                             To check that sellers are real people. Only admins can view it. It is kept until you ask for it to be deleted.{' '}

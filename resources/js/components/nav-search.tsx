@@ -146,7 +146,7 @@ export default function NavSearch() {
                 aria-label="Search"
                 aria-expanded={phoneOpen}
                 onClick={() => setPhoneOpen((v) => !v)}
-                className="flex rounded-full bg-[#F3FCF4] px-3 py-3 hover:bg-[#E7F0E9] xl:hidden dark:bg-white/10 dark:hover:bg-white/20"
+                className="flex rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-3 hover:bg-[#DCFCE7] xl:hidden dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20"
             >
                 <Search className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -230,7 +230,7 @@ export default function NavSearch() {
                                 {!!data?.farmers.length && <p className={heading}>Farmers</p>}
                                 {data?.farmers.map((f) => (
                                     <div key={f.id} {...option(`farmer-${f.id}`)}>
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">
                                             {f.name.charAt(0).toUpperCase()}
                                         </span>
                                         <span className="min-w-0 flex-1">

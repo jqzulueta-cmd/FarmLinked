@@ -89,7 +89,7 @@ export function ReportProblem({ orderId, sellerId, reasons }: { orderId: number;
             </label>
             {(errors.details || errors.reason || errors.photo) && <p className="text-xs text-red-600">{errors.details ?? errors.reason ?? errors.photo}</p>}
             <div className="flex gap-2">
-                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A] disabled:opacity-60">
+                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E] disabled:opacity-60">
                     Send report
                 </button>
                 <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-full border px-5 text-xs font-semibold">
@@ -119,7 +119,7 @@ export function SellerResponse({ id, replyBy }: { id: number; replyBy?: string }
             )}
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="Your side (needed if you disagree)" className="w-full rounded-lg border bg-white p-2 text-sm dark:bg-neutral-800" />
             <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => send('refund')} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A]">
+                <button type="button" onClick={() => send('refund')} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E]">
                     Agree to refund
                 </button>
                 <button type="button" onClick={() => send('contest')} className="h-10 rounded-full border px-5 text-xs font-semibold">
@@ -158,7 +158,7 @@ export function CancelRequest({ orderId, sellerId, canRequest, state }: { orderI
             <textarea value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)} rows={2} maxLength={500} placeholder="Your reason (at least 5 characters)" className="w-full rounded-lg border bg-white p-2 dark:bg-neutral-800" />
             {form.errors.reason && <p className="text-xs text-red-600">{form.errors.reason}</p>}
             <div className="flex gap-2">
-                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A] disabled:opacity-60">
+                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E] disabled:opacity-60">
                     Send request
                 </button>
                 <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-full border px-5 text-xs font-semibold">

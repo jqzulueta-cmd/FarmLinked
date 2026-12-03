@@ -48,7 +48,7 @@ export default function DeliveryRulesLine({ rules, className = '' }: { rules: Ru
                     </div>
                     {(limits.errors.min_kg || limits.errors.max_km) && <p className="text-red-600">{limits.errors.min_kg ?? limits.errors.max_km}</p>}
                     <div className="flex flex-wrap items-center gap-2">
-                        <button type="button" onClick={save} disabled={limits.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 font-bold text-[#D4F34A] hover:bg-[#0a2f25] disabled:opacity-50">
+                        <button type="button" onClick={save} disabled={limits.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 font-bold text-[#22C55E] hover:bg-[#0a2f25] disabled:opacity-50">
                             Save rules
                         </button>
                         <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-full border px-5 font-semibold">

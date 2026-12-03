@@ -12,7 +12,7 @@
         .brand span { color: #2F8F4E; }
         h1 { color: #0D3B2E; font-size: 22px; margin: 20px 0 8px; }
         p { color: #5A6B62; font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
-        button { border: 0; border-radius: 999px; background: #0D3B2E; color: #D4F34A; font-family: inherit; font-size: 14px; font-weight: 700; padding: 12px 28px; cursor: pointer; }
+        button { border: 0; border-radius: 999px; background: #0D3B2E; color: #22C55E; font-family: inherit; font-size: 14px; font-weight: 700; padding: 12px 28px; cursor: pointer; }
     </style>
 </head>
 <body>

@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 
 type Pin = { label: string; address: string };
 
-const icon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:50%;background:#0D3B2E;border:3px solid #D4F34A;box-shadow:0 0 0 2px #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
-const farmIcon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:4px;background:#D4F34A;border:3px solid #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+const icon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:50%;background:#0D3B2E;border:3px solid #22C55E;box-shadow:0 0 0 2px #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+const farmIcon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:4px;background:#22C55E;border:3px solid #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 
 // Nominatim (OpenStreetMap) is free but rate limited: only called on user actions, never per GPS tick.
 const geocode = async (q: string): Promise<[number, number] | null> => {

@@ -27,7 +27,7 @@ export default function Reviews({ reviews: website, productReviews }: { reviews:
         <div className="flex w-full gap-1 rounded-full bg-black/5 p-1 sm:w-fit">
           {([['product', 'Product & seller', productReviews.length], ['website', 'Website', website.length]] as const).map(([key, text, n]) => (
             <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
-              className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold transition sm:flex-none ${tab === key ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
+              className={`flex-1 rounded-full px-5 py-2 text-sm font-semibold transition sm:flex-none ${tab === key ? 'bg-[#0D3B2E] text-[#22C55E]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
               {text} ({n})
             </button>
           ))}

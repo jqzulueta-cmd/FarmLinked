@@ -9,7 +9,7 @@ export default function ProgressSteps({ steps, at }: { steps: string[]; at: numb
                     {i > 0 && <span className={`absolute top-3 right-1/2 h-0.5 w-full ${i <= at ? 'bg-[#0D3B2E] dark:bg-[#22C55E]' : 'bg-border'}`} aria-hidden="true" />}
                     <span
                         className={`relative z-[1] flex h-6 w-6 items-center justify-center rounded-full ${
-                            i <= at ? 'bg-[#0D3B2E] text-[#D4F34A] dark:bg-[#22C55E] dark:text-[#0D3B2E]' : 'border-2 bg-white dark:bg-neutral-900'
+                            i <= at ? 'bg-[#0D3B2E] text-[#22C55E] dark:bg-[#22C55E] dark:text-[#0D3B2E]' : 'border-2 bg-white dark:bg-neutral-900'
                         }`}
                     >
                         {i <= at && <Check className="h-3.5 w-3.5" aria-hidden="true" />}

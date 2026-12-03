@@ -86,7 +86,7 @@ export default function NotificationsBell({ className }: { className: string }) 
                             {t.label}
                             {t.count > 0 && (
                                 <span className={`flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] ${
-                                    tab === t.id ? 'bg-[#D4F34A] text-[#3D1A3D]' : 'bg-red-500 text-white'
+                                    tab === t.id ? 'bg-[#22C55E] text-[#3D1A3D]' : 'bg-red-500 text-white'
                                 }`}>
                                     {t.count}
                                 </span>

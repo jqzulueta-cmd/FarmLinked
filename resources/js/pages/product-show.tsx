@@ -107,7 +107,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                         </button>
                         {product.harvest_date && (
                             <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#0D3B2E]/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                                <CalendarDays className="h-3.5 w-3.5 text-[#D4F34A]" aria-hidden="true" /> {product.preorder ? `Pre-order · ready on ${product.preorder}` : `Harvest ${product.harvest_date}`}
+                                <CalendarDays className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" /> {product.preorder ? `Pre-order · ready on ${product.preorder}` : `Harvest ${product.harvest_date}`}
                             </span>
                         )}
                     </div>
@@ -124,7 +124,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                             ₱{product.price.toLocaleString()}
                             <span className="ml-1.5 text-base font-semibold text-muted-foreground">/ {unitLabel(product.unit)}</span>
                         </p>
-                        <span className="rounded-full bg-[#D4F34A] px-3 py-1 text-xs font-bold text-[#3F4C00]">
+                        <span className="rounded-full bg-[#22C55E] px-3 py-1 text-xs font-bold text-[#3F4C00]">
                             {product.stock.toLocaleString()} {unitLabel(product.unit)} available
                         </span>
                     </Reveal>
@@ -186,7 +186,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                                 <p className="flex items-center gap-1.5 text-sm font-semibold">
                                     <Truck className="h-4 w-4" aria-hidden="true" /> Delivery requirement
                                 </p>
-                                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${qualifies ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'bg-orange-100 text-orange-700'}`}>{pct}%</span>
+                                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${qualifies ? 'bg-[#22C55E] text-[#0D3B2E]' : 'bg-orange-100 text-orange-700'}`}>{pct}%</span>
                             </div>
                             <p className="mt-1 text-lg font-extrabold" style={label}>
                                 {totalKg} / {needKg} kg
@@ -214,7 +214,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                                 type="button"
                                 disabled={soldOut || busy || own}
                                 onClick={() => send('checkout')}
-                                className="h-12 flex-1 rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E] shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                                className="h-12 flex-1 rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E] shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
                             >
                                 Continue to payment
                             </button>
@@ -231,7 +231,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                 {/* seller: under the photo on wide screens, after the buy box on phones */}
                 <Reveal delay={100} className={`${card} p-4 lg:col-start-1 lg:row-start-2`}>
                     <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{(product.farmer ?? 'F').charAt(0).toUpperCase()}</span>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">{(product.farmer ?? 'F').charAt(0).toUpperCase()}</span>
                         <div className="min-w-0">
                             <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
                                 {product.farmer ?? 'Farmer'}
@@ -299,7 +299,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                             <p className="text-sm font-semibold">You bought this. How was it?</p>
                             <Stars value={stars} onPick={setStars} size={26} />
                             <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} rows={3} placeholder="Write a short review (optional)" aria-label="Review" className="w-full rounded-xl border bg-transparent p-3 text-sm outline-none focus:border-[#0D3B2E]" />
-                            <button className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#D4F34A] transition hover:bg-[#1B4E3E] active:scale-[0.98]">Post review</button>
+                            <button className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#22C55E] transition hover:bg-[#1B4E3E] active:scale-[0.98]">Post review</button>
                         </form>
                     </Reveal>
                 )}
@@ -311,7 +311,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                         {shown.map((r, i) => (
                             <Reveal key={i} delay={(i % 2) * 70} className={`${card} p-4`}>
                                 <div className="flex items-center gap-3">
-                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">{r.reviewer.charAt(0).toUpperCase()}</span>
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">{r.reviewer.charAt(0).toUpperCase()}</span>
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-bold">{r.reviewer}</p>
                                         <Stars value={r.rating} />

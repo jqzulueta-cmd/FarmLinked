@@ -46,9 +46,9 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
                 <main className="overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-neutral-900">
                     <header className="flex items-center justify-between bg-[#0D3B2E] px-5 py-4 text-white">
                         <span className="text-lg font-extrabold tracking-tight">
-                            FarmLinked <span className="text-[#D4F34A]">Pay</span>
+                            FarmLinked <span className="text-[#22C55E]">Pay</span>
                         </span>
-                        <span className="rounded-full bg-[#D4F34A] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase">Sandbox</span>
+                        <span className="rounded-full bg-[#22C55E] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase">Sandbox</span>
                     </header>
 
                     <div className="space-y-5 p-5">
@@ -77,7 +77,7 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
 
                         <div className="space-y-2">
                             <button type="button" onClick={() => finish('paid')} disabled={busy !== null}
-                                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-3 text-sm font-bold text-[#D4F34A] transition hover:bg-[#1B4E3E] disabled:opacity-60">
+                                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-3 text-sm font-bold text-[#22C55E] transition hover:bg-[#1B4E3E] disabled:opacity-60">
                                 {busy === 'paid' ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processing payment...</> : <>Pay {peso(total)}</>}
                             </button>
                             <button type="button" onClick={() => finish('failed')} disabled={busy !== null}

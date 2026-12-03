@@ -52,7 +52,7 @@ export default function Reports({ reports }: { reports: Row[] }) {
               type="button"
               aria-pressed={filter === c.key}
               onClick={() => setFilter(filter === c.key ? 'all' : c.key)}
-              className={`grid cursor-pointer rounded-2xl text-left ${filter === c.key ? '[&>*]:!border-2 [&>*]:!border-[#0D3B2E] [&>*]:!bg-[#D4F34A] [&_p]:!text-[#0D3B2E]' : ''}`}
+              className={`grid cursor-pointer rounded-2xl text-left ${filter === c.key ? '[&>*]:!border-2 [&>*]:!border-[#0D3B2E] [&>*]:!bg-[#22C55E] [&_p]:!text-[#0D3B2E]' : ''}`}
             >
               <Stat label={c.label} value={c.value} accent={c.accent} />
             </button>

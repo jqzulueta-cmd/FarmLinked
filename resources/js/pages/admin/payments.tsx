@@ -71,7 +71,7 @@ function Steps({ value }: { value: string }) {
     return (
         <div className="flex items-center gap-1.5">
             {steps.map((s, i) => (
-                <span key={s} className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${i <= at ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'bg-muted text-muted-foreground'}`}>
+                <span key={s} className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${i <= at ? 'bg-[#0D3B2E] text-[#22C55E]' : 'bg-muted text-muted-foreground'}`}>
                     {s}
                 </span>
             ))}
@@ -98,7 +98,7 @@ export default function Payments({ stats, pending, history, log }: Props) {
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl border border-[#0D3B2E] bg-[#0D3B2E] p-4 text-white">
                         <p className="text-xs text-white/70">Profit earned (5% commission)</p>
-                        <p className="text-2xl font-bold text-[#D4F34A]">{peso(stats.earned)}</p>
+                        <p className="text-2xl font-bold text-[#22C55E]">{peso(stats.earned)}</p>
                     </div>
                     <div className={stat}>
                         <p className="text-xs text-muted-foreground">Sales volume</p>

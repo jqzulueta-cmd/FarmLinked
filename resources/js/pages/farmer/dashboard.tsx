@@ -118,7 +118,7 @@ export default function FarmerDashboard({ stats, recent, pickup: saved, delivery
                                 )}
                             </div>
 
-                            <p className="rounded-xl bg-[#D4F34A]/60 px-3 py-2 text-xs font-semibold text-[#0D3B2E] dark:bg-[#22C55E]/15 dark:text-[#22C55E]">
+                            <p className="rounded-xl bg-[#22C55E]/60 px-3 py-2 text-xs font-semibold text-[#0D3B2E] dark:bg-[#22C55E]/15 dark:text-[#22C55E]">
                                 {canSell ? 'Your farm is pinned.' : 'Required: pin your farm before selling.'}
                             </p>
 
@@ -160,7 +160,7 @@ export default function FarmerDashboard({ stats, recent, pickup: saved, delivery
                                         </p>
                                     )}
                                     <div className="flex flex-wrap gap-2">
-                                        <button type="submit" disabled={pickup.processing || pickupMissing.length > 0} aria-describedby={pickupMissing.length ? 'pickup-needed' : undefined} className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#D4F34A] hover:bg-[#0a2f25] disabled:cursor-not-allowed disabled:opacity-50">
+                                        <button type="submit" disabled={pickup.processing || pickupMissing.length > 0} aria-describedby={pickupMissing.length ? 'pickup-needed' : undefined} className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25] disabled:cursor-not-allowed disabled:opacity-50">
                                             {pickup.processing ? 'Saving…' : 'Save pickup location'}
                                         </button>
                                         <button type="button" onClick={() => setEditing(false)} className="h-11 rounded-full border px-6 text-sm font-bold text-[#0D3B2E] hover:bg-[#F1F6EA] dark:text-white dark:hover:bg-neutral-800">
@@ -204,7 +204,7 @@ export default function FarmerDashboard({ stats, recent, pickup: saved, delivery
                                 Example: up to {Number(limits.data.max_km) || 0} km needs {Number(limits.data.min_kg) || 0} kg, up to {(Number(limits.data.max_km) || 0) * 2} km needs {(Number(limits.data.min_kg) || 0) * 2} kg.
                             </p>
                             {(limits.errors.min_kg || limits.errors.max_km) && <p className="text-sm text-red-600">{limits.errors.min_kg ?? limits.errors.max_km}</p>}
-                            <button type="submit" disabled={limits.processing} className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#D4F34A] hover:bg-[#0a2f25] disabled:opacity-50">
+                            <button type="submit" disabled={limits.processing} className="h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25] disabled:opacity-50">
                                 Save rules
                             </button>
                             {limits.recentlySuccessful && <span className="ml-3 text-sm text-green-700">Saved.</span>}
@@ -246,14 +246,14 @@ export default function FarmerDashboard({ stats, recent, pickup: saved, delivery
                                     </div>
                                     <span
                                         className={`hidden rounded-full px-3 py-1 text-xs font-semibold sm:inline-block ${
-                                            p.stock > 0 ? 'bg-[#D4F34A]/60 text-[#0D3B2E]' : 'bg-red-50 text-red-700'
+                                            p.stock > 0 ? 'bg-[#22C55E]/60 text-[#0D3B2E]' : 'bg-red-50 text-red-700'
                                         }`}
                                     >
                                         {p.stock > 0 ? `${p.stock.toLocaleString()} ${p.unit} left` : 'Out of stock'}
                                     </span>
                                     <span
                                         className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                                            p.status === 'active' ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'bg-muted text-muted-foreground'
+                                            p.status === 'active' ? 'bg-[#0D3B2E] text-[#22C55E]' : 'bg-muted text-muted-foreground'
                                         }`}
                                     >
                                         {p.status}

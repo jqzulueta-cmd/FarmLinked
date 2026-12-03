@@ -152,7 +152,7 @@ export default function SellerApplications({ applications }: { applications: App
                         <button
                             key={t}
                             onClick={() => setTab(t)}
-                            className={`rounded-full px-4 py-2 text-sm font-semibold capitalize ${tab === t ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'border'}`}
+                            className={`rounded-full px-4 py-2 text-sm font-semibold capitalize ${tab === t ? 'bg-[#22C55E] text-[#0D3B2E]' : 'border'}`}
                         >
                             {t} ({applications.filter((a) => a.status === t).length})
                         </button>

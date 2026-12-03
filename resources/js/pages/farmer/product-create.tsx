@@ -16,7 +16,7 @@ const breadcrumbs = [
 ];
 
 const input =
-    'w-full rounded-xl border bg-[#F3FCF4] px-3 py-2.5 text-sm font-normal text-neutral-900 outline-none focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#D4F34A] dark:bg-neutral-800 dark:text-white';
+    'w-full rounded-xl border bg-[#F3FCF4] px-3 py-2.5 text-sm font-normal text-neutral-900 outline-none focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800 dark:text-white';
 
 function Field({ label, required, error, className = '', children }: { label: string; required?: boolean; error?: string; className?: string; children: ReactNode }) {
     return (
@@ -133,8 +133,8 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                                     {Object.entries(eggSizes).map(([size, kg]) => (
                                         <label
                                             key={size}
-                                            className={`cursor-pointer rounded-full border px-4 py-2 font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#D4F34A] ${
-                                                data.size === size ? 'border-[#0D3B2E] bg-[#D4F34A] text-[#0D3B2E]' : 'bg-white dark:bg-neutral-800'
+                                            className={`cursor-pointer rounded-full border px-4 py-2 font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#22C55E] ${
+                                                data.size === size ? 'border-[#0D3B2E] bg-[#22C55E] text-[#0D3B2E]' : 'bg-white dark:bg-neutral-800'
                                             }`}
                                         >
                                             <input
@@ -184,13 +184,13 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                                 {preview ? (
                                     <img src={preview} alt="Preview" className="max-h-56 rounded-xl object-cover" />
                                 ) : (
-                                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D4F34A] text-[#0D3B2E]">
+                                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E]">
                                         <ImagePlus className="h-6 w-6" aria-hidden="true" />
                                     </span>
                                 )}
                                 <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(e) => setData('photo', e.target.files?.[0] ?? null)} />
                                 <div className="flex flex-wrap justify-center gap-2">
-                                    <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-5 text-sm font-bold text-[#D4F34A] hover:bg-[#0a2f25]">
+                                    <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-5 text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25]">
                                         <Camera className="h-4 w-4" aria-hidden="true" />
                                         {preview ? 'Change photo' : 'Upload photo'}
                                     </button>
@@ -205,7 +205,7 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                             {errors.photo && <span className="text-xs font-normal text-red-600">{errors.photo}</span>}
                         </div>
 
-                        <button type="submit" disabled={processing || missing.length > 0} aria-describedby={missing.length ? 'still-needed' : undefined} className="rounded-full bg-[#D4F34A] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60">
+                        <button type="submit" disabled={processing || missing.length > 0} aria-describedby={missing.length ? 'still-needed' : undefined} className="rounded-full bg-[#22C55E] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60">
                             {processing ? 'Saving…' : product ? 'Save changes' : 'Post product'}
                         </button>
                         {missing.length > 0 && (

@@ -25,7 +25,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
         <AuthLayout title="Forgot password" description="Enter your email to receive a password reset link">
             <Head title="Forgot password" />
 
-            {status && <div className="mb-5 rounded-xl bg-[#D4F34A]/50 px-4 py-3 text-center text-sm font-medium text-[#0D3B2E]">{status}</div>}
+            {status && <div className="mb-5 rounded-xl bg-[#22C55E]/50 px-4 py-3 text-center text-sm font-medium text-[#0D3B2E]">{status}</div>}
 
             <div className="space-y-6">
                 <form onSubmit={submit}>

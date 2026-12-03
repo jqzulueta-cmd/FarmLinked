@@ -103,12 +103,12 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                 <div className="flex flex-col gap-5">
                 {shown.length === 0 && (
                     <div className="fl-panel px-6 py-16 text-center dark:bg-card">
-                        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#D4F34A] text-[#0D3B2E]">
+                        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E]">
                             <ClipboardList className="h-7 w-7" />
                         </span>
                         <h2 className="mt-4 text-lg font-bold text-[#0D3B2E] dark:text-white">{tab === 'all' ? 'No orders yet' : `No ${label(tab)} orders`}</h2>
                         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Orders for your products will show up here.</p>
-                        <Link href="/farmer/products" className="mt-5 inline-block rounded-full bg-[#0D3B2E] px-6 py-3 text-sm font-bold text-[#D4F34A]">
+                        <Link href="/farmer/products" className="mt-5 inline-block rounded-full bg-[#0D3B2E] px-6 py-3 text-sm font-bold text-[#22C55E]">
                             View my products
                         </Link>
                     </div>
@@ -179,7 +179,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                             </p>
 
                             {pickup && (
-                                <div className="flex gap-3 fl-panel border-[#0D3B2E]/30 bg-[#D4F34A]/20 p-3 text-sm">
+                                <div className="flex gap-3 fl-panel border-[#0D3B2E]/30 bg-[#22C55E]/20 p-3 text-sm">
                                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" />
                                     {mine.address ? (
                                         <span>
@@ -238,7 +238,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                     <p>“{o.cancel_request}”</p>
                                     <p className="text-xs">Answer this before marking the order {o.fulfillment === 'pickup' ? 'ready for pickup' : 'shipped'}.</p>
                                     <div className="flex flex-wrap gap-2">
-                                        <button type="button" onClick={() => answerCancel(o, 'approve')} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#D4F34A]">
+                                        <button type="button" onClick={() => answerCancel(o, 'approve')} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E]">
                                             Approve cancellation
                                         </button>
                                         <button type="button" onClick={() => answerCancel(o, 'decline')} className="h-10 rounded-full border bg-white px-5 text-xs font-semibold">
@@ -253,7 +253,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                     <button
                                         type="button"
                                         onClick={() => advance(o)}
-                                        className="inline-flex items-center gap-2 rounded-full bg-[#0D3B2E] px-6 py-3 text-sm font-bold text-[#D4F34A] transition hover:bg-[#0a2f25]"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#0D3B2E] px-6 py-3 text-sm font-bold text-[#22C55E] transition hover:bg-[#0a2f25]"
                                     >
                                         <Check className="h-4 w-4" /> Accept order
                                     </button>
@@ -339,7 +339,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                     type="button"
                                     onClick={() => advance(o)}
                                     disabled={!!o.harvest_wait || !!o.cancel_request}
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#D4F34A] px-6 py-3 text-sm font-bold text-[#0D3B2E] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#22C55E] px-6 py-3 text-sm font-bold text-[#0D3B2E] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <Truck className="h-4 w-4" /> {pickup ? 'Mark ready for pickup' : courierFor[o.id] ? 'Hand to courier' : 'Mark as shipped'}
                                 </button>
@@ -357,7 +357,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                             <li key={t.label}>
                                 <button type="button" onClick={() => setTab(t.tab)} className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:underline">
                                     <span>{t.label}</span>
-                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${t.n ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'bg-muted text-muted-foreground'}`}>{t.n}</span>
+                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${t.n ? 'bg-[#22C55E] text-[#0D3B2E]' : 'bg-muted text-muted-foreground'}`}>{t.n}</span>
                                 </button>
                             </li>
                         ))}

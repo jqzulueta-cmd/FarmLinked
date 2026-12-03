@@ -65,7 +65,7 @@ export default function FarmerProducts({ products }: Props) {
                                     ) : (
                                         <ProductPlaceholder category={p.category} />
                                     )}
-                                    <label className="absolute right-3 bottom-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#0D3B2E] shadow-sm hover:bg-[#D4F34A]">
+                                    <label className="absolute right-3 bottom-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#0D3B2E] shadow-sm hover:bg-[#22C55E]">
                                         <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                                         {p.photo ? 'Change photo' : 'Add photo'}
                                         <input
@@ -81,7 +81,7 @@ export default function FarmerProducts({ products }: Props) {
                                     </label>
                                     <span
                                         className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold ${
-                                            active ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'bg-white text-muted-foreground'
+                                            active ? 'bg-[#22C55E] text-[#0D3B2E]' : 'bg-white text-muted-foreground'
                                         }`}
                                     >
                                         {active ? 'Active' : 'Hidden'}
@@ -97,7 +97,7 @@ export default function FarmerProducts({ products }: Props) {
                                         </p>
                                         <span
                                             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                p.stock > 0 ? 'bg-[#D4F34A]/60 text-[#0D3B2E]' : 'bg-red-50 text-red-700'
+                                                p.stock > 0 ? 'bg-[#22C55E]/60 text-[#0D3B2E]' : 'bg-red-50 text-red-700'
                                             }`}
                                         >
                                             {p.stock > 0 ? `${p.stock.toLocaleString()} in stock` : 'Out of stock'}
@@ -114,7 +114,7 @@ export default function FarmerProducts({ products }: Props) {
                                         {p.status !== 'removed' && (
                                             <Link
                                                 href={`/farmer/products/${p.id}/edit`}
-                                                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-2.5 text-sm font-semibold text-[#D4F34A] transition hover:bg-[#0a2f25]"
+                                                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-2.5 text-sm font-semibold text-[#22C55E] transition hover:bg-[#0a2f25]"
                                             >
                                                 <Pencil className="h-4 w-4" />
                                                 Edit

@@ -39,7 +39,7 @@ function Decide({ id, amount }: { id: number; amount: number }) {
         <div className="space-y-2 pt-2">
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder="Decision note (shown to buyer and seller)" className="w-full rounded-lg border bg-white p-2 text-sm text-black" />
             <div className="flex gap-2">
-                <button onClick={() => go('refund')} className="rounded-full bg-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#D4F34A]">
+                <button onClick={() => go('refund')} className="rounded-full bg-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#22C55E]">
                     Refund buyer {peso(amount)}
                 </button>
                 <button onClick={() => go('reject')} className="rounded-full border-2 border-black/20 px-4 py-2 text-sm font-semibold text-black">

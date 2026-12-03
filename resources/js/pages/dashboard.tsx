@@ -82,7 +82,7 @@ function SellBanner({ status, note }: { status: Props['sellerStatus']; note: str
 
     return (
         <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#0D3B2E] px-5 py-4 text-white shadow-sm sm:px-6">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4F34A]/15 text-[#D4F34A]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#22C55E]/15 text-[#22C55E]">
                 <Store className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-[16rem] flex-1">
@@ -91,7 +91,7 @@ function SellBanner({ status, note }: { status: Props['sellerStatus']; note: str
             </div>
             <Link
                 href={href}
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#D4F34A] px-6 text-sm font-bold text-[#0D3B2E] transition hover:brightness-95"
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#22C55E] px-6 text-sm font-bold text-[#0D3B2E] transition hover:brightness-95"
             >
                 {button}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -131,7 +131,7 @@ function Post({ p }: { p: Product }) {
             <div className="flex flex-1 flex-col gap-2.5 p-4">
                 {/* Who posted it */}
                 <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D4F34A] text-xs font-bold text-[#0D3B2E]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-xs font-bold text-[#0D3B2E]">
                         {farmer.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -179,7 +179,7 @@ function Post({ p }: { p: Product }) {
                         ₱{p.price.toLocaleString()}
                         <span className="ml-1 text-sm font-normal text-muted-foreground">/ {unitLabel(p.unit)}</span>
                     </p>
-                    {p.stock > 0 && <span className="rounded-full bg-[#D4F34A] px-2.5 py-1 text-xs font-bold text-[#3F4C00]">{p.stock} in stock</span>}
+                    {p.stock > 0 && <span className="rounded-full bg-[#22C55E] px-2.5 py-1 text-xs font-bold text-[#3F4C00]">{p.stock} in stock</span>}
                 </div>
 
                 {p.mine ? (
@@ -248,7 +248,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
         top.current?.scrollIntoView({ block: 'start' });
     };
     const pageButton = 'flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-40';
-    const plain = 'bg-[#E7F4E9] text-[#0D3B2E] enabled:hover:bg-[#D4F34A] dark:bg-white/10 dark:text-white dark:enabled:hover:bg-white/20';
+    const plain = 'bg-[#E7F4E9] text-[#0D3B2E] enabled:hover:bg-[#22C55E] dark:bg-white/10 dark:text-white dark:enabled:hover:bg-white/20';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

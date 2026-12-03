@@ -47,7 +47,7 @@ export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, spl
                 {items.length === 0 ? (
                     <div className="fl-panel p-10 text-center">
                         <p className="text-sm text-muted-foreground">Your cart is empty.</p>
-                        <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-[#D4F34A] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">
+                        <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-[#22C55E] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">
                             Browse products
                         </Link>
                     </div>
@@ -118,7 +118,7 @@ export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, spl
                             </div>
 
                             {/* always open: pickup has no minimum, checkout blocks delivery by itself */}
-                            <Link href="/checkout" className="block rounded-full bg-[#D4F34A] py-3 text-center text-sm font-bold text-[#0D3B2E] hover:brightness-95">
+                            <Link href="/checkout" className="block rounded-full bg-[#22C55E] py-3 text-center text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                                 Proceed to checkout
                             </Link>
                             {!qualifies && (

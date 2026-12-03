@@ -111,7 +111,7 @@ export function ScrollLine({ className = '' }: { className?: string }) {
 }
 
 /** A progress bar that grows from 0 to `pct` when it scrolls into view. */
-export function GrowBar({ pct, className = '', fill = 'bg-[#D4F34A]', track = 'bg-[#E7F0E9]' }: { pct: number; className?: string; fill?: string; track?: string }) {
+export function GrowBar({ pct, className = '', fill = 'bg-[#22C55E]', track = 'bg-[#E7F0E9]' }: { pct: number; className?: string; fill?: string; track?: string }) {
     const { ref, shown } = useReveal();
 
     return (

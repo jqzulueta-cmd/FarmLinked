@@ -18,7 +18,7 @@ const tones: Record<string, string> = {
 
 const card = 'space-y-4 fl-panel p-4 sm:p-5';
 const field = 'mt-1 h-11 w-full rounded-xl border bg-transparent px-3 text-sm outline-none focus:border-[#0D3B2E]';
-const button = 'h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#D4F34A] hover:bg-[#1B4E3E] disabled:opacity-50';
+const button = 'h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#22C55E] hover:bg-[#1B4E3E] disabled:opacity-50';
 
 const courierFields = [
     { key: 'name', label: 'Name', type: 'text' },

@@ -41,7 +41,7 @@ export default function Messages({ threads, active }: { threads: Thread[]; activ
                                 <button
                                     key={t.id}
                                     onClick={() => router.get('/messages', { with: t.id }, { preserveScroll: true })}
-                                    className={`flex w-full min-w-32 items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold ${current.id === t.id ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
+                                    className={`flex w-full min-w-32 items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold ${current.id === t.id ? 'bg-[#22C55E] text-[#0D3B2E]' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
                                 >
                                     <span className="truncate">{t.name}</span>
                                     {t.unread > 0 && <span className="rounded-full bg-red-600 px-2 text-xs text-white">{t.unread}</span>}
@@ -68,7 +68,7 @@ export default function Messages({ threads, active }: { threads: Thread[]; activ
                                     aria-label="Message"
                                     className="min-w-0 flex-1 rounded-full border bg-transparent px-4 py-2 text-sm outline-none focus:border-[#0D3B2E]"
                                 />
-                                <button onClick={send} disabled={busy} className="rounded-full bg-[#D4F34A] px-5 py-2 text-sm font-bold text-[#0D3B2E] disabled:opacity-50">
+                                <button onClick={send} disabled={busy} className="rounded-full bg-[#22C55E] px-5 py-2 text-sm font-bold text-[#0D3B2E] disabled:opacity-50">
                                     Send
                                 </button>
                             </div>

@@ -35,7 +35,7 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
 
                 {stats.orders === 0 && rows.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 fl-panel p-10 text-center dark:bg-card">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D4F34A] text-[#0D3B2E]">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E]">
                             <Wallet className="h-6 w-6" aria-hidden="true" />
                         </span>
                         <p className="text-base font-bold text-[#0D3B2E] dark:text-white">No sales yet</p>

@@ -39,7 +39,7 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
             {(['buyers', 'farmers', 'couriers', 'deleted'] as const).map((t) => (
               <button key={t} onClick={() => setTab(t)}
                 className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold capitalize transition sm:px-5 lg:flex-none ${
-                  tab === t ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
+                  tab === t ? 'bg-[#0D3B2E] text-[#22C55E]' : 'text-[#5A6B62] hover:text-[#151D19]'}`}>
                 {t} ({counts[t]})
               </button>
             ))}
@@ -96,7 +96,7 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
                       </button>
                     )}
                     <button onClick={() => suspend(u)} title={u.suspended_at ? 'They can log in again.' : "Can't log in until unblocked."}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${u.suspended_at ? 'border-[#0D3B2E]/30 text-[#0D3B2E] hover:bg-[#D4F34A]/20' : 'border-red-600/40 text-red-600 hover:bg-red-50'}`}>
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${u.suspended_at ? 'border-[#0D3B2E]/30 text-[#0D3B2E] hover:bg-[#22C55E]/20' : 'border-red-600/40 text-red-600 hover:bg-red-50'}`}>
                       {u.suspended_at ? 'Unblock' : 'Block account'}
                     </button>
                   </div>

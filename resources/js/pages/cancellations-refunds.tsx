@@ -81,7 +81,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
                                             <>
                                                 <p className="flex flex-wrap items-center gap-2 font-semibold">
                                                     {s.name}
-                                                    <span className="rounded-full bg-[#D4F34A]/40 px-2.5 py-0.5 text-xs font-bold">{statusText(s, o.fulfillment === 'pickup')}</span>
+                                                    <span className="rounded-full bg-[#22C55E]/40 px-2.5 py-0.5 text-xs font-bold">{statusText(s, o.fulfillment === 'pickup')}</span>
                                                 </p>
                                                 <ul className="space-y-1">
                                                     {s.items.map((i) => (

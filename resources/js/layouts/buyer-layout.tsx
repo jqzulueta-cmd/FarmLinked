@@ -40,11 +40,11 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
     const { url } = usePage();
     const getInitials = useInitials();
     const link = (active: boolean) =>
-        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${active ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
+        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${active ? 'bg-[#DCFCE7] font-bold text-[#15803D] dark:bg-[#22C55E]/15 dark:text-[#4ADE80]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">
-            <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-white/10 dark:bg-neutral-900/95 dark:text-white">
+            <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-[#263A30] dark:bg-[#0F1E17]/95 dark:text-white">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
                     <Link href="/dashboard" aria-label="FarmLinked home" className="flex shrink-0 items-center gap-2">
                         <Logo className="dark:[&>span]:text-white max-sm:[&>span]:hidden" />
@@ -73,12 +73,12 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                     <NavSearch />
 
                     <div className="flex items-center gap-1.5 sm:gap-3 xl:ml-auto">
-                        <Link href="/messages" className="relative rounded-full bg-[#F3FCF4] px-3 py-2.5 text-sm font-medium hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" aria-label="Messages">
+                        <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 text-sm font-medium hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
                             <MessageCircle className="h-4 w-4" aria-hidden="true" />
                             {!!unreadMessages && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{unreadMessages}</span>}
                         </Link>
-                        <NotificationsBell className="rounded-full bg-[#F3FCF4] px-3 py-2.5 hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" />
-                        <Link href="/cart" className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#D4F34A] px-4 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
+                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
+                        <Link href="/cart" className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#22C55E] px-4 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                             <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                             <span className="max-xl:sr-only">Cart · </span>
                             {cartCount ?? 0}
@@ -90,12 +90,12 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                             )}
                         </Link>
                         {/* very narrow phones: the theme switch stays reachable in Settings > Appearance */}
-                        <AppearanceToggleDropdown className="rounded-full bg-[#F3FCF4] text-[#0D3B2E] max-[419px]:hidden [&_button]:rounded-full [&_button]:hover:bg-[#E7F0E9] dark:bg-white/10 dark:text-white dark:[&_button]:hover:bg-white/20" />
+                        <AppearanceToggleDropdown className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 max-[419px]:hidden [&_button]:rounded-full [&_button]:hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:[&_button]:hover:bg-[#22C55E]/20" />
                         <DropdownMenu>
                             <DropdownMenuTrigger aria-label="Account" className="rounded-full">
                                 <Avatar className="size-9">
                                     <AvatarImage src={auth.user.avatar} alt={auth.user.name} />
-                                    <AvatarFallback className="bg-[#0D3B2E] font-bold text-[#D4F34A]">{getInitials(auth.user.name)}</AvatarFallback>
+                                    <AvatarFallback className="bg-[#0D3B2E] font-bold text-[#22C55E]">{getInitials(auth.user.name)}</AvatarFallback>
                                 </Avatar>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56" align="end">

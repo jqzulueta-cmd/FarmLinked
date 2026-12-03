@@ -128,7 +128,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
 
     const card = (on: boolean) =>
         `flex cursor-pointer gap-3 rounded-xl border p-4 ${
-            on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
+            on ? 'border-[#0D3B2E] bg-[#22C55E]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
         }`;
 
     return (
@@ -358,7 +358,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
                         type="submit"
                         disabled={form.processing || blocked || missing.length > 0}
                         aria-describedby={missing.length ? 'still-needed' : undefined}
-                        className="w-full rounded-full bg-[#D4F34A] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="w-full rounded-full bg-[#22C55E] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {form.processing
                             ? 'Placing order...'

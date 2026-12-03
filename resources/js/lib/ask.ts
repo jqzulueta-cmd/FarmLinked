@@ -49,7 +49,7 @@ export function ask({ title, message, action = 'Confirm', danger = false, cancel
             back.onclick = () => dialog.close('');
             buttons.append(back);
         }
-        const ok = el('button', `h-11 rounded-full px-6 text-sm font-bold ${danger ? 'bg-red-700 text-white hover:bg-red-800' : 'bg-[#0D3B2E] text-[#D4F34A] hover:bg-[#0a2f25]'}`, action);
+        const ok = el('button', `h-11 rounded-full px-6 text-sm font-bold ${danger ? 'bg-red-700 text-white hover:bg-red-800' : 'bg-[#0D3B2E] text-[#22C55E] hover:bg-[#0a2f25]'}`, action);
         ok.value = 'ok';
         buttons.append(ok);
         form.append(buttons);

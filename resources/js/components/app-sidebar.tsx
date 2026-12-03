@@ -1,5 +1,5 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import Logo from '@/components/logo';
+import Logo, { LogoMark } from '@/components/logo';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -46,24 +46,24 @@ type NavItem = {
     hint?: string;
 };
 
-/* FarmLinked sidebar: same deep-green + lime language as the landing and
-   login pages. Variables are set on the root so the inset wrapper, the
+/* FarmLinked sidebar: charcoal-green panel with a #22C55E active item, the same in light and dark mode. Variables are set on the root so the inset wrapper, the
    desktop sidebar and the mobile sheet all pick them up. */
 const sidebarTheme = `
     html:root, html.dark {
-        --sidebar: #0D3B2E;
+        --sidebar: #0f1e17;
         --sidebar-foreground: #FFFFFF;
-        --sidebar-primary: #D4F34A;
-        --sidebar-primary-foreground: #0D3B2E;
+        --sidebar-primary: #22C55E;
+        --sidebar-primary-foreground: #052e16;
         --sidebar-accent: rgba(255,255,255,0.08);
         --sidebar-accent-foreground: #FFFFFF;
         --sidebar-border: rgba(255,255,255,0.10);
-        --sidebar-ring: #D4F34A;
+        --sidebar-ring: #22C55E;
     }
 
     [data-sidebar="sidebar"] {
         overflow: hidden;
-        background: linear-gradient(170deg, #0D3B2E 0%, #0a2f25 55%, #00241A 100%);
+        background: linear-gradient(180deg, #102219 0%, #0d1b14 60%, #0b1712 100%);
+        border-right: 1px solid #263a30;
         font-family: 'Manrope', system-ui, sans-serif;
         color: #fff;
     }
@@ -101,16 +101,16 @@ const sidebarTheme = `
         color: #fff;
         transform: translateX(2px);
     }
-    [data-sidebar="menu-button"]:hover > svg:first-child { color: #D4F34A; }
+    [data-sidebar="menu-button"]:hover > svg:first-child { color: #4ADE80; }
 
     [data-sidebar="menu-button"][data-active="true"],
     [data-sidebar="menu-button"][data-active="true"]:hover {
-        background: #D4F34A;
-        color: #0D3B2E;
+        background: #22C55E;
+        color: #052e16;
         transform: none;
-        box-shadow: 0 10px 24px -12px rgba(229,251,110,0.7);
+        box-shadow: 0 8px 20px -10px rgba(34,197,94,0.55);
     }
-    [data-sidebar="menu-button"][data-active="true"] > svg:first-child { color: #0D3B2E; }
+    [data-sidebar="menu-button"][data-active="true"] > svg:first-child { color: #052e16; }
 
     /* "switch side" card (Seller side / User side / Back to admin) */
     [data-sidebar="menu-button"].fl-switch {
@@ -119,12 +119,12 @@ const sidebarTheme = `
         padding: 0.65rem 0.75rem;
         border-radius: 1rem;
         background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(229,251,110,0.4);
+        border: 1px solid rgba(34,197,94,0.35);
         color: #fff;
     }
     [data-sidebar="menu-button"].fl-switch:hover {
         background: rgba(255,255,255,0.14);
-        border-color: rgba(229,251,110,0.7);
+        border-color: rgba(34,197,94,0.7);
         transform: none;
     }
     [data-sidebar="menu-button"].fl-switch[data-active="true"],
@@ -166,7 +166,7 @@ const sidebarTheme = `
         justify-content: center;
     }
 
-    /* collapsed switch card: just the lime icon tile */
+    /* collapsed switch card: just the green icon tile */
     [data-collapsible="icon"] [data-sidebar="menu-button"].fl-switch {
         min-height: 2.6rem;
         background: transparent;
@@ -284,7 +284,7 @@ export function AppSidebar() {
 
             <Sidebar collapsible="icon" variant="inset">
                 {/* decoration: lime glow + layered meadow waves (same as login page) */}
-                <div className="pointer-events-none absolute -top-20 -left-16 h-56 w-56 rounded-full bg-[#D4F34A]/20 blur-3xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute -top-20 -left-16 h-56 w-56 rounded-full bg-[#22C55E]/20 blur-3xl" aria-hidden="true" />
                 <svg
                     className="pointer-events-none absolute right-0 bottom-0 left-0 h-44 w-full"
                     viewBox="0 0 300 180"
@@ -292,23 +292,21 @@ export function AppSidebar() {
                     aria-hidden="true"
                 >
                     <path d="M0 70C60 40 120 90 180 62S270 40 300 58V180H0Z" fill="#727E6E" opacity="0.35" />
-                    <path d="M0 110C70 80 130 130 190 104S270 86 300 100V180H0Z" fill="#D4F34A" opacity="0.16" />
-                    <path d="M0 146C80 120 140 160 200 140S270 126 300 138V180H0Z" fill="#D4F34A" opacity="0.10" />
+                    <path d="M0 110C70 80 130 130 190 104S270 86 300 100V180H0Z" fill="#22C55E" opacity="0.16" />
+                    <path d="M0 146C80 120 140 160 200 140S270 126 300 138V180H0Z" fill="#22C55E" opacity="0.10" />
                 </svg>
 
                 {/* brand */}
                 <SidebarHeader className="relative z-10 px-4 pt-5 pb-3 group-data-[collapsible=icon]:px-2">
                     <Link href={homeHref} className="flex flex-col items-start gap-3 group-data-[collapsible=icon]:items-center" aria-label="FarmLinked">
-                        <span className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E] group-data-[collapsible=icon]:flex">
-                            F
-                        </span>
+                        <LogoMark className="hidden h-9 w-11 group-data-[collapsible=icon]:block" />
                         <Logo tone="light" className="group-data-[collapsible=icon]:hidden" />
                         {/* role badge */}
                         <span
-                            className="flex items-center gap-2 rounded-full bg-[#D4F34A]/15 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#D4F34A] uppercase group-data-[collapsible=icon]:hidden"
+                            className="flex items-center gap-2 rounded-full bg-[#22C55E]/15 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#22C55E] uppercase group-data-[collapsible=icon]:hidden"
                             style={{ fontFamily: MONO }}
                         >
-                            <span className="h-2 w-2 rounded-full bg-[#D4F34A]" />
+                            <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
                             {isAdmin ? 'Admin' : isFarmer ? 'Farmer' : 'Member'} account
                         </span>
                     </Link>
@@ -341,7 +339,7 @@ export function AppSidebar() {
                                                 {!!item.badge && item.badge > 0 ? (
                                                     <span
                                                         className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold group-data-[collapsible=icon]:hidden ${
-                                                            active ? 'bg-[#0D3B2E] text-[#D4F34A]' : 'bg-[#D4F34A] text-[#0D3B2E]'
+                                                            active ? 'bg-[#0D3B2E] text-[#22C55E]' : 'bg-[#22C55E] text-[#0D3B2E]'
                                                         }`}
                                                     >
                                                         {item.badge}
@@ -367,14 +365,14 @@ export function AppSidebar() {
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={isActive(switchItem)} tooltip={switchItem.title} className="fl-switch">
                                     <Link href={switchItem.href} prefetch>
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D4F34A] text-[#0D3B2E]">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#22C55E] text-[#0D3B2E]">
                                             <switchItem.icon className="!h-[1.15rem] !w-[1.15rem]" />
                                         </span>
                                         <span className="flex min-w-0 flex-col text-left group-data-[collapsible=icon]:hidden">
                                             <span className="truncate text-sm leading-tight font-bold">{switchItem.title}</span>
                                             {switchItem.hint && <span className="truncate text-[11.5px] font-medium text-white/65">{switchItem.hint}</span>}
                                         </span>
-                                        <ChevronRight className="ml-auto !h-4 !w-4 shrink-0 text-[#D4F34A] group-data-[collapsible=icon]:hidden" />
+                                        <ChevronRight className="ml-auto !h-4 !w-4 shrink-0 text-[#22C55E] group-data-[collapsible=icon]:hidden" />
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -384,7 +382,7 @@ export function AppSidebar() {
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <SidebarMenuButton tooltip="Profile" className="fl-profile group">
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#D4F34A] text-sm font-bold text-[#0D3B2E]">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">
                                             {props.auth?.user?.avatar ? <img src={props.auth.user.avatar} alt="" className="h-full w-full object-cover" /> : initial}
                                         </span>
                                         <span className="font-semibold group-data-[collapsible=icon]:hidden">Profile</span>
@@ -392,14 +390,14 @@ export function AppSidebar() {
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl">
-                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#D4F34A]/50 focus:text-[#0D3B2E]">
+                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#22C55E]/50 focus:text-[#0D3B2E]">
                                         <Link href="/settings/profile" className="flex w-full items-center gap-2">
                                             <Settings className="h-4 w-4" />
                                             Settings
                                         </Link>
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
-                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#D4F34A]/50 focus:text-[#0D3B2E]">
+                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#22C55E]/50 focus:text-[#0D3B2E]">
                                         <Link method="post" href="/logout" as="button" className="flex w-full items-center gap-2">
                                             <LogOut className="h-4 w-4" />
                                             Log out

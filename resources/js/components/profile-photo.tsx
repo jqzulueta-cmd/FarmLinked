@@ -36,7 +36,7 @@ export default function ProfilePhoto({ name, src, isSeller }: { name: string; sr
         <div className="flex flex-wrap items-center gap-4">
             <Avatar className="h-20 w-20">
                 {src && <AvatarImage src={src} alt={`Photo of ${name}`} />}
-                <AvatarFallback className="bg-[#0D3B2E] text-xl font-bold text-[#D4F34A]">{getInitials(name)}</AvatarFallback>
+                <AvatarFallback className="bg-[#0D3B2E] text-xl font-bold text-[#22C55E]">{getInitials(name)}</AvatarFallback>
             </Avatar>
             <div className="space-y-2">
                 <div className="flex flex-wrap gap-2">

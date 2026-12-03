@@ -47,7 +47,7 @@ export default function Farmers({ farmers }: { farmers: Farmer[] }) {
                         return (
                             <Reveal key={f.id} delay={(i % 3) * 80} className="fl-card fl-panel flex flex-col gap-4 p-5">
                                 <div className="flex items-center gap-3">
-                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#D4F34A] text-lg font-bold text-[#0D3B2E]">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#22C55E] text-lg font-bold text-[#0D3B2E]">
                                         {f.photo ? <img src={f.photo} alt="" className="h-full w-full object-cover" /> : f.name.charAt(0).toUpperCase()}
                                     </span>
                                     <div className="min-w-0 flex-1">

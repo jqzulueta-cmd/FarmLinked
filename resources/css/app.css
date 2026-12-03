@@ -85,8 +85,8 @@
     --card-foreground: hsl(0, 0%, 3.9%);
     --popover: hsl(0, 0%, 100%);
     --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: #0d3b2e;
-    --primary-foreground: hsl(0, 0%, 98%);
+    --primary: #22c55e;
+    --primary-foreground: #052e16;
     --secondary: #e7f0e9;
     --secondary-foreground: hsl(0, 0%, 9%);
     --muted: #edf6ef;
@@ -97,7 +97,7 @@
     --destructive-foreground: hsl(0, 0%, 98%);
     --border: #e2e8df;
     --input: #d1d9ce;
-    --ring: #0d3b2e;
+    --ring: #22c55e;
     --chart-1: hsl(12, 76%, 61%);
     --chart-2: hsl(173, 58%, 39%);
     --chart-3: hsl(197, 37%, 24%);
@@ -179,12 +179,11 @@
     .fl-panel { background: #fff; border: 1px solid #e2e8df; border-radius: 1rem; box-shadow: 0 4px 20px -2px rgba(13, 59, 46, 0.05), 0 2px 6px -1px rgba(13, 59, 46, 0.03); }
     .fl-chip { display: inline-flex; height: 2.25rem; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 9999px; border: 1px solid #e2e8df; background: #fff; padding: 0 1rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: #151d19; transition: background-color 0.15s, border-color 0.15s; }
     .fl-chip:hover { border-color: #0d3b2e; }
-    .fl-chip[aria-pressed='true'] { border-color: #0d3b2e; background: #0d3b2e; color: #fff; }
+    .fl-chip[aria-pressed='true'] { border-color: #22c55e; background: #22c55e; color: #052e16; }
     .fl-input { height: 2.75rem; width: 100%; border-radius: 0.75rem; border: 1px solid #d1d9ce; background: #fff; padding: 0 0.875rem; font-size: 0.875rem; color: #151d19; outline: none; }
-    .fl-input:focus { border-color: #0d3b2e; box-shadow: 0 0 0 2px #d4f34a; }
+    .fl-input:focus { border-color: #0d3b2e; box-shadow: 0 0 0 2px #22C55E; }
     .dark .fl-title { color: #fff; }
     .dark .fl-panel, .dark .fl-chip, .dark .fl-input { background: var(--fl-d-surface); border-color: var(--fl-d-border); color: var(--fl-d-ink); }
-    .dark .fl-chip[aria-pressed='true'] { background: #d4f34a; border-color: #d4f34a; color: #0d3b2e; }
     /* admin pages pin light panels, except in dark mode */
     html:not(.dark) .fl-light .fl-panel { background: #fff; border-color: #e2e8df; color: #151d19; }
 }
@@ -237,4 +236,17 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, currentCol
   --accent: #e7f0e9;
   --background: #f3fcf4;
   color: #151d19;
+}
+
+/* dark-green pill buttons are the primary action: #22C55E with deep-green text in both themes, like the active sidebar item.
+   Unlayered so it wins over the Tailwind classes on the button; buttons with their own dark: colour are left alone. */
+:is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) {
+    background-color: #22c55e;
+    color: #052e16;
+}
+:is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) :is([class*='text-[#22C55E]' i], .text-white) {
+    color: #052e16;
+}
+:is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']):is([class~='hover:bg-[#0a2f25]' i], [class~='hover:bg-[#0B4A2F]' i], [class~='hover:bg-[#1B4E3E]' i]):hover {
+    background-color: #16a34a;
 }

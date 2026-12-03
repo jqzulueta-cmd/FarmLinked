@@ -43,15 +43,15 @@ export default function SellerLayout({ children, courier = false }: { children: 
     const tabs = courier ? [] : TABS;
     const active = (href: string) => (href === '/farmer' ? path === '/farmer' : path.startsWith(href));
     const tab = (on: boolean) =>
-        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
+        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-[#DCFCE7] font-bold text-[#15803D] dark:bg-[#22C55E]/15 dark:text-[#4ADE80]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">
-            <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-white/10 dark:bg-neutral-900/95 dark:text-white">
+            <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-[#263A30] dark:bg-[#0F1E17]/95 dark:text-white">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
                     <Link href={courier ? '/courier' : '/farmer'} aria-label={courier ? 'My deliveries' : 'Seller dashboard'} className="flex shrink-0 items-center gap-2">
                         <Logo className="dark:[&>span]:text-white max-sm:[&>span]:hidden" />
-                        <span className="rounded-full bg-[#0D3B2E] text-[#D4F34A] px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{courier ? 'Courier' : 'Seller'}</span>
+                        <span className="rounded-full bg-[#DCFCE7] text-[#15803D] dark:bg-[#22C55E]/15 dark:text-[#4ADE80] px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase">{courier ? 'Courier' : 'Seller'}</span>
                     </Link>
 
                     <nav aria-label="Seller" className="hidden items-center gap-1 xl:flex">
@@ -68,19 +68,19 @@ export default function SellerLayout({ children, courier = false }: { children: 
                                 <Link href="/dashboard" className="hidden h-10 items-center rounded-full border border-[#0D3B2E]/25 px-4 text-sm font-semibold hover:bg-[#F3FCF4] dark:border-white/30 dark:hover:bg-white/10 sm:inline-flex">
                                     Back to home
                                 </Link>
-                                <Link href="/messages" className="relative rounded-full bg-[#F3FCF4] px-3 py-2.5 hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" aria-label="Messages">
+                                <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
                                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                                     {!!unreadMessages && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{unreadMessages}</span>}
                                 </Link>
                             </>
                         )}
-                        <NotificationsBell className="rounded-full bg-[#F3FCF4] px-3 py-2.5 hover:bg-[#E7F0E9] dark:bg-white/10 dark:hover:bg-white/20" />
-                        <AppearanceToggleDropdown className="rounded-full bg-[#F3FCF4] text-[#0D3B2E] [&_button]:rounded-full [&_button]:hover:bg-[#E7F0E9] dark:bg-white/10 dark:text-white dark:[&_button]:hover:bg-white/20" />
+                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
+                        <AppearanceToggleDropdown className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 [&_button]:rounded-full [&_button]:hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:[&_button]:hover:bg-[#22C55E]/20" />
                         <DropdownMenu>
                             <DropdownMenuTrigger aria-label="Account" className="rounded-full">
                                 <Avatar className="size-9">
                                     <AvatarImage src={auth.user.avatar} alt={auth.user.name} />
-                                    <AvatarFallback className="bg-[#0D3B2E] font-bold text-[#D4F34A]">{getInitials(auth.user.name)}</AvatarFallback>
+                                    <AvatarFallback className="bg-[#0D3B2E] font-bold text-[#22C55E]">{getInitials(auth.user.name)}</AvatarFallback>
                                 </Avatar>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56" align="end">

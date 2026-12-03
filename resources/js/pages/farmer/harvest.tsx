@@ -25,12 +25,12 @@ export default function FarmerHarvests({ rows }: { rows: Row[] }) {
 
                 {rows.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 fl-panel p-10 text-center">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D4F34A] text-[#0D3B2E]">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E]">
                             <CalendarDays className="h-6 w-6" aria-hidden="true" />
                         </span>
                         <p className="text-base font-bold text-[#0D3B2E] dark:text-white">Nothing scheduled yet</p>
                         <p className="max-w-sm text-sm text-muted-foreground">Set a harvest date when you add a product and it will be listed here.</p>
-                        <Link href="/farmer/products/create" className="mt-1 rounded-full bg-[#D4F34A] px-6 py-2.5 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
+                        <Link href="/farmer/products/create" className="mt-1 rounded-full bg-[#22C55E] px-6 py-2.5 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                             Add product
                         </Link>
                     </div>

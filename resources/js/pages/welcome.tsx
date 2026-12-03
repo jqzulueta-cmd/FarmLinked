@@ -73,7 +73,7 @@ function LimeButton({ href, children }: { href: string; children: ReactNode }) {
     return (
         <Link
             href={href}
-            className="group inline-flex items-center gap-2 rounded-full bg-[#D4F34A] px-7 py-3.5 text-xs font-bold tracking-[0.08em] text-[#0D3B2E] uppercase shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition-all hover:scale-[1.03] active:scale-[0.98]"
+            className="group inline-flex items-center gap-2 rounded-full bg-[#22C55E] px-7 py-3.5 text-xs font-bold tracking-[0.08em] text-[#0D3B2E] uppercase shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition-all hover:scale-[1.03] active:scale-[0.98]"
             style={label}
         >
             {children}
@@ -102,7 +102,7 @@ const steps = [
                 <span className="text-[11px] font-bold tracking-wider text-[#5A6B62] uppercase" style={label}>Fast access</span>
                 <div className="flex h-10 items-center rounded-lg bg-[#EDF6EF] px-3 text-xs text-[#414845]">juan@farmcoop.ph</div>
                 <div className="flex h-10 items-center rounded-lg bg-[#EDF6EF] px-3 text-xs text-[#414845]">••••••••••••</div>
-                <div className="rounded-lg bg-[#D4F34A] py-2.5 text-center text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>Log in / Register</div>
+                <div className="rounded-lg bg-[#22C55E] py-2.5 text-center text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>Log in / Register</div>
             </div>
         ),
     },
@@ -152,7 +152,7 @@ const steps = [
             <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold tracking-wider text-[#5A6B62] uppercase" style={label}>Admin screening</span>
-                    <span className="inline-flex items-center gap-1 rounded bg-[#D4F34A] px-2 py-0.5 text-[11px] font-bold text-[#0D3B2E]"><CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified</span>
+                    <span className="inline-flex items-center gap-1 rounded bg-[#22C55E] px-2 py-0.5 text-[11px] font-bold text-[#0D3B2E]"><CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified</span>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D3B2E] font-bold text-white">JD</span>
@@ -172,15 +172,15 @@ const steps = [
         art: (
             <div className="space-y-3 rounded-xl bg-[#0D3B2E] p-4 text-white">
                 <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold tracking-wider text-[#D4F34A] uppercase" style={label}>Seller dashboard active</span>
-                    <Store className="h-5 w-5 text-[#D4F34A]" aria-hidden="true" />
+                    <span className="text-[11px] font-bold tracking-wider text-[#22C55E] uppercase" style={label}>Seller dashboard active</span>
+                    <Store className="h-5 w-5 text-[#22C55E]" aria-hidden="true" />
                 </div>
                 <p className="text-sm font-bold">You are approved to sell!</p>
                 <div className="flex items-center justify-between rounded-lg bg-white/10 p-2.5 text-xs">
                     <span>New order</span>
-                    <span className="font-bold text-[#D4F34A]">₱570 paid to you</span>
+                    <span className="font-bold text-[#22C55E]">₱570 paid to you</span>
                 </div>
-                <div className="rounded-lg bg-[#D4F34A] py-2 text-center text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>Go to seller dashboard</div>
+                <div className="rounded-lg bg-[#22C55E] py-2 text-center text-[11px] font-bold tracking-wider text-[#0D3B2E] uppercase" style={label}>Go to seller dashboard</div>
             </div>
         ),
     },
@@ -243,7 +243,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                         <nav className="hidden items-center gap-6 text-xs font-semibold tracking-wider uppercase xl:flex" style={label} aria-label="Sections">
                             {NAV.map((n) => (
-                                <a key={n.id} href={`#${n.id}`} className={`transition-colors ${active === n.id ? 'font-bold text-[#D1F047]' : 'text-white/80 hover:text-white'}`}>
+                                <a key={n.id} href={`#${n.id}`} className={`transition-colors ${active === n.id ? 'font-bold text-[#22C55E]' : 'text-white/80 hover:text-white'}`}>
                                     {n.label}
                                 </a>
                             ))}
@@ -251,7 +251,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                         <div className="flex items-center gap-2 sm:gap-4">
                             {auth.user ? (
-                                <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
+                                <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
                                     Dashboard <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
                             ) : (
@@ -261,7 +261,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     </Link>
                                     <Link
                                         href={reg()}
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F34A] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5 shadow-[0_4px_16px_rgba(209,240,71,0.35)] transition-transform hover:scale-[1.03]"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5 shadow-[0_4px_16px_rgba(209,240,71,0.35)] transition-transform hover:scale-[1.03]"
                                         style={label}
                                     >
                                         Register <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -293,14 +293,14 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                 <main>
                     {/* ============ HERO ============ */}
                     <section id="home" className="relative overflow-hidden bg-[#00241A] px-6 pt-36 pb-20 text-white lg:px-8 lg:pb-28">
-                        <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[#D1F047]/20 blur-3xl" aria-hidden="true" />
+                        <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[#22C55E]/20 blur-3xl" aria-hidden="true" />
                         <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#A3D0BE]/15 blur-3xl" aria-hidden="true" />
 
                         <div className="relative z-10 mx-auto max-w-[1320px]">
                             <Reveal className="mb-5 flex justify-center">
                                 <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur-md">
-                                    <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#D1F047]" />
-                                    <span className="text-[11px] font-bold tracking-wider text-[#D1F047] uppercase" style={label}>Direct farm-to-market</span>
+                                    <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#22C55E]" />
+                                    <span className="text-[11px] font-bold tracking-wider text-[#22C55E] uppercase" style={label}>Direct farm-to-market</span>
                                     <span className="text-xs text-white/40">|</span>
                                     <span className="text-xs text-[#EDF6EF]">Fewer middlemen</span>
                                 </div>
@@ -311,9 +311,9 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     <h1 className="max-w-3xl text-[40px] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-6xl" style={head}>
                                         Sell the harvest <br className="hidden sm:inline" />
                                         {/* phones: the phrase is wider than the screen, so it wraps inline and skips the underline */}
-                                        <span className="relative text-[#D1F047] sm:inline-block">
+                                        <span className="relative text-[#22C55E] sm:inline-block">
                                             before you plant it.
-                                            <svg className="absolute -bottom-2 left-0 hidden h-3 w-full text-[#D1F047]/60 sm:block" fill="none" viewBox="0 0 280 12" aria-hidden="true">
+                                            <svg className="absolute -bottom-2 left-0 hidden h-3 w-full text-[#22C55E]/60 sm:block" fill="none" viewBox="0 0 280 12" aria-hidden="true">
                                                 <path className="fl-draw" d="M3 9C60 3 200 2 277 8" stroke="currentColor" strokeLinecap="round" strokeWidth="4" />
                                             </svg>
                                         </span>
@@ -331,9 +331,9 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     </a>
                                 </Reveal>
                                 <Reveal delay={320} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-[13px] font-medium text-[#EDF6EF]/90">
-                                    <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-5 w-5 text-[#D1F047]" aria-hidden="true" /> Admin-vetted local farmers</span>
-                                    <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 text-[#D1F047]" aria-hidden="true" /> Secure online payment</span>
-                                    <span className="inline-flex items-center gap-1.5"><Truck className="h-5 w-5 text-[#D1F047]" aria-hidden="true" /> Pickup or delivery</span>
+                                    <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Admin-vetted local farmers</span>
+                                    <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Secure online payment</span>
+                                    <span className="inline-flex items-center gap-1.5"><Truck className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Pickup or delivery</span>
                                 </Reveal>
                             </div>
                         </div>
@@ -354,7 +354,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     <img src="/images/buhat.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-[#00241A] via-[#00241A]/60 to-transparent" />
                                     <div className="relative z-10 flex flex-col gap-2">
-                                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D1F047] px-3 py-1 text-[11px] font-bold tracking-wider text-[#181E00] uppercase shadow-sm" style={label}>
+                                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-1 text-[11px] font-bold tracking-wider text-[#181E00] uppercase shadow-sm" style={label}>
                                             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified farmers only
                                         </span>
                                         <h3 className="text-[28px] leading-9 font-bold text-white" style={head}>Real farmers only</h3>
@@ -363,7 +363,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 </Reveal>
 
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-7 lg:gap-6">
-                                    <Reveal delay={100} className={`flex flex-col justify-between gap-4 rounded-2xl bg-[#D1F047] p-6 text-[#5A6B00] shadow-sm sm:col-span-2 lg:p-8 ${cardLift}`}>
+                                    <Reveal delay={100} className={`flex flex-col justify-between gap-4 rounded-2xl bg-[#22C55E] p-6 text-[#5A6B00] shadow-sm sm:col-span-2 lg:p-8 ${cardLift}`}>
                                         <div className="flex items-center justify-between">
                                             <span className="rounded-full bg-black/10 px-3 py-1 text-[11px] font-bold tracking-wider uppercase" style={label}>Pre-orders</span>
                                             <CalendarDays className="h-7 w-7 text-[#00241A]" aria-hidden="true" />
@@ -392,15 +392,15 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                                     <Reveal delay={260} className={`flex flex-col justify-between gap-4 rounded-2xl bg-[#0D3B2E] p-6 text-white shadow-sm ${cardLift}`}>
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[11px] font-bold tracking-wider text-[#D1F047] uppercase" style={label}>Fewer middlemen</span>
-                                            <Handshake className="h-7 w-7 text-[#D1F047]" aria-hidden="true" />
+                                            <span className="text-[11px] font-bold tracking-wider text-[#22C55E] uppercase" style={label}>Fewer middlemen</span>
+                                            <Handshake className="h-7 w-7 text-[#22C55E]" aria-hidden="true" />
                                         </div>
                                         <div>
-                                            <div className="mb-1 text-4xl leading-none font-black tracking-tight text-[#D1F047]" style={head}>Direct</div>
+                                            <div className="mb-1 text-4xl leading-none font-black tracking-tight text-[#22C55E]" style={head}>Direct</div>
                                             <p className="text-[15px] leading-6 text-[#E1EAE3]">Skip the long chain of traders. One direct deal between the grower and the buyer.</p>
                                         </div>
                                         <div className="flex items-center gap-2 text-xs font-semibold text-[#EDF6EF]">
-                                            <Check className="h-4 w-4 shrink-0 text-[#D1F047]" aria-hidden="true" /> Payment held until you confirm receipt, refunds if something is wrong
+                                            <Check className="h-4 w-4 shrink-0 text-[#22C55E]" aria-hidden="true" /> Payment held until you confirm receipt, refunds if something is wrong
                                         </div>
                                     </Reveal>
                                 </div>
@@ -425,7 +425,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                                 {features.map((f, i) => (
                                     <Reveal key={f.title} delay={(i % 3) * 90} className={`group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm lg:p-8 ${cardLift}`}>
-                                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D1F047] text-[#00241A] transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
+                                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#22C55E] text-[#00241A] transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
                                             <f.icon className="h-6 w-6" aria-hidden="true" />
                                         </span>
                                         <h3 className="text-xl font-semibold text-[#00241A]" style={head}>{f.title}</h3>
@@ -461,7 +461,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                             <Reveal
                                                 from="scale"
                                                 delay={150}
-                                                className={`z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[22px] font-bold shadow-md ring-4 ring-[#F3FCF4] ${s.n === 5 ? 'bg-[#D1F047] text-[#181E00]' : 'bg-[#00241A] text-[#D1F047]'}`}
+                                                className={`z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[22px] font-bold shadow-md ring-4 ring-[#F3FCF4] ${s.n === 5 ? 'bg-[#22C55E] text-[#181E00]' : 'bg-[#00241A] text-[#22C55E]'}`}
                                                 style={label}
                                             >
                                                 {s.n}
@@ -539,7 +539,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                                 <GrowBar pct={Math.max(o.reserved, 3)} />
                                                 <Link
                                                     href={o.id ? (auth.user ? `/products/${o.id}` : route('login')) : reg()}
-                                                    className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-[#EDF6EF] py-2.5 text-[11px] font-bold tracking-wider text-[#151D19] uppercase transition-colors hover:bg-[#D1F047] hover:text-[#5A6B00]"
+                                                    className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-[#EDF6EF] py-2.5 text-[11px] font-bold tracking-wider text-[#151D19] uppercase transition-colors hover:bg-[#22C55E] hover:text-[#5A6B00]"
                                                     style={label}
                                                 >
                                                     Pre-order <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
@@ -572,27 +572,27 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     <Reveal
                                         key={r.name}
                                         delay={i * 120}
-                                        className={`flex flex-col rounded-2xl p-6 ${r.featured ? 'border-2 border-[#D1F047] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.12)]' : cardBase} ${cardLift}`}
+                                        className={`flex flex-col rounded-2xl p-6 ${r.featured ? 'border-2 border-[#22C55E] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.12)]' : cardBase} ${cardLift}`}
                                     >
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-3">
-                                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D1F047] text-[#00241A]"><r.icon className="h-5 w-5" aria-hidden="true" /></span>
+                                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#22C55E] text-[#00241A]"><r.icon className="h-5 w-5" aria-hidden="true" /></span>
                                                 <span className="text-xs font-bold tracking-wider uppercase" style={label}>{r.name}</span>
                                             </div>
-                                            {r.featured && <span className="rounded-full bg-[#D1F047] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#00241A] uppercase" style={label}>Grow with us</span>}
+                                            {r.featured && <span className="rounded-full bg-[#22C55E] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#00241A] uppercase" style={label}>Grow with us</span>}
                                         </div>
                                         <p className="mt-5 min-h-12 text-[15px] leading-6 text-[#414845]">{r.text}</p>
                                         <ul className="mt-4 flex-1 space-y-3 text-sm">
                                             {r.points.map((p) => (
                                                 <li key={p} className="flex items-start gap-2.5">
-                                                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#00241A]"><Check className="h-3 w-3 text-[#D1F047]" strokeWidth={3} aria-hidden="true" /></span>
+                                                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#00241A]"><Check className="h-3 w-3 text-[#22C55E]" strokeWidth={3} aria-hidden="true" /></span>
                                                     {p}
                                                 </li>
                                             ))}
                                         </ul>
                                         <Link
                                             href={r.featured ? route('sell.start') : reg()}
-                                            className={`mt-6 block rounded-full py-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase transition-colors ${r.featured ? 'bg-[#D1F047] text-[#00241A] hover:bg-[#B6D32A]' : 'bg-[#00241A] text-[#D1F047] hover:bg-[#0D3B2E]'}`}
+                                            className={`mt-6 block rounded-full py-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase transition-colors ${r.featured ? 'bg-[#22C55E] text-[#00241A] hover:bg-[#4ADE80]' : 'bg-[#00241A] text-[#22C55E] hover:bg-[#0D3B2E]'}`}
                                             style={label}
                                         >
                                             {r.cta}
@@ -613,7 +613,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                             <img src="/images/cow.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-r from-[#00241A]/95 via-[#00241A]/65 to-transparent" />
                             <div className="relative max-w-lg p-8 text-white sm:p-14">
-                                <p className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#D4F34A] uppercase" style={label}><Leaf className="h-4 w-4" aria-hidden="true" /> Join the agricultural shift</p>
+                                <p className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#22C55E] uppercase" style={label}><Leaf className="h-4 w-4" aria-hidden="true" /> Join the agricultural shift</p>
                                 <h2 className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl" style={head}>Plant with a buyer already waiting.</h2>
                                 <p className="mt-4 text-[15px] leading-relaxed text-white/85">Create a free account to order from local farmers. Farmers can apply to sell once they are registered.</p>
                                 <div className="mt-7"><LimeButton href={reg()}>Get started</LimeButton></div>
@@ -629,10 +629,10 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                             <div className="max-w-xs">
                                 <Link href="/" aria-label={BRAND} className="inline-flex"><Logo tone="light" /></Link>
                                 <p className="mt-4 text-sm leading-relaxed text-white/70">Fresh produce, straight from local farmers to your table. Pre-order, pay online and pick up or get it delivered.</p>
-                                <Link href={reg()} className="mt-5 inline-flex h-11 items-center rounded-full bg-[#D4F34A] px-6 text-sm font-bold text-[#0D3B2E] hover:brightness-95">Create free account</Link>
+                                <Link href={reg()} className="mt-5 inline-flex h-11 items-center rounded-full bg-[#22C55E] px-6 text-sm font-bold text-[#0D3B2E] hover:brightness-95">Create free account</Link>
                             </div>
                             <nav aria-label="Explore" className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#D4F34A] uppercase" style={label}>Explore</p>
+                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Explore</p>
                                 <ul className="space-y-2.5 text-white/80">
                                     {NAV.slice(0, 4).map((n) => (
                                         <li key={n.id}><a href={`#${n.id}`} className="hover:text-white hover:underline">{n.label}</a></li>
@@ -640,7 +640,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 </ul>
                             </nav>
                             <nav aria-label="Join" className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#D4F34A] uppercase" style={label}>Join</p>
+                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Join</p>
                                 <ul className="space-y-2.5 text-white/80">
                                     <li><a href="#roles" className="hover:text-white hover:underline">Sell as a farmer</a></li>
                                     <li><a href="#pre-orders" className="hover:text-white hover:underline">Buy fresh produce</a></li>
@@ -649,12 +649,12 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 </ul>
                             </nav>
                             <div className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#D4F34A] uppercase" style={label}>Why FarmLinked</p>
+                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Why FarmLinked</p>
                                 <ul className="space-y-2.5 text-white/80">
-                                    <li className="flex items-center gap-2"><UserRound className="h-4 w-4 text-[#D4F34A]" aria-hidden="true" /> Verified farmers</li>
-                                    <li className="flex items-center gap-2"><Tags className="h-4 w-4 text-[#D4F34A]" aria-hidden="true" /> Farmers set fair prices</li>
-                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-[#D4F34A]" aria-hidden="true" /> Refunds if something is wrong</li>
-                                    <li className="flex items-center gap-2"><Truck className="h-4 w-4 text-[#D4F34A]" aria-hidden="true" /> Pickup or delivery</li>
+                                    <li className="flex items-center gap-2"><UserRound className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Verified farmers</li>
+                                    <li className="flex items-center gap-2"><Tags className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Farmers set fair prices</li>
+                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Refunds if something is wrong</li>
+                                    <li className="flex items-center gap-2"><Truck className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Pickup or delivery</li>
                                 </ul>
                             </div>
                         </div>

@@ -109,7 +109,7 @@ function PaymentBox({ order }: { order: Order }) {
                         <label
                             key={c.value}
                             className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 ${
-                                on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                                on ? 'border-[#0D3B2E] bg-[#22C55E]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
                             }`}
                         >
                             <input type="radio" name="channel" value={c.value} checked={on} onChange={() => form.setData('channel', c.value)} />
@@ -178,7 +178,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
             <PrintReceipt order={order} />
             <div className="mx-auto w-full max-w-2xl space-y-4 print:hidden">
                 <div className="flex items-start gap-4 rounded-2xl bg-[#0D3B2E] p-6 text-white dark:border dark:border-[#263A30] dark:bg-[#12231B]">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#D4F34A] text-[#0D3B2E]">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#22C55E] text-[#0D3B2E]">
                         <ShoppingCart className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -202,7 +202,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                     )}
                     {sellers.map((s) => (
                         <div key={s.id} className="space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#D4F34A]/30 px-3 py-2 text-sm dark:bg-[#22C55E]/10">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#22C55E]/30 px-3 py-2 text-sm dark:bg-[#22C55E]/10">
                                 <span className="flex items-center gap-2 font-semibold">
                                     <Store className="h-4 w-4" aria-hidden="true" /> Sold by {s.name}
                                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.refunded ? 'bg-red-100 text-red-800' : s.received ? chip.confirmed : chip[s.status]}`}>{s.refunded ? 'Refunded' : s.received ? 'Received' : statusText(s.status)}</span>
@@ -294,12 +294,12 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                 </div>
 
                 {canConfirm && (
-                    <div className="space-y-2 rounded-2xl border-2 border-[#0D3B2E] bg-[#D4F34A]/30 p-4 print:hidden dark:border-[#22C55E]">
+                    <div className="space-y-2 rounded-2xl border-2 border-[#0D3B2E] bg-[#22C55E]/30 p-4 print:hidden dark:border-[#22C55E]">
                         <p className="text-sm font-semibold">Your order is ready</p>
                         <p className="text-xs text-muted-foreground">
                             Tap below once you have it. This completes the order, releases your held payment to the seller, and lets you rate them.
                         </p>
-                        <button type="button" onClick={confirmReceived} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#D4F34A] hover:bg-[#0a2f25]">
+                        <button type="button" onClick={confirmReceived} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25]">
                             I received my order
                         </button>
                     </div>
@@ -316,7 +316,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                 )}
 
                 <div className="flex flex-wrap gap-2 print:hidden">
-                    <Link href="/orders" className="flex-1 rounded-full bg-[#D4F34A] py-3 text-center text-sm font-bold text-[#0D3B2E]">
+                    <Link href="/orders" className="flex-1 rounded-full bg-[#22C55E] py-3 text-center text-sm font-bold text-[#0D3B2E]">
                         View orders
                     </Link>
                     <button type="button" onClick={() => window.print()} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border py-3 text-sm font-semibold">

@@ -94,7 +94,7 @@ function Card({ d }: { d: Delivery }) {
                     <input type="file" accept="image/*" capture="environment" onChange={(e) => done.setData('photo', e.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm font-normal" />
                 </label>
                 {done.errors.photo && <p className="text-red-600">{done.errors.photo}</p>}
-                <button type="submit" disabled={done.processing} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#D4F34A] disabled:opacity-50">
+                <button type="submit" disabled={done.processing} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#22C55E] disabled:opacity-50">
                     Mark as delivered
                 </button>
             </form>

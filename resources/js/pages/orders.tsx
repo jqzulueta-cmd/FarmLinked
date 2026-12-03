@@ -82,7 +82,7 @@ function OrderCard({ order: o }: { order: Order }) {
     const done = group === 'delivered' || group === 'cancelled';
     const receipt = `/orders/${o.id}/confirmation`;
     const sellers = [...new Map(o.items.map((i) => [i.seller_id, i.seller])).entries()];
-    const main = 'rounded-full bg-[#D4F34A] px-5 py-2.5 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:opacity-60';
+    const main = 'rounded-full bg-[#22C55E] px-5 py-2.5 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:opacity-60';
     const small = 'inline-flex items-center gap-1.5 py-2 text-sm font-semibold hover:underline';
     // one main button, picked by what the buyer needs to do next
     const next =
@@ -214,7 +214,7 @@ export default function Orders({ orders, summary }: { orders: Order[]; summary: 
                 {orders.length === 0 ? (
                     <div className="fl-panel p-10 text-center">
                         <p className="text-sm text-muted-foreground">You have no orders yet.</p>
-                        <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-[#D4F34A] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">
+                        <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-[#22C55E] px-6 py-2.5 text-sm font-bold text-[#0D3B2E]">
                             Browse products
                         </Link>
                     </div>

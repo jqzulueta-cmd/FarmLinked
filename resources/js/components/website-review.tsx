@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 type Saved = { rating: number; comment: string | null } | null;
 
 const card = 'space-y-3 fl-panel p-5 dark:border-white/10 dark:bg-neutral-900';
-const primary = 'h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#D4F34A] hover:bg-[#1B4E3E] disabled:opacity-50';
+const primary = 'h-11 rounded-full bg-[#0D3B2E] px-6 text-sm font-bold text-[#22C55E] hover:bg-[#1B4E3E] disabled:opacity-50';
 
 /** Rate the FarmLinked website itself. One review per user; the form closes once sent. */
 export default function WebsiteReview({ saved }: { saved: Saved }) {

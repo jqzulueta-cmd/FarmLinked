@@ -40,7 +40,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         <AuthLayout title="Log in to your account" description="Enter your email and password below to log in">
             <Head title="Log in" />
 
-            {status && <div className="mb-5 rounded-xl bg-[#D4F34A]/50 px-4 py-3 text-center text-sm font-medium text-[#0D3B2E]">{status}</div>}
+            {status && <div className="mb-5 rounded-xl bg-[#22C55E]/50 px-4 py-3 text-center text-sm font-medium text-[#0D3B2E]">{status}</div>}
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">

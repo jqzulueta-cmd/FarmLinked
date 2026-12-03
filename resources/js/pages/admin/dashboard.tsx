@@ -8,7 +8,7 @@ const Bar = ({ label, value, text }: { label: string; value: number; text: strin
   <div>
     <div className="mb-1 flex justify-between gap-2 text-xs text-[#5A6B62]"><span>{label}</span><span>{text}</span></div>
     <div className="h-2.5 rounded-full bg-black/10 dark:bg-white/10">
-      <div className="h-2.5 rounded-full bg-[#0D3B2E] transition-[width] duration-700 dark:bg-[#22C55E]" style={{ width: `${Math.min(100, value)}%` }} />
+      <div className="h-2.5 rounded-full bg-[#22C55E] transition-[width] duration-700" style={{ width: `${Math.min(100, value)}%` }} />
     </div>
   </div>
 );
