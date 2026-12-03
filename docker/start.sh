@@ -21,8 +21,11 @@ php artisan migrate --force
 if [ -n "$FRESH" ]; then php artisan db:seed --class=AdminSeeder --force; fi
 # as www-data so the app can still write into folders this creates
 su -s /bin/sh www-data -c "php artisan uploads:restore"
+# cached config, routes, events and views: faster requests (env vars are real on Render, so env() still works)
+su -s /bin/sh www-data -c "php artisan optimize"
 
-# shortcut: scheduler pauses while Render's free instance sleeps, orders:expire catches up on wake; use a paid Render cron job if it must run on time
+# Scheduler: an outside cron hitting /cron/{CRON_TOKEN} every minute runs it and keeps the free instance awake.
+# schedule:work is the fallback while the instance is up; jobs are onOneServer, so both firing at once runs each job once.
 su -s /bin/sh www-data -c "php artisan schedule:work" &
 
 exec apache2-foreground

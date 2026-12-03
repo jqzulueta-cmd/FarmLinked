@@ -12,6 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            // An outside cron service calls this every minute: runs the scheduler and keeps Render's free instance awake.
+            // Outside the web group on purpose: no session row per call. Unknown or unset token = 404.
+            \Illuminate\Support\Facades\Route::get('/cron/{token}', function (string $token) {
+                $expected = (string) config('services.cron.token');
+                abort_unless(strlen($expected) >= 32 && hash_equals($expected, $token), 404);
+                \Illuminate\Support\Facades\Artisan::call('schedule:run');
+
+                return response('ok');
+            })->middleware('throttle:10,1');
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
         // the server only listens on 127.0.0.1, so any proxy is a local tunnel; lets links come out as https

@@ -30,8 +30,9 @@ Artisan::command('orders:expire', function () {
     $this->info("Cancelled {$unpaid->count()} unpaid, refunded {$ignored->count()} unaccepted, confirmed {$done->count()} delivered.");
 })->purpose('Expire orders that sellers or buyers left waiting');
 
-Schedule::command('orders:expire')->hourly();
-Schedule::command('products:archive-expired')->daily();
+// onOneServer: the /cron route and schedule:work (docker/start.sh) may both fire in the same minute; only one runs each job
+Schedule::command('orders:expire')->hourly()->onOneServer();
+Schedule::command('products:archive-expired')->daily()->onOneServer();
 
 Artisan::command('uploads:restore', function () {
     $this->info(Uploads::restore().' uploads restored from the database.');

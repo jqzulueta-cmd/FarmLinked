@@ -21,10 +21,15 @@ class Uploads
         $path = $file->store($dir, $disk);
         abort_unless($path, 500, 'Could not save the upload.');
 
-        DB::table('uploads')->insert([
-            'disk' => $disk, 'path' => $path, 'contents' => Storage::disk($disk)->get($path),
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
+        try {
+            DB::table('uploads')->insert([
+                'disk' => $disk, 'path' => $path, 'contents' => Storage::disk($disk)->get($path),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            Storage::disk($disk)->delete($path); // not in the database = gone after the next deploy, so fail now instead
+            throw $e;
+        }
 
         return $path;
     }
@@ -39,7 +44,8 @@ class Uploads
     public static function restore(): int
     {
         $restored = 0;
-        foreach (DB::table('uploads')->lazyById() as $row) {
+        // 20 rows per query: each holds a photo of up to 4 MB, and the free instance has 512 MB
+        foreach (DB::table('uploads')->lazyById(20) as $row) {
             if (! Storage::disk($row->disk)->exists($row->path)) {
                 Storage::disk($row->disk)->put($row->path, $row->contents);
                 $restored++;
