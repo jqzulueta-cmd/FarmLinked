@@ -112,7 +112,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('orders/{order}/received', [OrderController::class, 'received'])->name('orders.received');
     Route::post('orders/{order}/buy-again', [OrderController::class, 'buyAgain'])->name('orders.buy-again');
     Route::post('orders/{order}/cancel', [DisputeController::class, 'cancel'])->name('orders.cancel');
-    Route::post('orders/{order}/dispute', [DisputeController::class, 'store'])->name('orders.dispute');
+    Route::post('orders/{order}/dispute', [DisputeController::class, 'store'])->middleware('throttle:10,1')->name('orders.dispute'); // carries a photo upload
     Route::post('orders/{order}/cancel-request', [DisputeController::class, 'requestCancel'])->name('orders.cancel-request');
     Route::post('disputes/{dispute}/respond', [DisputeController::class, 'respond'])->name('disputes.respond');
     Route::get('disputes/{dispute}/photo', [\App\Http\Controllers\PhotoController::class, 'dispute'])->name('disputes.photo');
@@ -130,11 +130,11 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('delivery-tracking', '/orders'); // order tracking lives on My Orders
     Route::get('cancellations-refunds', [DisputeController::class, 'mine'])->name('cancellations-refunds');
     Route::get('messages', [MessageController::class, 'index'])->name('messages');
-    Route::post('messages', [MessageController::class, 'store'])->name('messages.store');
+    Route::post('messages', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
 
-    Route::post('reviews', [ReviewController::class, 'store'])->name('reviews.store');
-    Route::post('website-review', [ReviewController::class, 'storePlatform'])->name('website-review.store');
-    Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::post('reviews', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('reviews.store');
+    Route::post('website-review', [ReviewController::class, 'storePlatform'])->middleware('throttle:10,1')->name('website-review.store');
+    Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:10,1')->name('reports.store');
     Route::get('wishlist', [WishlistController::class, 'index'])->name('wishlist');
     Route::post('wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::post('farmers/{farmer}/follow', [FollowController::class, 'toggle'])->name('farmers.follow');

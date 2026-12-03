@@ -20,14 +20,12 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        User::updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => 'Admin',
-                'password' => Hash::make($password),
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        // forceFill: role and email_verified_at are not mass assignable
+        User::firstOrNew(['email' => $email])->forceFill([
+            'name' => 'Admin',
+            'password' => Hash::make($password),
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ])->save();
     }
 }

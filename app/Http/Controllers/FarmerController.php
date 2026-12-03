@@ -283,11 +283,17 @@ class FarmerController extends Controller
     {
         $this->farmer($request);
         abort_unless($product->user_id === $request->user()->id, 403);
+        // a cancel or reject on an unfinished order puts stock back into this product; deleted, that stock would vanish
+        abort_if(\App\Models\Payout::where('seller_id', $product->user_id)->where('status', '!=', 'refunded')->whereNull('received_at')
+            ->whereHas('order.items', fn ($q) => $q->where('product_id', $product->id))->exists(),
+            422, 'This product is in orders that are not finished yet. Hide it for now and delete it once those orders are done.');
 
-        if ($product->photo_path) {
-            Uploads::delete('public', $product->photo_path);
-        }
+        $photo = $product->photo_path;
         $product->delete();
+        // like update(): only delete the file when no other listing uses it (shared sample images stay)
+        if ($photo && Product::where('photo_path', $photo)->doesntExist()) {
+            Uploads::delete('public', $photo);
+        }
 
         return back();
     }

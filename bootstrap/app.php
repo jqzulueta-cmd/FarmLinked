@@ -26,7 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         // the server only listens on 127.0.0.1, so any proxy is a local tunnel; lets links come out as https
-        $middleware->trustProxies(at: '*');
+        // X-Forwarded-Host is NOT trusted: Platform::onlinePayments checks the host, and a forged header must not turn on free sandbox payments
+        $middleware->trustProxies(at: '*', headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->web(append: [
             \App\Http\Middleware\EnsureNotSuspended::class,

@@ -79,6 +79,8 @@ class AdminController extends Controller
 
     public function revoke(User $user)
     {
+        abort_unless($user->role === 'farmer', 422, 'Only seller access can be removed here.'); // never demote an admin (or yourself) by accident
+
         $user->forceFill(['role' => 'buyer', 'seller_status' => 'none'])->save();
         \App\Support\Sellers::shutDown($user->id, request()->user()->id, 'Seller access removed by FarmLinked');
 

@@ -21,7 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
+        // no 'role': a stray update($request->all()) must never let someone make themselves admin; set it with forceFill
         'age',
         'phone',
         'address',
