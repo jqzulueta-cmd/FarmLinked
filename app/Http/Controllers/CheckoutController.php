@@ -378,7 +378,7 @@ class CheckoutController extends Controller
 
             $order->update([
                 'payment_status' => 'paid',
-                'payment_reference' => strtoupper($channel) . '-' . strtoupper(Str::random(8)),
+                'payment_reference' => 'DEMO-' . strtoupper($channel) . '-' . strtoupper(Str::random(8)),
                 'status' => 'processing',
                 'paid_at' => now(),
             ]);

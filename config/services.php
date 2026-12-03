@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // FarmLinked Pay sandbox outside localhost: no real money, see AppSupportPlatform
+    'payments' => [
+        'demo' => env('PAYMENTS_DEMO', false),
+    ],
+
     // /cron/{token}: set CRON_TOKEN (32+ random characters) in the host's environment
     'cron' => [
         'token' => env('CRON_TOKEN'),

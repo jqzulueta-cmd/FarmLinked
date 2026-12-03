@@ -54,7 +54,7 @@ class PaymentFlowTest extends TestCase
         // paid: held by FarmLinked; paying again finds nothing to pay
         $this->actingAs($buyer)->post('/pay/sandbox', $finish('paid'))->assertSessionHasNoErrors();
         $this->assertSame('paid', $order->fresh()->payment_status);
-        $this->assertStringStartsWith('CARD-', $order->fresh()->payment_reference);
+        $this->assertStringStartsWith('DEMO-CARD-', $order->fresh()->payment_reference);
         $this->actingAs($buyer)->post('/pay/sandbox', $finish('paid'))->assertNotFound();
     }
 

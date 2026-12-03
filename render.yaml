@@ -53,6 +53,9 @@ services:
         sync: false
       - key: MAIL_FROM_ADDRESS
         sync: false
+      # DEMO ONLY: shows the fake GCash/card/bank sandbox on the live site (no real money). Set "false" before real orders.
+      - key: PAYMENTS_DEMO
+        value: "true"
       # outside cron calls https://<site>/cron/<CRON_TOKEN> every minute (scheduler + keeps the free instance awake)
       - key: CRON_TOKEN
         sync: false

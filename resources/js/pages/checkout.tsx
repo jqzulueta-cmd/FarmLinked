@@ -123,8 +123,8 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
         },
         {
             value: 'online',
-            title: 'Online payment',
-            note: 'Pay FarmLinked now on the next page. We hold it and release it to the farmer after your order is done.',
+            title: 'Online payment (demo)',
+            note: 'GCash, card or bank on a test page. No real money moves. FarmLinked "holds" it until your order is done.',
         },
     ];
     const methods = onlinePayments ? allMethods : allMethods.filter((m) => m.value === 'cod');
