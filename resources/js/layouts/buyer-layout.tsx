@@ -1,5 +1,6 @@
 import Logo from '@/components/logo';
 import BackButton from '@/components/back-button';
+import CountBadge from '@/components/count-badge';
 import SkipLink from '@/components/skip-link';
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Avatar,AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -75,11 +76,11 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                     <NavSearch />
 
                     <div className="flex items-center gap-1.5 sm:gap-3 xl:ml-auto">
-                        <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 text-sm font-medium hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
-                            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                            {!!unreadMessages && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{unreadMessages}</span>}
+                        <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 flex size-10 items-center justify-center text-sm font-medium hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
+                            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                            <CountBadge count={unreadMessages ?? 0} />
                         </Link>
-                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
+                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 flex size-10 items-center justify-center hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
                         <Link href="/cart" className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#22C55E] px-4 text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                             <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                             <span className="max-xl:sr-only">Cart · </span>

@@ -1,6 +1,7 @@
 import Logo from '@/components/logo';
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import BackButton from '@/components/back-button';
+import CountBadge from '@/components/count-badge';
 import SkipLink from '@/components/skip-link';
 import BottomNav from '@/components/bottom-nav';
 import NotificationsBell from '@/components/notifications-bell';
@@ -70,13 +71,13 @@ export default function SellerLayout({ children, courier = false }: { children: 
                                 <Link href="/dashboard" className="hidden h-10 items-center rounded-full border border-[#0D3B2E]/25 px-4 text-sm font-semibold hover:bg-[#F3FCF4] dark:border-white/30 dark:hover:bg-white/10 sm:inline-flex">
                                     Back to home
                                 </Link>
-                                <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
-                                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                                    {!!unreadMessages && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{unreadMessages}</span>}
+                                <Link href="/messages" className="relative rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 flex size-10 items-center justify-center hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" aria-label="Messages">
+                                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                                    <CountBadge count={unreadMessages ?? 0} />
                                 </Link>
                             </>
                         )}
-                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 px-3 py-2.5 hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
+                        <NotificationsBell className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 flex size-10 items-center justify-center hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:hover:bg-[#22C55E]/20" />
                         <AppearanceToggleDropdown className="rounded-full bg-[#F0FDF4] text-[#15803D] ring-1 ring-[#22C55E]/20 [&_button]:rounded-full [&_button]:hover:bg-[#DCFCE7] dark:bg-[#22C55E]/10 dark:text-[#4ADE80] dark:[&_button]:hover:bg-[#22C55E]/20" />
                         <DropdownMenu>
                             <DropdownMenuTrigger aria-label="Account" className="rounded-full">

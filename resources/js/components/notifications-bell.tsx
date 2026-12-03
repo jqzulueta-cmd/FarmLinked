@@ -1,3 +1,4 @@
+import CountBadge from '@/components/count-badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, Package, Truck, Info, MessageSquare } from 'lucide-react';
@@ -45,11 +46,7 @@ export default function NotificationsBell({ className }: { className: string }) 
         <DropdownMenu>
             <DropdownMenuTrigger aria-label={`Notifications (${unreadCount})`} className={`relative rounded-full p-2 transition-colors ${className}`}>
                 <Bell className="h-5 w-5" aria-hidden="true" />
-                {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                        {unreadCount > 9 ? '9+' : unreadCount}
-                    </span>
-                )}
+                <CountBadge count={unreadCount} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[min(380px,calc(100vw-1rem))] overflow-hidden rounded-3xl border-none bg-white p-0 shadow-2xl dark:bg-neutral-900">
                 <div className="flex items-center justify-between border-b p-4 pb-2 dark:border-white/10">
