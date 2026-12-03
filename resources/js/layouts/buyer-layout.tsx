@@ -107,8 +107,8 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
 
             </header>
             <main className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 max-lg:pb-28 sm:px-6">
-                {/* no Back button on pages the navbar already links to */}
-                {![...NAV, ...MORE].some((n) => n.href === url.split('?')[0]) && <div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
+                {/* no Back button on pages the navbar already links to, nor on order confirmation (history.back() lands on the spent checkout POST, 400) */}
+                {![...NAV, ...MORE].some((n) => n.href === url.split('?')[0]) && !/^\/orders\/\d+\/confirmation/.test(url) &&<div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
                 <div key={url} className="fl-page">{children}</div>
             </main>
             <BottomNav label="Main" tabs={PHONE_TABS} more={MORE} />
