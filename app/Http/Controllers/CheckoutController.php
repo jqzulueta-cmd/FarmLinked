@@ -101,6 +101,9 @@ class CheckoutController extends Controller
 
         // one transaction for all of them: if anything runs out of stock, no order is placed
         $orders = DB::transaction(function () use ($groups, $data, $userId, $online) {
+            // lock every product up front in id order, so two carts holding the same items in a different order cannot deadlock
+            Product::whereIn('id', $groups->collapse()->pluck('product_id'))->orderBy('id')->lockForUpdate()->get();
+
             $orders = $groups->map(function ($items) use ($data, $userId, $online) {
                 $order = Order::create([
                     'user_id' => $userId,
@@ -167,7 +170,7 @@ class CheckoutController extends Controller
             CartItem::where('user_id', $userId)->delete();
 
             return $orders;
-        });
+        }, 3); // retried if a cancel restocking the same products deadlocks with it
 
         // only after the order went through
         if (! empty($data['save_default'])) {
@@ -306,13 +309,20 @@ class CheckoutController extends Controller
         $orders = $this->payable($request, $data['orders']);
         $me = $request->user()->id;
 
+        $cancelled = false;
         foreach ($orders as $order) {
-            $data['result'] === 'paid'
-                ? $this->markPaid($order, $data['channel'], $me)
-                : Billing::log($order, "payment_{$data['result']}", null, (float) $order->total, strtoupper($data['channel']) . ' (sandbox)', $me);
+            if ($data['result'] !== 'paid') {
+                Billing::log($order, "payment_{$data['result']}", null, (float) $order->total, strtoupper($data['channel']) . ' (sandbox)', $me);
+            } elseif (! $this->markPaid($order, $data['channel'], $me) && $order->fresh()->status === 'cancelled') {
+                $cancelled = true; // expired or cancelled while the buyer was on the payment page
+            }
         }
 
         $back = redirect($orders->count() > 1 ? '/orders' : "/orders/{$orders->first()->id}/confirmation")->with('just_placed', (bool) ($data['placed'] ?? false));
+
+        if ($cancelled) {
+            return $back->withErrors(['payment' => 'This order was cancelled before the payment went through. Nothing was charged.']);
+        }
 
         return $data['result'] === 'paid'
             ? $back
@@ -331,10 +341,17 @@ class CheckoutController extends Controller
         return $orders;
     }
 
-    /* Sandbox payment succeeded: mark the order paid */
-    private function markPaid(Order $order, string $channel, int $userId): void
+    /* Sandbox payment succeeded: mark the order paid. False when it is no longer waiting for payment (paid twice, cancelled, expired). */
+    private function markPaid(Order $order, string $channel, int $userId): bool
     {
-        DB::transaction(function () use ($order, $channel, $userId) {
+        return DB::transaction(function () use ($order, $channel, $userId) {
+            // same lock order as Refunds::cancelOrder (payouts, then the order)
+            $payouts = $order->payouts()->orderBy('id')->lockForUpdate()->get();
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            if ($order->payment_status !== 'awaiting_payment' || $order->status === 'cancelled') {
+                return false;
+            }
+
             $order->update([
                 'payment_status' => 'paid',
                 'payment_reference' => strtoupper($channel) . '-' . strtoupper(Str::random(8)),
@@ -343,7 +360,9 @@ class CheckoutController extends Controller
             ]);
 
             // FarmLinked holds the money until the buyer confirms receipt
-            Billing::paymentSecured($order->load('payouts'), $userId);
+            Billing::paymentSecured($order->setRelation('payouts', $payouts), $userId);
+
+            return true;
         });
     }
 }

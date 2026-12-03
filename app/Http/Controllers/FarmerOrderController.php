@@ -6,6 +6,7 @@ use App\Models\Payout;
 use App\Support\Billing;
 use App\Support\Refunds;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -148,15 +149,21 @@ class FarmerOrderController extends Controller
             ? $request->validate(['courier_id' => $this->courierRule($payout->seller_id)])['courier_id'] ?? null
             : null;
 
-        $payout->update([
-            'fulfillment_status' => $next,
-            $next . '_at' => now(),
-            'courier_id' => $courier,
-        ]);
+        DB::transaction(function () use ($payout, $next, $courier, $request) {
+            // a buyer cancel or a double click at the same moment: only the first change counts
+            $locked = Payout::lockForUpdate()->findOrFail($payout->id);
+            abort_if($locked->status === 'refunded' || $locked->fulfillment_status !== $payout->fulfillment_status, 409, 'This order just changed. Refresh the page.');
 
-        Billing::log($payout->order_id, $next === 'confirmed' ? 'seller_accepted' : 'seller_shipped', $payout, null, $courier ? "Handed to courier #{$courier}" : null, $request->user()->id);
+            $locked->update([
+                'fulfillment_status' => $next,
+                $next . '_at' => now(),
+                'courier_id' => $courier,
+            ]);
 
-        $payout->order->syncFulfillment(); // keep the buyer's order status in sync with all farmers in that order
+            Billing::log($locked->order_id, $next === 'confirmed' ? 'seller_accepted' : 'seller_shipped', $locked, null, $courier ? "Handed to courier #{$courier}" : null, $request->user()->id);
+
+            $locked->order->syncFulfillment(); // keep the buyer's order status in sync with all farmers in that order
+        });
 
         return back();
     }

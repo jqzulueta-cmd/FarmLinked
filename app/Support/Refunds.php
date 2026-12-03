@@ -62,7 +62,15 @@ class Refunds
     public static function cancelOrder(Order $order, ?int $actorId): void
     {
         DB::transaction(function () use ($order, $actorId) {
-            foreach ($order->payouts as $p) {
+            // same lock order as rejectPayout (payouts, then the order): a double click, a seller accept or reject, or the expiry job waits here
+            $payouts = Payout::where('order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            $live = $payouts->where('status', '!=', 'refunded');
+            if ($order->status === 'cancelled' || $live->contains(fn (Payout $p) => $p->fulfillment_status !== 'pending')) {
+                return; // already cancelled, or a seller accepted in the meantime
+            }
+
+            foreach ($live as $p) {
                 if (in_array($p->status, ['holding', 'released'])) {
                     self::refundPayout($p, $actorId, 'Order cancelled by the buyer');
                 } else {
@@ -71,7 +79,8 @@ class Refunds
                 }
             }
 
-            foreach ($order->items as $i) {
+            // sellers who already dropped out (rejectPayout) put their own stock back
+            foreach ($order->items()->whereIn('seller_id', $live->pluck('seller_id'))->with('product')->get() as $i) {
                 $i->product?->increment('stock', (float) $i->base_qty);
             }
 
@@ -83,15 +92,22 @@ class Refunds
     public static function resolve(Dispute $d, string $outcome, string $by, ?int $actorId, ?string $note): void
     {
         DB::transaction(function () use ($d, $outcome, $by, $actorId, $note) {
+            // payout first, then the report: a double click or a seller and an admin deciding at once settle it only once
+            $payout = Payout::lockForUpdate()->findOrFail($d->payout_id);
+            $d = Dispute::lockForUpdate()->findOrFail($d->id);
+            if (! $d->isActive()) {
+                return;
+            }
+
             if ($outcome === 'refund') {
-                self::refundPayout($d->payout, $actorId, "Dispute #{$d->id} refunded by {$by}");
+                self::refundPayout($payout, $actorId, "Dispute #{$d->id} refunded by {$by}");
             }
 
             if ($outcome !== 'refund') {
-                Billing::release($d->payout, $actorId); // report rejected: the held money goes to the seller
+                Billing::release($payout, $actorId); // report rejected: the held money goes to the seller
             }
             $d->update(['status' => $outcome === 'refund' ? 'refunded' : 'rejected', 'resolved_by' => $by, 'resolution_note' => $note, 'resolved_at' => now()]);
-            Billing::log($d->order_id, $outcome === 'refund' ? 'dispute_refunded' : 'dispute_rejected', $d->payout, null, "Dispute #{$d->id} ({$by})", $actorId);
+            Billing::log($d->order_id, $outcome === 'refund' ? 'dispute_refunded' : 'dispute_rejected', $payout, null, "Dispute #{$d->id} ({$by})", $actorId);
         });
     }
 }

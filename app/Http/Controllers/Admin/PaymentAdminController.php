@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BillingLog;
 use App\Models\Payout;
 use App\Support\Billing;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class PaymentAdminController extends Controller
@@ -77,14 +78,17 @@ class PaymentAdminController extends Controller
     /* Admin collected the commission from the farmer (cash orders) */
     public function collect(Payout $payout)
     {
-        abort_unless($payout->status === 'commission_due', 422);
+        DB::transaction(function () use ($payout) {
+            $payout = Payout::lockForUpdate()->findOrFail($payout->id); // a double click logs the collection once
+            abort_unless($payout->status === 'commission_due', 422);
 
-        $payout->update([
-            'status' => 'collected',
-            'done_at' => now(),
-        ]);
+            $payout->update([
+                'status' => 'collected',
+                'done_at' => now(),
+            ]);
 
-        Billing::log($payout->order_id, 'commission_collected', $payout, (float) $payout->commission, null, request()->user()->id);
+            Billing::log($payout->order_id, 'commission_collected', $payout, (float) $payout->commission, null, request()->user()->id);
+        });
 
         return back();
     }
