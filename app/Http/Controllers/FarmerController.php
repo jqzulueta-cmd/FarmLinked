@@ -36,6 +36,7 @@ class FarmerController extends Controller
             'price' => (float) $p->price,
             'unit' => $p->unit,
             'stock' => (float) $p->stock,
+            'low' => $p->isLowOnStock(),
             'harvest_date' => $p->harvest_date?->format('M d, Y'),
             'best_before' => $p->best_before?->format('M d, Y'),
             'photo' => $p->photoUrl(),
@@ -162,6 +163,7 @@ class FarmerController extends Controller
                 'unit_options' => $product->options(),
                 'price' => (string) (float) $product->price,
                 'stock' => (string) (float) $product->stock,
+                'low_stock' => $product->low_stock === null ? '' : (string) (float) $product->low_stock,
                 'harvest_date' => $product->harvest_date?->format('Y-m-d') ?? '',
                 'best_before' => $product->best_before?->format('Y-m-d') ?? '',
                 'photo' => $product->photoUrl(),
@@ -214,6 +216,7 @@ class FarmerController extends Controller
             'unit_options.*' => ['nullable', 'numeric', 'max:10000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:100000'],
             'stock' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
+            'low_stock' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
             'harvest_date' => ['nullable', 'date', 'before:2100-01-01', ...$notPast('harvest_date')],
             'best_before' => ['nullable', 'date', 'after_or_equal:harvest_date', 'before:2100-01-01', ...$notPast('best_before')],
             'photo' => ['nullable', 'image', 'max:4096'],
@@ -240,6 +243,8 @@ class FarmerController extends Controller
             'kg_per_base' => $kgPerBase,
             'unit_options' => $unitOptions,
             'stock' => $data['stock'],
+            // left empty: warn at a tenth of the stock entered now
+            'low_stock' => $data['low_stock'] ?? round((float) $data['stock'] * 0.1, 2),
             'harvest_date' => $data['harvest_date'] ?? null,
             'best_before' => $data['best_before'] ?? null,
         ];

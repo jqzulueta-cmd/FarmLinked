@@ -9,7 +9,7 @@ import { useState } from 'react';
 
 const breadcrumbs = [{ title: 'My Products', href: '/farmer/products' }];
 
-type Product = { id: number; name: string; category: string | null; price: number; unit: string; stock: number; photo: string | null; status: string; posted: string; best_before: string | null };
+type Product = { id: number; name: string; category: string | null; price: number; unit: string; stock: number; low: boolean; photo: string | null; status: string; posted: string; best_before: string | null };
 type Props = { products: Product[] };
 
 const FILTERS: { key: string; label: string; test: (p: Product) => boolean }[] = [
@@ -97,10 +97,10 @@ export default function FarmerProducts({ products }: Props) {
                                         </p>
                                         <span
                                             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                p.stock > 0 ? 'bg-[#22C55E]/60 text-[#0D3B2E]' : 'bg-red-50 text-red-700'
+                                                p.stock <= 0 ? 'bg-red-50 text-red-700' : p.low ? 'bg-amber-100 text-amber-800' : 'bg-[#22C55E]/60 text-[#0D3B2E]'
                                             }`}
                                         >
-                                            {p.stock > 0 ? `${p.stock.toLocaleString()} in stock` : 'Out of stock'}
+                                            {p.stock > 0 ? `${p.stock.toLocaleString()} in stock${p.low ? ' · running low' : ''}` : 'Out of stock'}
                                         </span>
                                     </div>
                                     <p className="mt-1 text-xs text-muted-foreground">Posted {p.posted}</p>

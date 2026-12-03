@@ -212,6 +212,7 @@ class CheckoutController extends Controller
         $payouts = $order->payouts()->with('courier:id,name,phone')->get()->keyBy('seller_id');
         $disputes = \App\Models\Dispute::where('order_id', $order->id)->latest('id')->get()->groupBy('seller_id')->map(fn ($g) => $g->first());
         $reviewed = DB::table('reviews')->where('reviewer_id', $request->user()->id)->where('order_id', $order->id)->pluck('product_id')->all();
+        $courierStars = DB::table('courier_ratings')->whereIn('payout_id', $payouts->pluck('id'))->pluck('rating', 'payout_id');
 
         return Inertia::render('order-confirmation', [
             // true only right after checkout; the 15 s refresh asks for 'order' alone, so the heading stays
@@ -239,7 +240,8 @@ class CheckoutController extends Controller
                     'seller' => $order->sellerNames()[$i->seller_id] ?? 'Seller',
                     'seller_status' => $payouts[$i->seller_id]->fulfillment_status ?? 'pending',
                     'seller_received' => (bool) ($payouts[$i->seller_id]->received_at ?? false),
-                    'courier' => ($c = $payouts[$i->seller_id]->courier ?? null) ? ['name' => $c->name, 'phone' => $c->phone, 'delivered' => (bool) $payouts[$i->seller_id]->delivered_at, 'note' => $payouts[$i->seller_id]->delivery_note] : null,
+                    'courier' => ($c = $payouts[$i->seller_id]->courier ?? null) ? ['name' => $c->name, 'phone' => $c->phone, 'delivered' => (bool) $payouts[$i->seller_id]->delivered_at, 'note' => $payouts[$i->seller_id]->delivery_note,
+                        'payout_id' => $payouts[$i->seller_id]->id, 'rating' => $courierStars[$payouts[$i->seller_id]->id] ?? null] : null,
                     'seller_refunded' => ($payouts[$i->seller_id]->status ?? null) === 'refunded',
                     ...(($payouts[$i->seller_id] ?? null)?->cancelState($order) ?? ['can_request_cancel' => false, 'cancel_state' => null]),
                     'can_report' => (bool) ($payouts[$i->seller_id] ?? null)?->canReport($disputes[$i->seller_id] ?? null),

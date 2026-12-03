@@ -12,36 +12,46 @@ class MessageController extends Controller
     public function index(Request $request)
     {
         $me = $request->user()->id;
-        $all = DB::table('messages')->where('sender_id', $me)->orWhere('recipient_id', $me)->orderBy('id')->get();
 
-        // one thread per other person
-        $threads = $all->groupBy(fn ($m) => $m->sender_id == $me ? $m->recipient_id : $m->sender_id);
+        // one row per conversation (newest first), counted in the database instead of loading every message
+        $threads = DB::table('messages')->where(fn ($q) => $q->where('sender_id', $me)->orWhere('recipient_id', $me))
+            ->selectRaw('CASE WHEN sender_id = ? THEN recipient_id ELSE sender_id END AS other', [$me])
+            ->selectRaw('MAX(id) AS last_id')
+            ->selectRaw('SUM(CASE WHEN recipient_id = ? AND read_at IS NULL THEN 1 ELSE 0 END) AS unread', [$me])
+            ->groupBy('other')->orderByDesc('last_id')->get()->keyBy('other');
 
         // ?with=ID opens (or starts) a conversation, e.g. from "Message farmer"; unknown or unrelated ids are ignored (no name lookup)
         $with = (int) $request->query('with');
-        if ($with && $with !== $me && ! $threads->has($with)) {
-            if (self::mayStart($request->user(), $with)) {
-                $threads[$with] = collect();
-            } else {
-                $with = 0;
-            }
+        if ($with && $with !== $me && ! $threads->has($with) && ! self::mayStart($request->user(), $with)) {
+            $with = 0;
         }
+        $active = $with ?: (int) $threads->keys()->first();
 
-        $names = User::whereIn('id', $threads->keys())->pluck('name', 'id');
-        $active = $with ?: $threads->keys()->sortByDesc(fn ($id) => $threads[$id]->last()?->id)->first();
+        // the open conversation: its newest messages, "Load earlier" raises ?earlier
+        $earlier = min(2000, max(50, (int) $request->query('earlier', 50)));
+        $between = fn ($q) => $q->where(fn ($w) => $w->where('sender_id', $me)->where('recipient_id', $active))
+            ->orWhere(fn ($w) => $w->where('sender_id', $active)->where('recipient_id', $me));
+        $messages = $active ? DB::table('messages')->where($between)->orderByDesc('id')->limit($earlier + 1)->get() : collect();
+        $more = $messages->count() > $earlier;
 
-        if ($active && $threads->has($active)) {
+        if ($active) {
             DB::table('messages')->where('sender_id', $active)->where('recipient_id', $me)->whereNull('read_at')->update(['read_at' => now()]);
         }
 
+        $ids = ($threads->has($active) ? $threads->keys() : $threads->keys()->prepend($active))->filter(); // a new chat goes on top
+        $names = User::whereIn('id', $ids)->pluck('name', 'id');
+
         return Inertia::render('messages', [
-            'active' => $active ? (int) $active : null,
-            'threads' => $threads->map(fn ($msgs, $id) => [
+            'active' => $active ?: null,
+            'earlier' => $more ? $earlier : null, // null: the whole conversation is shown
+            'threads' => $ids->map(fn ($id) => [
                 'id' => (int) $id,
                 'name' => $names[$id] ?? 'User',
-                'unread' => $id == $active ? 0 : $msgs->where('recipient_id', $me)->whereNull('read_at')->count(),
-                'messages' => $msgs->map(fn ($m) => ['id' => $m->id, 'from' => $m->sender_id == $me ? 'me' : 'them', 'text' => $m->body])->values(),
-            ])->sortByDesc(fn ($t) => $t['messages']->last()['id'] ?? PHP_INT_MAX)->values(),
+                'unread' => $id == $active ? 0 : (int) ($threads[$id]->unread ?? 0),
+                'messages' => $id == $active
+                    ? $messages->take($earlier)->reverse()->map(fn ($m) => ['id' => $m->id, 'from' => $m->sender_id == $me ? 'me' : 'them', 'text' => $m->body])->values()
+                    : [],
+            ])->values(),
         ]);
     }
 

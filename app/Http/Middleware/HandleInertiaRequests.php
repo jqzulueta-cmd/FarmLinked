@@ -92,6 +92,12 @@ class HandleInertiaRequests extends Middleware
                 return ['text' => $text, 'href' => '/farmer/orders', 'at' => (string) $p->updated_at, 'category' => 'orders'];
             });
 
+        // Seller: listings down to their "warn me" level (a sale touches updated_at, so a new drop shows as new)
+        $lowStock = $user?->role !== 'farmer' ? collect() : \App\Models\Product::where('user_id', $me)->where('status', 'active')
+            ->whereNotNull('low_stock')->where('stock', '>', 0)->whereColumn('stock', '<=', 'low_stock')->latest('updated_at')->limit(5)
+            ->get(['id', 'name', 'stock', 'unit', 'updated_at'])
+            ->map(fn ($p) => ['text' => "Running low: {$p->name} has " . (float) $p->stock . " {$p->unit} left. Restock or update the listing", 'href' => "/farmer/products/{$p->id}/edit", 'at' => (string) $p->updated_at, 'category' => 'orders']);
+
         // Admin: commission earned (profit), nothing to approve
         $profit = $user?->role !== 'admin' ? collect() : \App\Models\BillingLog::whereIn('event', ['commission_earned', 'commission_collected'])
             ->where('created_at', '>=', now()->subDays(7))->latest('id')->limit(5)->get()
@@ -165,7 +171,7 @@ class HandleInertiaRequests extends Middleware
             ]);
         }
 
-        $all = collect($msgs->concat($orders)->concat($incoming)->concat($profit)->concat($disputes)->concat($signups)->concat($deletions)->concat($reports)->concat($siteReviews)->concat($warnings)->concat($deliveries)->concat($followed)->concat($decision)->concat($myReviews))
+        $all = collect($msgs->concat($orders)->concat($incoming)->concat($lowStock)->concat($profit)->concat($disputes)->concat($signups)->concat($deletions)->concat($reports)->concat($siteReviews)->concat($warnings)->concat($deliveries)->concat($followed)->concat($decision)->concat($myReviews))
             ->filter(fn ($n) => ! $user->notifications_read_at || \Carbon\Carbon::parse($n['at'])->isAfter($user->notifications_read_at))
             ->sortByDesc('at')->values()->all();
 

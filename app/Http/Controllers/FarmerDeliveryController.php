@@ -39,8 +39,13 @@ class FarmerDeliveryController extends Controller
             'note' => $failed[$p->id] ?? $p->delivery_note,
         ];
 
+        // buyers' stars for each courier, across all sellers they delivered for
+        $stars = \Illuminate\Support\Facades\DB::table('courier_ratings')->whereIn('courier_id', $couriers->pluck('id'))
+            ->groupBy('courier_id')->selectRaw('courier_id, avg(rating) as avg, count(*) as n')->get()->keyBy('courier_id');
+
         return Inertia::render('farmer/delivery', [
             'couriers' => $couriers->map(fn (User $c) => [
+                'rating' => isset($stars[$c->id]) ? ['avg' => round((float) $stars[$c->id]->avg, 1), 'count' => (int) $stars[$c->id]->n] : null,
                 'id' => $c->id,
                 'name' => $c->name,
                 'phone' => $c->phone,

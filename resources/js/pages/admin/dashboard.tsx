@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import { BarChart3, Clock, LogIn, ShoppingCart, Sprout, Star, Users, Wallet } from 'lucide-react';
-import { Avatar, Badge, Card, Page, Stat, btnPrimary, date, peso } from '@/components/admin-ui';
+import { BarChart3, Clock, Download, LogIn, ShoppingCart, Sprout, Star, Users, Wallet } from 'lucide-react';
+import { Avatar, Badge, Card, Page, Stat, btnGhost, btnPrimary, date, peso } from '@/components/admin-ui';
 
 type S = Record<string, number>;
 
@@ -13,16 +13,34 @@ const Bar = ({ label, value, text }: { label: string; value: number; text: strin
   </div>
 );
 
-export default function Dashboard({ stats, recentUsers, recentLogins }: {
-  stats: S; recentUsers: any[]; recentLogins: any[];
+type Month = { label: string; sales: number; commission: number };
+
+// plain links: the browser downloads the CSV (an Inertia visit would try to render it)
+const exports = [
+  { what: 'orders', label: 'Orders' },
+  { what: 'payouts', label: 'Payments' },
+  { what: 'users', label: 'Users' },
+];
+
+export default function Dashboard({ stats, months, recentUsers, recentLogins }: {
+  stats: S; months: Month[]; recentUsers: any[]; recentLogins: any[];
 }) {
+  const top = Math.max(...months.map((m) => m.sales), 1);
   const total = stats.users || 1;
   const decided = stats.farmers + stats.rejected || 1;
 
   return (
     <>
       <Head title="Dashboard" />
-      <Page title="Dashboard" subtitle="Overall progress of FarmLinked at a glance.">
+      <Page title="Dashboard" subtitle="Overall progress of FarmLinked at a glance." action={
+        <div className="flex flex-wrap gap-2">
+          {exports.map((e) => (
+            <a key={e.what} href={`/admin/export/${e.what}`} className={`${btnGhost} gap-1.5`} download>
+              <Download className="h-4 w-4" aria-hidden="true" /> {e.label} CSV
+            </a>
+          ))}
+        </div>
+      }>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <Stat delay={0} label="Total users" icon={Users} value={stats.users} />
           <Stat delay={60} label="Buyers" icon={ShoppingCart} value={stats.buyers} />
@@ -33,6 +51,23 @@ export default function Dashboard({ stats, recentUsers, recentLogins }: {
           <Stat delay={360} label="Sales volume" icon={BarChart3} value={peso(stats.unpaid)} />
           <Stat delay={420} label="Avg. rating" icon={Star} value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
         </div>
+
+        <Card className="p-5">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold text-[#151D19]">Sales, last 6 months</h2>
+            <p className="text-xs text-[#5A6B62]">Bar = sales · green figure = FarmLinked commission</p>
+          </div>
+          <div className="flex h-44 items-end gap-2 sm:gap-4" role="img" aria-label={months.map((m) => `${m.label}: sales ${peso(m.sales)}, commission ${peso(m.commission)}`).join('; ')}>
+            {months.map((m) => (
+              <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <span className="text-[10px] font-semibold text-[#16A34A] dark:text-[#4ADE80]">{m.commission > 0 ? peso(m.commission).replace('.00', '') : ''}</span>
+                <span className="text-[10px] text-[#5A6B62]">{m.sales > 0 ? peso(m.sales).replace('.00', '') : ''}</span>
+                <div className="w-full max-w-16 rounded-t-lg bg-[#22C55E]" style={{ height: `${Math.max((m.sales / top) * 100, m.sales > 0 ? 4 : 1)}%`, opacity: m.sales > 0 ? 1 : 0.25 }} />
+                <span className="text-xs text-[#151D19]">{m.label}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Card className="space-y-5 p-5">

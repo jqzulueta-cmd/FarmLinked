@@ -135,6 +135,7 @@ Route::middleware(['auth'])->group(function () use ($verified) {
     Route::get('messages', [MessageController::class, 'index'])->name('messages');
     Route::post('messages', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
 
+    Route::post('payouts/{payout}/courier-rating', [\App\Http\Controllers\CourierRatingController::class, 'store'])->middleware('throttle:10,1')->name('courier-rating.store');
     Route::post('reviews', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('reviews.store');
     Route::post('website-review', [ReviewController::class, 'storePlatform'])->middleware('throttle:10,1')->name('website-review.store');
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:10,1')->name('reports.store');
@@ -146,6 +147,7 @@ Route::middleware(['auth'])->group(function () use ($verified) {
 /* Admin pages: URLs start with /admin */
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/export/{what}', \App\Http\Controllers\Admin\ExportController::class)->whereIn('what', ['orders', 'payouts', 'users'])->name('export');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::get('/approvals', fn () => redirect('/admin/seller-applications'))->name('approvals');
     Route::get('/login-activity', [AdminController::class, 'loginActivity'])->name('login-activity');

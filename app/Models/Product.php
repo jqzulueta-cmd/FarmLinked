@@ -9,7 +9,7 @@ class Product extends Model
 {
     protected $fillable = [
         'user_id', 'name', 'description', 'price', 'unit', 'stock', 'harvest_date', 'best_before', 'photo_path', 'status',
-        'category', 'kg_per_base', 'unit_options', 'size',
+        'category', 'kg_per_base', 'unit_options', 'size', 'low_stock',
     ];
 
     protected $casts = [
@@ -20,6 +20,12 @@ class Product extends Model
         'kg_per_base' => 'float',
         'unit_options' => 'array',
     ];
+
+    /** Still selling but down to the farmer's warning level (sold out shows as "Out of stock" instead). */
+    public function isLowOnStock(): bool
+    {
+        return $this->low_stock !== null && (float) $this->stock > 0 && (float) $this->stock <= (float) $this->low_stock;
+    }
 
     public function farmer(): BelongsTo
     {

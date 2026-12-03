@@ -42,6 +42,7 @@ type Editing = {
     unit_options: Record<string, number>;
     price: string;
     stock: string;
+    low_stock: string;
     harvest_date: string;
     best_before: string;
     photo: string | null;
@@ -59,6 +60,7 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
         unit_options: (product?.unit_options ?? {}) as Record<string, number | ''>,
         price: product?.price ?? '',
         stock: product?.stock ?? '',
+        low_stock: product?.low_stock ?? '',
         harvest_date: product?.harvest_date ?? '',
         best_before: product?.best_before ?? '',
         photo: null as File | null,
@@ -163,6 +165,10 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                         </Field>
                         <Field label={`Stock available (${mainUnit})`} required error={errors.stock}>
                             <input required className={input} type="number" min="0" step="0.01" value={data.stock} max="100000" onChange={(e) => fits(e.target.value, 100000) && setData('stock', e.target.value)} />
+                        </Field>
+                        <Field label={`Warn me when stock drops to (${mainUnit})`} error={errors.low_stock}>
+                            <input className={input} type="number" min="0" step="0.01" value={data.low_stock} max="100000" placeholder={data.stock ? `${Math.round(Number(data.stock) * 10) / 100} (a tenth)` : 'a tenth of your stock'} onChange={(e) => fits(e.target.value, 100000) && setData('low_stock', e.target.value)} />
+                            <span className="text-xs font-normal text-muted-foreground">You get a bell notice and a badge. Leave empty for a tenth of your stock.</span>
                         </Field>
 
                         <Field label="Harvest date (optional)" error={errors.harvest_date}>

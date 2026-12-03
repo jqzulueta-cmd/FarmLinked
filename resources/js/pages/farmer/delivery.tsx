@@ -7,7 +7,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 type Delivery = { id: number; number: string; buyer: string; date: string | null; status: string; note: string | null };
-type Courier = { id: number; name: string; email: string | null; phone: string | null; shared: boolean; suspended: boolean; deactivated: boolean; deliveries: Delivery[] };
+type Courier = { id: number; name: string; email: string | null; phone: string | null; shared: boolean; suspended: boolean; deactivated: boolean; rating: { avg: number; count: number } | null; deliveries: Delivery[] };
 
 const tones: Record<string, string> = {
     Delivered: 'bg-green-100 text-green-800',
@@ -122,6 +122,11 @@ export default function FarmerDelivery({ couriers }: { couriers: Courier[] }) {
                                     <li key={c.id} className="space-y-2 py-3 text-sm">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="font-semibold">{c.name}</span>
+                                            {c.rating && (
+                                                <span className="text-xs font-semibold text-amber-600 dark:text-amber-400" title={`${c.rating.count} buyer rating${c.rating.count > 1 ? 's' : ''}`}>
+                                                    ★ {c.rating.avg} <span className="font-normal text-muted-foreground">({c.rating.count})</span>
+                                                </span>
+                                            )}
                                             {c.shared && <span className="rounded-full bg-[#E8F5EE] px-2 py-0.5 text-xs font-medium text-[#0D3B2E]">Shared</span>}
                                             {c.suspended && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Suspended</span>}
                                             {c.deactivated && <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-700">Deactivated</span>}

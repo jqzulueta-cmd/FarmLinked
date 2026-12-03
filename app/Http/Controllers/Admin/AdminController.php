@@ -40,6 +40,22 @@ class AdminController extends Controller
                 'reviews'  => $this->has('platform_reviews') ? DB::table('platform_reviews')->where('is_hidden', false)->count() : 0,
                 'rating'   => $this->has('platform_reviews') ? round((float) DB::table('platform_reviews')->where('is_hidden', false)->avg('rating'), 1) : 0,
             ],
+            // last 6 months: sales that count (paid online or cash) and FarmLinked's commission from them
+            'months' => (function () {
+                $rows = Payout::whereIn('status', ['released', 'collected', 'commission_due'])->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
+                    ->get(['gross', 'commission', 'status', 'created_at']);
+
+                return collect(range(5, 0))->map(function ($ago) use ($rows) {
+                    $m = now()->subMonths($ago);
+                    $in = $rows->filter(fn ($p) => $p->created_at->isSameMonth($m));
+
+                    return [
+                        'label' => $m->format('M'),
+                        'sales' => round((float) $in->sum('gross'), 2),
+                        'commission' => round((float) $in->whereIn('status', ['released', 'collected'])->sum('commission'), 2),
+                    ];
+                })->values();
+            })(),
             'recentUsers' => User::where('role', '!=', 'admin')->latest()->take(6)
                 ->get(['id', 'name', 'email', 'role', 'seller_status', 'created_at', 'suspended_at']),
             'recentLogins' => $this->has('login_activities')

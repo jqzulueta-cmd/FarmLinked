@@ -31,7 +31,7 @@ type Order = {
         seller: string;
         seller_status: string;
         seller_received: boolean;
-        courier: { name: string; phone: string | null; delivered: boolean; note: string | null } | null;
+        courier: { name: string; phone: string | null; delivered: boolean; note: string | null; payout_id: number; rating: number | null } | null;
         delivery_photo: string | null;
         seller_refunded: boolean;
         can_report: boolean;
@@ -53,6 +53,30 @@ type Order = {
 };
 
 const fmt = (n: number) => Math.round(n * 100) / 100;
+
+/** 1-5 stars for the courier, once the buyer confirmed receipt; read-only after that. */
+function RateCourier({ payoutId, name, rating }: { payoutId: number; name: string; rating: number | null }) {
+    const [busy, setBusy] = useState(false);
+    const rate = (n: number) => router.post(`/payouts/${payoutId}/courier-rating`, { rating: n }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+
+    return (
+        <div className="flex flex-wrap items-center gap-2 px-1 text-xs print:hidden" role="group" aria-label={`Rate courier ${name}`}>
+            <span className="text-muted-foreground">{rating ? `You rated ${name}` : `How was the delivery by ${name}?`}</span>
+            {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                    key={n}
+                    type="button"
+                    disabled={busy || rating !== null}
+                    onClick={() => rate(n)}
+                    aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                    className={`text-lg leading-none transition disabled:cursor-default ${(rating ?? 0) >= n ? 'text-amber-500' : 'text-neutral-300 hover:text-amber-400 dark:text-neutral-600'}`}
+                >
+                    ★
+                </button>
+            ))}
+        </div>
+    );
+}
 
 const channels = [
     { value: 'gcash', title: 'GCash' },
@@ -221,6 +245,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                                     {s.courier.note && <span className="w-full text-muted-foreground">Courier note: {s.courier.note}</span>}
                                 </p>
                             )}
+                            {s.courier && s.received && !s.refunded && <RateCourier payoutId={s.courier.payout_id} name={s.courier.name} rating={s.courier.rating} />}
                             <PhotoView src={s.items[0].delivery_photo} label="View proof of delivery" />
                             <ol className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs print:hidden">
                                 {steps(s).map((st) => (
