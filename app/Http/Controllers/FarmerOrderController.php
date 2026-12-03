@@ -94,6 +94,7 @@ class FarmerOrderController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         Refunds::rejectPayout($payout, $request->user()->id, 'Seller rejected the order: ' . $data['reason']);
+        $this->tellBuyer($payout, 'could not take', "The seller could not take your order {num}: {$data['reason']}. That part was cancelled and anything you paid for it is refunded.");
 
         return back();
     }
@@ -122,13 +123,22 @@ class FarmerOrderController extends Controller
         if ($action === 'approve') {
             // refunds what was paid, puts the stock back and updates the order
             \App\Support\Refunds::rejectPayout($payout, $request->user()->id, 'Seller approved the buyer\'s cancellation', 'cancel_approved');
+            $this->tellBuyer($payout, 'cancellation approved', 'The seller approved your cancellation of order {num}. Anything you paid for it is refunded.');
         } else {
             $payout->update(['cancel_declined_at' => now()]);
             $payout->order->touch(); // so the buyer's bell shows the answer
             Billing::log($payout->order_id, 'cancel_declined', $payout, null, null, $request->user()->id);
+            $this->tellBuyer($payout, 'cancellation declined', 'The seller declined your cancellation request for order {num}, so it goes ahead. You can report a problem after it ships.');
         }
 
         return back();
+    }
+
+    /** Email the buyer about this seller's part of the order. {num} becomes the order number. */
+    private function tellBuyer(Payout $payout, string $what, string $text): void
+    {
+        $num = \App\Support\Notify::number($payout->order_id);
+        \App\Support\Notify::send($payout->order->user_id, "Order {$num}: {$what}", str_replace('{num}', $num, $text), "/orders/{$payout->order_id}/confirmation");
     }
 
     // an active courier of this seller (or a shared one); empty = the seller delivers it
@@ -171,6 +181,13 @@ class FarmerOrderController extends Controller
 
             $locked->order->syncFulfillment(); // keep the buyer's order status in sync with all farmers in that order
         });
+
+        $pickup = $payout->order->fulfillment === 'pickup';
+        $next === 'confirmed'
+            ? $this->tellBuyer($payout, 'accepted', 'The seller accepted your order {num} and is preparing it.')
+            : $this->tellBuyer($payout, $pickup ? 'ready for pickup' : 'on the way', $pickup
+                ? 'Your order {num} is ready for pickup at the seller\'s meet-up point. Confirm in FarmLinked once you have it.'
+                : 'Your order {num} is on the way. Confirm in FarmLinked once you receive it.');
 
         return back();
     }

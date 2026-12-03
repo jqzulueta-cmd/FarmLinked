@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+// sign-up sends a verification email; checkout and "apply to sell" need it (routes/web.php) once real mail is set up
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
@@ -30,6 +31,7 @@ class User extends Authenticatable
         'landmark',
         'terms_accepted_at',
         'notifications_read_at',
+        'email_order_updates',
     ];
 
     /**
@@ -64,6 +66,7 @@ class User extends Authenticatable
             'address_lng' => 'float',
             'terms_accepted_at' => 'datetime',
             'notifications_read_at' => 'datetime',
+            'email_order_updates' => 'boolean',
         ];
     }
 

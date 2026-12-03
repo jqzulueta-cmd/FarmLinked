@@ -5,6 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        {{-- installable on phones: "Add to Home screen" / "Install app" (no service worker, so orders are never served stale) --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="apple-touch-icon" href="/icon-192.png">
+        <meta name="theme-color" content="#0B1712">
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">

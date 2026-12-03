@@ -1,6 +1,7 @@
 import Logo from '@/components/logo';
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import BackButton from '@/components/back-button';
+import SkipLink from '@/components/skip-link';
 import BottomNav from '@/components/bottom-nav';
 import NotificationsBell from '@/components/notifications-bell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -47,6 +48,7 @@ export default function SellerLayout({ children, courier = false }: { children: 
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">
+            <SkipLink />
             <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-[#263A30] dark:bg-[#0F1E17]/95 dark:text-white">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
                     <Link href={courier ? '/courier' : '/farmer'} aria-label={courier ? 'My deliveries' : 'Seller dashboard'} className="flex shrink-0 items-center gap-2">
@@ -91,7 +93,7 @@ export default function SellerLayout({ children, courier = false }: { children: 
                 </div>
 
             </header>
-            <main className={`mx-auto w-full max-w-7xl space-y-4 px-4 py-6 sm:px-6 ${courier ? '' : 'max-xl:pb-28'}`}>
+            <main id="main" tabIndex={-1} className={`mx-auto w-full max-w-7xl space-y-4 px-4 py-6 outline-none sm:px-6 ${courier ? '' : 'max-xl:pb-28'}`}>
                 {/* the navbar tabs need no Back button; inner pages (add or edit product) keep it */}
                 {!courier && !TABS.some((t) => t.href === path) && <BackButton fallback="/farmer" />}
                 <div key={path} className="fl-page">{children}</div>

@@ -34,6 +34,7 @@ class ProfileUpdateRequest extends FormRequest
             'landmark' => ['sometimes', 'nullable', 'string', 'max:150'],
             'address_lat' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
             'address_lng' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
+            'email_order_updates' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -36,6 +36,7 @@ export default function Profile({ mustVerifyEmail, status, deleteBlockers }: { m
         landmark: me.landmark ?? '',
         address_lat: me.address_lat ?? null,
         address_lng: me.address_lng ?? null,
+        email_order_updates: (me as { email_order_updates?: boolean }).email_order_updates ?? true,
     });
     const typed = useRef(Boolean(me.address) && me.address_lat == null); // text the user typed is never replaced by the map
 
@@ -162,6 +163,21 @@ export default function Profile({ mustVerifyEmail, status, deleteBlockers }: { m
                                     </div>
                                 )}
                             </div>
+                        )}
+
+                        {me.role !== 'admin' && (
+                            <label className="flex items-start gap-3 text-sm">
+                                <input
+                                    type="checkbox"
+                                    className="mt-0.5 h-4 w-4 accent-[#22C55E]"
+                                    checked={data.email_order_updates}
+                                    onChange={(e) => setData('email_order_updates', e.target.checked)}
+                                />
+                                <span>
+                                    <span className="font-semibold">Email me about my orders</span>
+                                    <span className="block text-muted-foreground">New orders, accepted, shipped, delivered, cancellations and problem reports.</span>
+                                </span>
+                            </label>
                         )}
 
                         <div className="flex items-center gap-4">

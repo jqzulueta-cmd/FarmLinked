@@ -171,6 +171,8 @@
 /* phones: a long name or a wide table may not stretch its column past the screen */
 @layer base {
     .grid > * { min-width: 0; }
+    /* keyboard focus is always visible on links, buttons and chips (base layer: a component's own ring still wins) */
+    :where(a, button, [role='button'], summary):focus-visible { outline: 2px solid #22c55e; outline-offset: 2px; }
 }
 
 @layer components {

@@ -19,7 +19,11 @@ Artisan::command('orders:expire', function () {
     $unpaid->each(fn ($o) => Refunds::cancelOrder($o, null)); // never paid: free the reserved stock
 
     $ignored = Payout::where('fulfillment_status', 'pending')->whereIn('status', ['holding', 'commission_due'])->where('created_at', '<', now()->subDays(3))->get();
-    $ignored->each(fn ($p) => Refunds::rejectPayout($p, null, 'Seller did not accept within 3 days', 'order_expired'));
+    $ignored->each(function ($p) {
+        Refunds::rejectPayout($p, null, 'Seller did not accept within 3 days', 'order_expired');
+        $num = \App\Support\Notify::number($p->order_id);
+        \App\Support\Notify::send($p->order->user_id, "Order {$num} expired", "The seller did not accept your order {$num} within 3 days, so that part was cancelled and anything you paid for it is refunded.", "/orders/{$p->order_id}/confirmation");
+    });
 
     // auto-confirm 7 days after shipping; an open report still keeps the money held (Billing::receive checks it)
     $done = Payout::where('fulfillment_status', 'shipped')->whereNull('received_at')->where('status', '!=', 'refunded')->where('shipped_at', '<', now()->subDays(7))->get();

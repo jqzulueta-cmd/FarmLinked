@@ -61,6 +61,8 @@ class CourierController extends Controller
         $payout->update(['delivered_at' => now(), 'delivery_note' => $data['note'] ?? null, 'delivery_photo_path' => Uploads::store($request->file('photo'), 'delivery-photos', 'local')]);
         Billing::log($payout->order_id, 'courier_delivered', $payout, null, $data['note'] ?? null, $me);
         $payout->order->touch(); // refreshes the buyer's notification: "confirm once you receive it"
+        $num = \App\Support\Notify::number($payout->order_id);
+        \App\Support\Notify::send($payout->order->user_id, "Order {$num} was delivered", "The courier delivered order {$num}. Please open it and confirm you received it.", "/orders/{$payout->order_id}/confirmation");
 
         return back();
     }
@@ -72,6 +74,9 @@ class CourierController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:200']]);
 
         Refunds::rejectPayout($payout, $me, 'Delivery failed: ' . $data['reason'], 'delivery_failed');
+        $num = \App\Support\Notify::number($payout->order_id);
+        \App\Support\Notify::send($payout->order->user_id, "Delivery of {$num} failed", "The courier could not deliver order {$num} ({$data['reason']}). That part was cancelled and anything you paid for it is refunded.", "/orders/{$payout->order_id}/confirmation");
+        \App\Support\Notify::send($payout->seller_id, "Delivery of {$num} failed", "The courier could not deliver order {$num} ({$data['reason']}). The stock was put back.", '/farmer/orders');
 
         return back();
     }

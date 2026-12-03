@@ -46,6 +46,11 @@ class DisputeAdminController extends Controller
         ]);
 
         Refunds::resolve($dispute, $data['outcome'], 'admin', $request->user()->id, $data['note']);
+        $num = \App\Support\Notify::number($dispute->order_id);
+        $result = $data['outcome'] === 'refund' ? 'the buyer is refunded' : 'no refund, the held money goes to the seller';
+        foreach ([[$dispute->buyer_id, '/cancellations-refunds'], [$dispute->seller_id, '/farmer/orders?tab=reported']] as [$to, $url]) {
+            \App\Support\Notify::send($to, "Report on {$num} decided", "FarmLinked decided the report on order {$num}: {$result}. Note: {$data['note']}", $url);
+        }
 
         return back();
     }

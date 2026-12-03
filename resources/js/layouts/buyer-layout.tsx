@@ -1,5 +1,6 @@
 import Logo from '@/components/logo';
 import BackButton from '@/components/back-button';
+import SkipLink from '@/components/skip-link';
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Avatar,AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -44,6 +45,7 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">
+            <SkipLink />
             <header className="sticky top-0 z-30 border-b border-[#E2E8DF] bg-white/95 text-[#0D3B2E] shadow-[0_1px_8px_rgba(13,59,46,0.05)] backdrop-blur-md print:hidden dark:border-[#263A30] dark:bg-[#0F1E17]/95 dark:text-white">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
                     <Link href="/dashboard" aria-label="FarmLinked home" className="flex shrink-0 items-center gap-2">
@@ -106,7 +108,7 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                 </div>
 
             </header>
-            <main className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 max-lg:pb-28 sm:px-6">
+            <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 outline-none max-lg:pb-28 sm:px-6">
                 {/* no Back button on pages the navbar already links to, nor on order confirmation (history.back() lands on the spent checkout POST, 400) */}
                 {![...NAV, ...MORE].some((n) => n.href === url.split('?')[0]) && !/^\/orders\/\d+\/confirmation/.test(url) &&<div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
                 <div key={url} className="fl-page">{children}</div>

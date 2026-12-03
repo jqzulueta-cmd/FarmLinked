@@ -6,6 +6,7 @@ use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\Payout;
 use App\Support\Billing;
+use App\Support\Notify;
 use App\Support\Refunds;
 use App\Support\Uploads;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class DisputeController extends Controller
 
         $payout->update(['cancel_requested_at' => now(), 'cancel_reason' => $data['reason']]);
         Billing::log($order, 'cancel_requested', $payout, null, $data['reason'], $request->user()->id);
+        Notify::send($payout->seller_id, 'Cancellation request for ' . Notify::number($order->id), 'The buyer asks to cancel order ' . Notify::number($order->id) . ": {$data['reason']}. Approve or decline it in Incoming Orders.", '/farmer/orders');
 
         return back();
     }
@@ -101,6 +103,7 @@ class DisputeController extends Controller
             'reason' => $data['reason'], 'details' => $data['details'], 'photo_path' => Uploads::store($request->file('photo'), 'dispute-photos', 'local'),
         ]);
         Billing::log($order, 'dispute_opened', $payout, (float) $payout->gross, "Dispute #{$dispute->id}: {$data['reason']}", $request->user()->id);
+        Notify::send($payout->seller_id, 'Problem reported on ' . Notify::number($order->id), 'The buyer reported a problem with order ' . Notify::number($order->id) . '. Please respond within ' . Dispute::SELLER_REPLY_HOURS . ' hours, or it goes to FarmLinked.', '/farmer/orders?tab=reported');
 
         return back();
     }
@@ -117,9 +120,11 @@ class DisputeController extends Controller
 
         if ($data['action'] === 'refund') {
             Refunds::resolve($dispute, 'refund', 'seller', $request->user()->id, $data['note'] ?? 'Seller agreed to refund');
+            Notify::send($dispute->buyer_id, 'Refund for ' . Notify::number($dispute->order_id), 'The seller agreed to refund your report on order ' . Notify::number($dispute->order_id) . '.', '/cancellations-refunds');
         } else {
             $dispute->update(['status' => 'escalated', 'seller_response' => $data['note']]);
             Billing::log($dispute->order_id, 'dispute_escalated', $dispute->payout, null, "Dispute #{$dispute->id} sent to admin", $request->user()->id);
+            Notify::send($dispute->buyer_id, 'Your report on ' . Notify::number($dispute->order_id), 'The seller disagreed, so FarmLinked will decide your report on order ' . Notify::number($dispute->order_id) . '. The money stays held until then.', '/cancellations-refunds');
         }
 
         return back();
@@ -132,6 +137,9 @@ class DisputeController extends Controller
         abort_unless($order->canCancel(), 422, 'A seller already accepted this order, so it cannot be cancelled. Report a problem instead.');
 
         Refunds::cancelOrder($order->load(['payouts', 'items.product']), $request->user()->id);
+        foreach ($order->fresh()->status === 'cancelled' ? $order->payouts : [] as $p) { // not when a seller accepted in the same moment
+            Notify::send($p->seller_id, Notify::number($order->id) . ' was cancelled', 'The buyer cancelled order ' . Notify::number($order->id) . ' before you accepted it. The stock was put back.', '/farmer/orders');
+        }
 
         return back();
     }

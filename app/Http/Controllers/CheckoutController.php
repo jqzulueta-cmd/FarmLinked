@@ -191,6 +191,7 @@ class CheckoutController extends Controller
             Billing::log($order, 'order_placed', null, (float) $order->total, $order->payment_method . ' / ' . $order->fulfillment, $userId);
             if (! $online) {
                 Billing::statements($order->load('payouts')); // cash: seller keeps the sale and owes the commission
+                self::tellSellers($order); // online orders tell the seller once they are paid (markPaid)
             }
         }
 
@@ -362,8 +363,18 @@ class CheckoutController extends Controller
 
             // FarmLinked holds the money until the buyer confirms receipt
             Billing::paymentSecured($order->setRelation('payouts', $payouts), $userId);
+            self::tellSellers($order);
 
             return true;
         });
+    }
+
+    /** Email each seller in the order that there is something to accept. */
+    private static function tellSellers(Order $order): void
+    {
+        foreach ($order->payouts as $p) {
+            $num = \App\Support\Notify::number($order->id);
+            \App\Support\Notify::send($p->seller_id, "New order {$num}", "You have a new order {$num} (PHP " . number_format((float) $p->gross, 2) . '). Accept or reject it in Incoming Orders.', '/farmer/orders');
+        }
     }
 }
