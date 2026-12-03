@@ -67,6 +67,15 @@ class Order extends Model
         return $this->hasMany(Payout::class);
     }
 
+    /** Still needs someone to act: a seller part not yet received or refunded, or a problem report still open. */
+    public function scopeUnfinished($query)
+    {
+        return $query->where(fn ($q) => $q
+            ->where(fn ($w) => $w->where('status', '!=', 'cancelled')
+                ->whereHas('payouts', fn ($p) => $p->where('status', '!=', 'refunded')->whereNull('received_at')))
+            ->orWhereIn('id', Dispute::whereIn('status', ['open', 'escalated'])->select('order_id')));
+    }
+
     /** Buyer may cancel the whole order only while no seller has accepted it. */
     public function canCancel(): bool
     {

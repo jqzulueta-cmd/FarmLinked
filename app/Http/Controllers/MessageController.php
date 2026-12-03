@@ -17,10 +17,14 @@ class MessageController extends Controller
         // one thread per other person
         $threads = $all->groupBy(fn ($m) => $m->sender_id == $me ? $m->recipient_id : $m->sender_id);
 
-        // ?with=ID opens (or starts) a conversation, e.g. from "Message farmer"
+        // ?with=ID opens (or starts) a conversation, e.g. from "Message farmer"; unknown or unrelated ids are ignored (no name lookup)
         $with = (int) $request->query('with');
-        if ($with && $with !== $me && ! $threads->has($with) && User::whereKey($with)->exists()) {
-            $threads[$with] = collect();
+        if ($with && $with !== $me && ! $threads->has($with)) {
+            if (self::mayStart($request->user(), $with)) {
+                $threads[$with] = collect();
+            } else {
+                $with = 0;
+            }
         }
 
         $names = User::whereIn('id', $threads->keys())->pluck('name', 'id');
@@ -41,12 +45,33 @@ class MessageController extends Controller
         ]);
     }
 
+    /** Who you may message first: any farmer (their shop is public), anyone you share an order with, or anyone if you are an admin. */
+    private static function mayStart(User $me, int $id): bool
+    {
+        $other = User::find($id);
+        if (! $other) {
+            return false;
+        }
+        if ($me->role === 'admin' || $other->role === 'farmer') {
+            return true;
+        }
+
+        // buyer <-> seller of the same order, either way round (covers revoked sellers and the buyers who wrote to them)
+        return \App\Models\Payout::where(fn ($q) => $q->where('seller_id', $me->id)->whereHas('order', fn ($o) => $o->where('user_id', $id)))
+            ->orWhere(fn ($q) => $q->where('seller_id', $id)->whereHas('order', fn ($o) => $o->where('user_id', $me->id)))
+            ->exists();
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([
             'to' => ['required', 'integer', 'exists:users,id', 'not_in:' . $request->user()->id],
             'body' => ['required', 'string', 'max:2000'],
         ]);
+        $me = $request->user()->id;
+        $replying = DB::table('messages')->where(fn ($q) => $q->where(['sender_id' => $data['to'], 'recipient_id' => $me])
+            ->orWhere(fn ($w) => $w->where(['sender_id' => $me, 'recipient_id' => $data['to']])))->exists();
+        abort_unless($replying || self::mayStart($request->user(), (int) $data['to']), 403);
 
         DB::table('messages')->insert([
             'sender_id' => $request->user()->id, 'recipient_id' => $data['to'], 'body' => $data['body'],

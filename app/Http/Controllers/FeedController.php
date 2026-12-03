@@ -23,6 +23,18 @@ class FeedController extends Controller
         // a revoked seller keeps the old "approved" application as history, but is only a buyer again
         $status = $user->role === 'farmer' ? 'approved' : ($application?->status === 'approved' ? null : $application?->status);
 
+        return Inertia::render('dashboard', [
+            'products' => fn () => $this->products($user),
+            'canRateSite' => $user->role !== 'admin',
+            'siteReview' => DB::table('platform_reviews')->where('user_id', $user->id)->first(['rating', 'comment']),
+            'sellerStatus' => $status,
+            'rejectionNote' => $status === 'rejected' ? $application?->admin_note : null,
+        ]);
+    }
+
+    /** Shop cards. Lazy: the 10 s live refresh skips it (app-layout.tsx), since listings rarely change between page visits. */
+    private function products(\App\Models\User $user)
+    {
         $wished = DB::table('wishlists')->where('user_id', $user->id)->pluck('product_id')->all();
 
         $list = Product::with('farmer:id,name')
@@ -32,7 +44,9 @@ class FeedController extends Controller
                 $q->whereNull('best_before')->orWhere('best_before', '>=', now()->toDateString());
             })
             ->latest()
-            ->get(); // all of them: the page splits them into pages of 9, and search must find older ones too
+            // shortcut: the page filters, counts and pages on the client, so it gets the newest 500; move filtering to the server past that
+            ->limit(500)
+            ->get();
 
         // pre-ordered and still waiting: not refunded and not shipped (same rule as the seller's harvest schedule)
         $reserved = DB::table('order_items')
@@ -47,7 +61,7 @@ class FeedController extends Controller
         $seller = Sellers::stats($list->pluck('user_id'));
         $prod = Sellers::productStats($list->pluck('id'));
 
-        $products = $list->map(fn (Product $p) => [
+        return $list->map(fn (Product $p) => [
                 'mine' => $p->user_id === $user->id,
                 'wished' => in_array($p->id, $wished),
                 'rating' => $prod[$p->id]['rating'] ?? null,
@@ -70,13 +84,5 @@ class FeedController extends Controller
                 'farmer' => $p->farmer?->name,
                 'posted' => $p->created_at->diffForHumans(),
             ]);
-
-        return Inertia::render('dashboard', [
-            'products' => $products,
-            'canRateSite' => $user->role !== 'admin',
-            'siteReview' => DB::table('platform_reviews')->where('user_id', $user->id)->first(['rating', 'comment']),
-            'sellerStatus' => $status,
-            'rejectionNote' => $status === 'rejected' ? $application?->admin_note : null,
-        ]);
     }
 }

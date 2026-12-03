@@ -7,6 +7,7 @@ import { unitLabel } from '@/lib/units';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CircleAlert, MapPin, MessageCircle, Package, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
+import ShowOlder from '@/components/show-older';
 
 const breadcrumbs = [{ title: 'Orders & Receipts', href: '/orders' }];
 
@@ -189,7 +190,7 @@ function OrderCard({ order: o }: { order: Order }) {
     );
 }
 
-export default function Orders({ orders, summary }: { orders: Order[]; summary: Summary }) {
+export default function Orders({ orders, older, summary }: { orders: Order[]; older: number | null; summary: Summary }) {
     const [tab, setTab] = useState('all');
     const { errors } = usePage().props as { errors?: Record<string, string> };
     const list = orders.filter((o) => tab === 'all' || bucket(o) === tab);
@@ -234,6 +235,7 @@ export default function Orders({ orders, summary }: { orders: Order[]; summary: 
                                 {list.map((o) => (
                                     <OrderCard key={o.id} order={o} />
                                 ))}
+                                <ShowOlder older={older} />
                             </div>
 
                             <aside aria-label="Order help and summary" className="flex flex-col gap-5 lg:self-start">

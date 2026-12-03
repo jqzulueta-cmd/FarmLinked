@@ -8,6 +8,7 @@ import { unitLabel } from '@/lib/units';
 import { Head, Link, router } from '@inertiajs/react';
 import { Check, ClipboardList, MapPin, Package, Truck, X } from 'lucide-react';
 import { useState } from 'react';
+import ShowOlder from '@/components/show-older';
 
 const breadcrumbs = [{ title: 'Incoming Orders', href: '/farmer/orders' }];
 
@@ -43,7 +44,7 @@ const peso = (n: number) => `₱${n.toLocaleString()}`;
 
 type Courier = { id: number; name: string; phone: string | null };
 
-export default function FarmerOrders({ orders, pickup: mine, couriers }: { orders: Row[]; pickup: { address: string | null; note: string | null }; couriers: Courier[] }) {
+export default function FarmerOrders({ orders, older, pickup: mine, couriers }: { orders: Row[]; older: number | null; pickup: { address: string | null; note: string | null }; couriers: Courier[] }) {
     const [courierFor, setCourierFor] = useState<Record<number, string>>({});
     // the bell opens this page with ?tab=reported
     const [tab, setTab] = useState<(typeof tabs)[number]>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'reported' ? 'reported' : 'all'));
@@ -348,6 +349,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                         </article>
                     );
                 })}
+                <ShowOlder older={older} />
                 </div>
 
                 <aside aria-label="To do" className="fl-panel p-4 max-lg:order-first">

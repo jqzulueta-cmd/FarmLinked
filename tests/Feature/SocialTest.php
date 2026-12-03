@@ -48,8 +48,13 @@ class SocialTest extends TestCase
 
     public function test_messages_are_sent_and_marked_read(): void
     {
-        [$a, $b] = User::factory()->count(2)->create();
+        $a = User::factory()->create();
+        $b = User::factory()->create(['role' => 'farmer']);
+        $stranger = User::factory()->create();
+        $this->actingAs($a)->post('/messages', ['to' => $stranger->id, 'body' => 'hi'])->assertForbidden(); // no shared order, not a farmer
         $this->actingAs($a)->post('/messages', ['to' => $b->id, 'body' => 'hi'])->assertRedirect();
+        $this->actingAs($b)->post('/messages', ['to' => $a->id, 'body' => 'hello back'])->assertRedirect(); // replying is always allowed
+        DB::table('messages')->where('sender_id', $b->id)->update(['read_at' => now()]);
         $this->actingAs($a)->post('/messages', ['to' => $a->id, 'body' => 'me'])->assertSessionHasErrors('to');
         $this->actingAs($b)->get('/messages')->assertOk();
         $this->assertSame(0, DB::table('messages')->whereNull('read_at')->count());

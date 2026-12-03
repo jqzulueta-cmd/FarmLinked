@@ -95,10 +95,14 @@ class OrderController extends Controller
         // latest problem report per seller part
         $reports = \App\Models\Dispute::where('buyer_id', $request->user()->id)->latest('id')->get()->unique('payout_id')->keyBy('payout_id');
 
-        $orders = Order::with(['items.product', 'payouts'])
-            ->where('user_id', $request->user()->id)
-            ->latest()
-            ->get()
+        // every unfinished order (the tabs need them all), plus the newest finished ones; "Show older" raises ?older
+        $older = min(1000, max(20, (int) $request->query('older', 20)));
+        $mine = fn () => Order::with(['items.product', 'payouts'])->where('user_id', $request->user()->id);
+        $open = $mine()->unfinished()->latest()->get();
+        $done = $mine()->whereNotIn('id', $open->pluck('id'))->latest()->limit($older + 1)->get();
+        $more = $done->count() > $older;
+
+        $orders = $open->concat($done->take($older))->sortByDesc('id')->values()
             ->tap(fn ($all) => Order::preloadSellerNames($all))
             ->map(fn (Order $o) => [
                 'id' => $o->id,
@@ -145,6 +149,7 @@ class OrderController extends Controller
 
         return Inertia::render('orders', [
             'orders' => $orders,
+            'older' => $more ? $older : null, // null: nothing older to show
             'summary' => $this->summary($request->user()->id),
         ]);
     }

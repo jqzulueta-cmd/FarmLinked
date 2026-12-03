@@ -152,6 +152,7 @@ class CheckoutController extends Controller
 
                 // one payout row per farmer: how much they get, and how much FarmLinked keeps
                 foreach ($bySeller as $sellerId => $gross) {
+                    $gross = round($gross, 2); // a float sum of subtotals; stored and shown as pesos and centavos
                     $commission = round($gross * Platform::COMMISSION_RATE, 2);
 
                     $order->payouts()->create([

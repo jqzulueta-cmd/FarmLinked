@@ -14,7 +14,7 @@ class Product extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
-        'stock' => 'decimal:2',
+        'stock' => 'decimal:3',
         'harvest_date' => 'date',
         'best_before' => 'date',
         'kg_per_base' => 'float',

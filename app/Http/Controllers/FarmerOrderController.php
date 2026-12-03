@@ -22,11 +22,17 @@ class FarmerOrderController extends Controller
 
         $disputes = \App\Models\Dispute::where('seller_id', $user->id)->latest('id')->get()->groupBy('payout_id')->map(fn ($g) => $g->first());
 
-        $orders = Payout::with(['order.user:id,name', 'order.items.product', 'courier:id,name,phone'])
+        // every unfinished order (tabs and to-do counts need them all), plus the newest finished ones; "Show older" raises ?older
+        $older = min(1000, max(20, (int) $request->query('older', 20)));
+        $mine = fn () => Payout::with(['order.user:id,name', 'order.items.product', 'courier:id,name,phone'])
             ->where('seller_id', $user->id)
-            ->where('status', '!=', 'awaiting_payment') // online orders show up once the buyer has paid
-            ->latest()
-            ->get()
+            ->where('status', '!=', 'awaiting_payment'); // online orders show up once the buyer has paid
+        $open = $mine()->where(fn ($q) => $q->where(fn ($w) => $w->where('status', '!=', 'refunded')->whereNull('received_at'))
+            ->orWhereIn('id', \App\Models\Dispute::whereIn('status', ['open', 'escalated'])->select('payout_id')))->latest()->get();
+        $done = $mine()->whereNotIn('id', $open->pluck('id'))->latest()->limit($older + 1)->get();
+        $more = $done->count() > $older;
+
+        $orders = $open->concat($done->take($older))->sortByDesc('id')->values()
             ->map(function (Payout $p) use ($user, $disputes) {
                 $o = $p->order;
 
@@ -72,6 +78,7 @@ class FarmerOrderController extends Controller
 
         return Inertia::render('farmer/orders', [
             'orders' => $orders,
+            'older' => $more ? $older : null, // null: nothing older to show
             'pickup' => ['address' => $user->pickup_address, 'note' => $user->pickup_note],
             'couriers' => \App\Models\User::where('role', 'courier')->whereNull('suspended_at')->whereNull('deactivated_at')
                 ->where(fn ($q) => $q->whereNull('courier_seller_id')->orWhere('courier_seller_id', $user->id))->orderBy('name')->get(['id', 'name', 'phone']),
