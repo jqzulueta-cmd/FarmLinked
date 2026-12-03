@@ -165,7 +165,7 @@ function Post({ p }: { p: Product }) {
                             <span className="text-muted-foreground">
                                 {p.reserved_qty} {unitLabel(p.unit)} pre-ordered
                             </span>
-                            <span className="font-bold text-[#0D3B2E] dark:text-[#D4F34A]">{p.reserved_pct}% reserved</span>
+                            <span className="font-bold text-[#0D3B2E] dark:text-[#22C55E]">{p.reserved_pct}% reserved</span>
                         </div>
                         <div role="progressbar" aria-label="Reserved" aria-valuenow={p.reserved_pct} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#E7F4E9] dark:bg-white/10">
                             <div className="h-full rounded-full bg-[#2F8F4E]" style={{ width: `${p.reserved_pct}%` }} />
@@ -175,7 +175,7 @@ function Post({ p }: { p: Product }) {
 
                 {/* Price, stock and button */}
                 <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                    <p className="font-label text-[22px] leading-none font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">
+                    <p className="font-label text-[22px] leading-none font-extrabold text-[#0D3B2E] dark:text-[#22C55E]">
                         ₱{p.price.toLocaleString()}
                         <span className="ml-1 text-sm font-normal text-muted-foreground">/ {unitLabel(p.unit)}</span>
                     </p>
@@ -183,7 +183,7 @@ function Post({ p }: { p: Product }) {
                 </div>
 
                 {p.mine ? (
-                    <Link href="/farmer/products" className="flex h-11 items-center justify-center rounded-xl border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#D4F34A] dark:text-[#D4F34A]">
+                    <Link href="/farmer/products" className="flex h-11 items-center justify-center rounded-xl border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#22C55E] dark:text-[#22C55E]">
                         Your product · Manage
                     </Link>
                 ) : (
@@ -272,7 +272,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                     setPreorder(true);
                                     setMaxPrice(null);
                                 }}
-                                className="text-sm font-semibold text-[#0D3B2E] hover:underline dark:text-[#D4F34A]"
+                                className="text-sm font-semibold text-[#0D3B2E] hover:underline dark:text-[#22C55E]"
                             >
                                 Reset
                             </button>
@@ -303,7 +303,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                         aria-pressed={c === category}
                                         onClick={() => setCategory(c)}
                                         className={`flex h-10 shrink-0 items-center justify-between gap-3 rounded-xl px-3 text-sm whitespace-nowrap transition ${
-                                            c === category ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#D4F34A]' : 'font-medium hover:bg-[#F3FCF4] dark:hover:bg-white/5'
+                                            c === category ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]' : 'font-medium hover:bg-[#F3FCF4] dark:hover:bg-white/5'
                                         }`}
                                     >
                                         <span className="flex items-center gap-2.5">
@@ -322,7 +322,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                     <label htmlFor="max-price" className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
                                         Max price (per unit)
                                     </label>
-                                    <span className="text-sm font-bold text-[#0D3B2E] dark:text-[#D4F34A]">{maxPrice === null ? 'Any' : `₱${maxPrice.toLocaleString()}`}</span>
+                                    <span className="text-sm font-bold text-[#0D3B2E] dark:text-[#22C55E]">{maxPrice === null ? 'Any' : `₱${maxPrice.toLocaleString()}`}</span>
                                 </div>
                                 <input
                                     id="max-price"
@@ -331,7 +331,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                     max={highest}
                                     value={maxPrice ?? highest}
                                     onChange={(e) => setMaxPrice(Number(e.target.value) >= highest ? null : Number(e.target.value))}
-                                    className="mt-2 h-6 w-full cursor-pointer accent-[#0D3B2E] dark:accent-[#D4F34A]"
+                                    className="mt-2 h-6 w-full cursor-pointer accent-[#0D3B2E] dark:accent-[#22C55E]"
                                 />
                                 <div className="flex justify-between text-xs text-muted-foreground">
                                     <span>₱{lowest.toLocaleString()}</span>
@@ -401,7 +401,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                                 aria-label={`Page ${n}`}
                                                 aria-current={n === current ? 'page' : undefined}
                                                 onClick={() => go(n)}
-                                                className={`${pageButton} ${n === current ? 'bg-[#0D3B2E] text-white dark:bg-[#D4F34A] dark:text-[#0D3B2E]' : plain}`}
+                                                className={`${pageButton} ${n === current ? 'bg-[#0D3B2E] text-white dark:bg-[#22C55E] dark:text-[#0D3B2E]' : plain}`}
                                             >
                                                 {n}
                                             </button>

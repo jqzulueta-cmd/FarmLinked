@@ -23,7 +23,7 @@ export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[]
                                 {isLast ? (
                                     <span
                                         aria-current="page"
-                                        className={`${pill} max-w-[12rem] border-[#BFE3CF] bg-[#E8F5EE] font-semibold text-[#0D3B2E] dark:border-[#0D3B2E] dark:bg-[#0D3B2E]/40 dark:text-[#D4F34A]`}
+                                        className={`${pill} max-w-[12rem] border-[#BFE3CF] bg-[#E8F5EE] font-semibold text-[#0D3B2E] dark:border-[#0D3B2E] dark:bg-[#0D3B2E]/40 dark:text-[#22C55E]`}
                                     >
                                         <span className="truncate">{item.title}</span>
                                     </span>
@@ -32,7 +32,7 @@ export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[]
                                         href={item.href}
                                         className={`${pill} border-[#D5DDD8] bg-white font-medium text-[#14201A] hover:bg-[#F6F8F6] dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800`}
                                     >
-                                        {isFirst && <Home className="h-4 w-4 text-[#0D3B2E] dark:text-[#D4F34A]" />}
+                                        {isFirst && <Home className="h-4 w-4 text-[#0D3B2E] dark:text-[#22C55E]" />}
                                         {item.title}
                                     </Link>
                                 )}

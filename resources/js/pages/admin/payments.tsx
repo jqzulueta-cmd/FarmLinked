@@ -150,7 +150,7 @@ export default function Payments({ stats, pending, history, log }: Props) {
                                     </p>
                                 </div>
                                 {p.mode === 'collect' && (
-                                    <button onClick={() => collect(p)} className="rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#0D3B2E] dark:border-[#D4F34A] dark:text-[#D4F34A]">
+                                    <button onClick={() => collect(p)} className="rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#0D3B2E] dark:border-[#22C55E] dark:text-[#22C55E]">
                                         Commission collected
                                     </button>
                                 )}

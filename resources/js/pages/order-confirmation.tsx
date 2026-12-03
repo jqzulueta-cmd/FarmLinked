@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { orderStatus } from '@/lib/order-status';
 import { unitLabel } from '@/lib/units';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Check, MessageCircle, Printer, Store, Truck } from 'lucide-react';
+import { Check, MessageCircle, Printer, ShoppingCart, Store, Truck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -109,7 +109,7 @@ function PaymentBox({ order }: { order: Order }) {
                         <label
                             key={c.value}
                             className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 ${
-                                on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#D4F34A]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                                on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
                             }`}
                         >
                             <input type="radio" name="channel" value={c.value} checked={on} onChange={() => form.setData('channel', c.value)} />
@@ -168,8 +168,8 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
     ];
     const chip: Record<string, string> = {
         pending: 'bg-amber-100 text-amber-800',
-        confirmed: 'bg-sky-100 text-sky-800',
-        shipped: 'bg-green-100 text-green-800',
+        confirmed: 'bg-green-100 text-green-800',
+        shipped: 'bg-sky-100 text-sky-800',
     };
 
     return (
@@ -177,13 +177,18 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
             <Head title={`Order ${order.number}`} />
             <PrintReceipt order={order} />
             <div className="mx-auto w-full max-w-2xl space-y-4 print:hidden">
-                <div className="rounded-2xl bg-[#0D3B2E] p-6 text-white">
-                    <h1 className="text-xl font-bold">{justPlaced ? 'Order placed!' : `Order ${order.number}`}</h1>
-                    <p className="text-sm text-white/80">
-                        {justPlaced && `Order ${order.number} · `}
-                        {order.placed}
-                    </p>
-                    <span className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-bold ${status.tone}`}>{status.text}</span>
+                <div className="flex items-start gap-4 rounded-2xl bg-[#0D3B2E] p-6 text-white dark:border dark:border-[#263A30] dark:bg-[#12231B]">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#D4F34A] text-[#0D3B2E]">
+                        <ShoppingCart className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <h1 className="text-xl font-bold">{justPlaced ? 'Order placed!' : `Order ${order.number}`}</h1>
+                        <p className="text-sm text-white/80 dark:text-[#9CA3AF]">
+                            {justPlaced && `Order ${order.number} · `}
+                            {order.placed}
+                        </p>
+                        <span className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-bold ${status.tone}`}>{status.text}</span>
+                    </div>
                 </div>
 
                 <PaymentBox order={order} />
@@ -197,12 +202,12 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                     )}
                     {sellers.map((s) => (
                         <div key={s.id} className="space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#D4F34A]/30 px-3 py-2 text-sm dark:bg-[#D4F34A]/10">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#D4F34A]/30 px-3 py-2 text-sm dark:bg-[#22C55E]/10">
                                 <span className="flex items-center gap-2 font-semibold">
                                     <Store className="h-4 w-4" aria-hidden="true" /> Sold by {s.name}
-                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.refunded ? 'bg-red-100 text-red-800' : chip[s.status]}`}>{s.refunded ? 'Refunded' : s.received ? 'Received' : statusText(s.status)}</span>
+                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.refunded ? 'bg-red-100 text-red-800' : s.received ? chip.confirmed : chip[s.status]}`}>{s.refunded ? 'Refunded' : s.received ? 'Received' : statusText(s.status)}</span>
                                 </span>
-                                <Link href={`/messages?with=${s.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-[#0D3B2E] underline print:hidden dark:text-[#D4F34A]">
+                                <Link href={`/messages?with=${s.id}`} className="inline-flex items-center gap-1 rounded-full border border-[#0D3B2E]/30 px-3 py-1 text-xs font-bold text-[#0D3B2E] transition hover:bg-[#E7F0E9] print:hidden dark:border-[#22C55E]/50 dark:text-[#22C55E] dark:hover:bg-[#22C55E]/10">
                                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message seller
                                 </Link>
                             </div>
@@ -238,7 +243,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                                                     {i.reviewed ? (
                                                         <span className="text-green-700">Rated</span>
                                                     ) : (
-                                                        <Link href={`/products/${i.product_id}#reviews-h`} className="font-semibold text-[#0D3B2E] underline print:hidden dark:text-[#D4F34A]">
+                                                        <Link href={`/products/${i.product_id}#reviews-h`} className="font-semibold text-[#0D3B2E] underline print:hidden dark:text-[#22C55E]">
                                                             Rate this seller
                                                         </Link>
                                                     )}
@@ -258,9 +263,9 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                             {s.canReport && <ReportProblem orderId={order.id} sellerId={s.id} reasons={order.reasons} />}
                         </div>
                     ))}
-                    <div className="flex justify-between border-t pt-3">
-                        <span className="text-sm text-muted-foreground">Total ({fmt(order.total_kg)} kg)</span>
-                        <span className="text-xl font-bold">₱{order.total.toLocaleString()}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-[#E7F4E9] px-4 py-3 dark:bg-[#22C55E]/10">
+                        <span className="text-sm font-semibold">Total ({fmt(order.total_kg)} kg)</span>
+                        <span className="text-2xl font-bold text-[#0F5B3A] dark:text-[#4ADE80]">₱{order.total.toLocaleString()}</span>
                     </div>
                 </div>
 
@@ -289,7 +294,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                 </div>
 
                 {canConfirm && (
-                    <div className="space-y-2 rounded-2xl border-2 border-[#0D3B2E] bg-[#D4F34A]/30 p-4 print:hidden dark:border-[#D4F34A]">
+                    <div className="space-y-2 rounded-2xl border-2 border-[#0D3B2E] bg-[#D4F34A]/30 p-4 print:hidden dark:border-[#22C55E]">
                         <p className="text-sm font-semibold">Your order is ready</p>
                         <p className="text-xs text-muted-foreground">
                             Tap below once you have it. This completes the order, releases your held payment to the seller, and lets you rate them.

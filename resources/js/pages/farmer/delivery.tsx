@@ -141,7 +141,7 @@ export default function FarmerDelivery({ couriers }: { couriers: Courier[] }) {
                                                 </div>
                                             ))}
                                         <details>
-                                            <summary className="cursor-pointer font-medium text-[#0D3B2E] dark:text-[#D4F34A]">
+                                            <summary className="cursor-pointer font-medium text-[#0D3B2E] dark:text-[#22C55E]">
                                                 Deliveries ({c.deliveries.length})
                                             </summary>
                                             {c.deliveries.length === 0 ? (

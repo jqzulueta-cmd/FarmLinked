@@ -71,7 +71,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
                                     <p className="font-semibold">
                                         {o.order} · ₱{o.total.toLocaleString()}
                                     </p>
-                                    <button type="button" onClick={() => toggle(o.id)} aria-expanded={viewing.includes(o.id)} className="text-xs font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                    <button type="button" onClick={() => toggle(o.id)} aria-expanded={viewing.includes(o.id)} className="text-xs font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                         {viewing.includes(o.id) ? 'Hide details' : 'View order'}
                                     </button>
                                 </div>
@@ -121,7 +121,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
                                             {o.phone && ` · Phone: ${o.phone}`}
                                         </p>
                                         {o.fulfillment === 'pickup' && <PickupPoints points={o.pickup_points} map={false} />}
-                                        <Link href={`/orders/${o.id}/confirmation`} className="inline-block text-xs font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                        <Link href={`/orders/${o.id}/confirmation`} className="inline-block text-xs font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                             Open receipt
                                         </Link>
                                     </div>
@@ -157,7 +157,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
                                 {d.resolution_note && <p className="text-muted-foreground">Decision: “{d.resolution_note}”</p>}
                                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                                     <span>{d.when}</span>
-                                    <Link href={`/orders/${d.order_id}/confirmation`} className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                    <Link href={`/orders/${d.order_id}/confirmation`} className="font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                         View order
                                     </Link>
                                 </div>
@@ -178,7 +178,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
                                 </span>
                                 <span className="flex items-center gap-3">
                                     <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-800">{o.refunded ? 'Refunded in full' : 'Cancelled (no payment taken)'}</span>
-                                    <Link href={`/orders/${o.id}/confirmation`} className="text-xs font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                    <Link href={`/orders/${o.id}/confirmation`} className="text-xs font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                         View
                                     </Link>
                                 </span>

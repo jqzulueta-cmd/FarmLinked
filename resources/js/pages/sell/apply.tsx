@@ -176,7 +176,7 @@ export default function Apply({ status, rejectionNote, submitted, prefillName, p
                         </Field>
                     )}
 
-                    <div className="space-y-1 rounded-xl bg-[#D4F34A]/30 p-3 text-sm dark:bg-[#D4F34A]/10">
+                    <div className="space-y-1 rounded-xl bg-[#D4F34A]/30 p-3 text-sm dark:bg-[#22C55E]/10">
                         <p className="font-semibold">Why we ask for your ID</p>
                         <p>
                             To check that sellers are real people. Only admins can view it. It is kept until you ask for it to be deleted.{' '}

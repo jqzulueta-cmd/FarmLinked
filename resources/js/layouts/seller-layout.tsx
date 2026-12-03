@@ -43,7 +43,7 @@ export default function SellerLayout({ children, courier = false }: { children: 
     const tabs = courier ? [] : TABS;
     const active = (href: string) => (href === '/farmer' ? path === '/farmer' : path.startsWith(href));
     const tab = (on: boolean) =>
-        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#D4F34A]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
+        `whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${on ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]' : 'text-[#5A6B62] hover:bg-[#F3FCF4] hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/5 dark:hover:text-white'}`;
 
     return (
         <div className="min-h-screen bg-[#F3FCF4] dark:bg-neutral-950">

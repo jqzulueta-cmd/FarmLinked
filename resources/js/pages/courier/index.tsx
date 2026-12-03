@@ -30,7 +30,7 @@ function Card({ d }: { d: Delivery }) {
     return (
         <section className="space-y-3 fl-panel p-5 dark:bg-card">
             <div className="flex items-center justify-between">
-                <span className="font-mono font-bold whitespace-nowrap text-[#0D3B2E] dark:text-[#D4F34A]">{d.number}</span>
+                <span className="font-mono font-bold whitespace-nowrap text-[#0D3B2E] dark:text-[#22C55E]">{d.number}</span>
                 <span className="text-xs text-muted-foreground">Handed over {d.shipped}</span>
             </div>
 

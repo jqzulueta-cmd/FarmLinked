@@ -15,7 +15,7 @@ export default function UpcomingHarvests({ harvests }: { harvests: Harvest[] }) 
                 <PageHeader title="Upcoming Harvests" subtitle="Crops that will be ready soon. Pre-order before they sell out." />
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {harvests.length === 0 && (
-                        <p className="fl-panel col-span-full p-8 text-center text-sm text-muted-foreground">No upcoming harvests yet. <Link href="/dashboard" className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">Browse the shop</Link></p>
+                        <p className="fl-panel col-span-full p-8 text-center text-sm text-muted-foreground">No upcoming harvests yet. <Link href="/dashboard" className="font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">Browse the shop</Link></p>
                     )}
                     {harvests.map((h, i) => {
                         return (
@@ -26,7 +26,7 @@ export default function UpcomingHarvests({ harvests }: { harvests: Harvest[] }) 
                                         <h3 className="text-lg font-bold text-[#0D3B2E] dark:text-white">{h.crop}</h3>
                                         <p className="text-sm text-muted-foreground">by {h.farmer}</p>
                                     </div>
-                                    <p className="font-label shrink-0 text-[22px] leading-tight font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">
+                                    <p className="font-label shrink-0 text-[22px] leading-tight font-extrabold text-[#0D3B2E] dark:text-[#22C55E]">
                                         ₱{h.price}
                                         <span className="text-sm font-normal text-muted-foreground">/{h.unit}</span>
                                     </p>

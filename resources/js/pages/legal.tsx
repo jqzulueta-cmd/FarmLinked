@@ -90,7 +90,7 @@ export default function Legal({ doc }: { doc: 'privacy' | 'cookies' }) {
                 </div>
                 {page.sections.map((s) => (
                     <section key={s.title} className="space-y-2">
-                        <h2 className="font-semibold text-[#0D3B2E] dark:text-[#D4F34A]">{s.title}</h2>
+                        <h2 className="font-semibold text-[#0D3B2E] dark:text-[#22C55E]">{s.title}</h2>
                         <ul className="list-disc space-y-1 pl-5 text-sm">
                             {s.points.map((p) => (
                                 <li key={p}>{p}</li>
@@ -98,7 +98,7 @@ export default function Legal({ doc }: { doc: 'privacy' | 'cookies' }) {
                         </ul>
                     </section>
                 ))}
-                <div className="flex flex-wrap gap-4 border-t pt-4 text-sm font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                <div className="flex flex-wrap gap-4 border-t pt-4 text-sm font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                     <Link href="/">Back to FarmLinked</Link>
                     <Link href={doc === 'privacy' ? '/cookies' : '/privacy'}>{doc === 'privacy' ? 'Cookie Policy' : 'Privacy Policy'}</Link>
                 </div>

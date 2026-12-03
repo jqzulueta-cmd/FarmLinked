@@ -8,7 +8,7 @@ export type NavTab = { title: string; href: string; icon: LucideIcon };
 export default function BottomNav({ label, tabs, more, wide = false }: { label: string; tabs: NavTab[]; more: { title: string; href: string }[]; wide?: boolean }) {
     const path = usePage().url.split('?')[0];
     const item = (on: boolean) =>
-        `flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${on ? 'font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]' : 'font-medium text-[#5A6B62] dark:text-white/70'}`;
+        `flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${on ? 'font-extrabold text-[#0D3B2E] dark:text-[#22C55E]' : 'font-medium text-[#5A6B62] dark:text-white/70'}`;
     const pill = (on: boolean) => `flex h-7 w-12 items-center justify-center rounded-full ${on ? 'bg-[#D4F34A] text-[#0D3B2E]' : ''}`;
     const inMore = more.some((m) => m.href === path);
 

@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout'; // the layout that holds the green FarmLinked sidebar
 import { Reveal } from '@/components/reveal';
+import type { LucideIcon } from 'lucide-react';
 import { ReactNode, useLayoutEffect, useRef } from 'react';
 
 /** Shared look for every admin page (same design as the shop: soft green canvas, white cards, forest + lime). Change it here and all pages follow. */
@@ -32,11 +33,16 @@ export const Card = ({ children, className = '', delay = 0 }: { children: ReactN
   <Reveal delay={delay} className={`rounded-2xl border border-[#E2E8DF] bg-white shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] ${className}`}>{children}</Reveal>
 );
 
-export const Stat = ({ label, value, hint, accent = false, delay = 0 }: {
-  label: string; value: ReactNode; hint?: string; accent?: boolean; delay?: number;
+export const Stat = ({ label, value, hint, icon: Icon, accent = false, delay = 0 }: {
+  label: string; value: ReactNode; hint?: string; icon?: LucideIcon; accent?: boolean; delay?: number;
 }) => (
   <Reveal delay={delay} className={`fl-card min-w-0 rounded-2xl border p-4 shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)] sm:p-5 ${
     accent ? 'border-[#0D3B2E] bg-[#0D3B2E]' : 'border-[#E2E8DF] bg-white'}`}>
+    {Icon && (
+      <span className={`mb-3 grid h-10 w-10 place-items-center rounded-xl ${accent ? 'bg-[#D4F34A] text-[#0D3B2E]' : 'bg-[#E7F4E9] text-[#0F5B3A] dark:bg-[#22C55E]/15 dark:text-[#4ADE80]'}`}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+    )}
     <p className={`truncate text-xs font-semibold sm:text-sm ${accent ? 'text-white/70' : 'text-[#5A6B62]'}`}>{label}</p>
     <p className={`font-label mt-1 truncate text-2xl font-bold tracking-tight sm:text-3xl ${accent ? 'text-[#D4F34A]' : 'text-[#00241A]'}`}>{value}</p>
     {hint && <p className={`mt-1 truncate text-xs ${accent ? 'text-white/60' : 'text-[#5A6B62]'}`}>{hint}</p>}
@@ -44,7 +50,7 @@ export const Stat = ({ label, value, hint, accent = false, delay = 0 }: {
 );
 
 const tones: Record<string, string> = {
-  green: 'bg-[#D4F34A] text-[#0D3B2E]',
+  green: 'bg-[#D4F34A] text-[#0D3B2E] dark:bg-[#22C55E]/15 dark:text-[#4ADE80] dark:ring-1 dark:ring-[#22C55E]/35',
   amber: 'bg-amber-100 text-amber-800',
   red: 'bg-red-100 text-red-700',
   blue: 'bg-[#E7F0E9] text-[#0D3B2E]',

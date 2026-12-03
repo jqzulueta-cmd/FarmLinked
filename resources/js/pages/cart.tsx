@@ -124,7 +124,7 @@ export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, spl
                             {!qualifies && (
                                 <>
                                     <p className="text-center text-xs text-muted-foreground">Not enough for delivery yet. You can still choose pickup.</p>
-                                    <Link href="/dashboard" className="block text-center text-sm font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                    <Link href="/dashboard" className="block text-center text-sm font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                         Add more products
                                     </Link>
                                 </>

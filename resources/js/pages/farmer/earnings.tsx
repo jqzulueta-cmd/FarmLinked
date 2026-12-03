@@ -73,7 +73,7 @@ export default function FarmerEarnings({ stats, months, top, rows }: Props) {
                                     {months.map((m) => (
                                         <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                                             <span className="text-[10px] text-muted-foreground">{m.net > 0 ? peso(m.net).replace('.00', '') : ''}</span>
-                                            <div className="w-full rounded-t-lg bg-[#0D3B2E] dark:bg-[#D4F34A]" style={{ height: `${Math.max((m.net / max) * 100, m.net > 0 ? 4 : 1)}%`, opacity: m.net > 0 ? 1 : 0.2 }} />
+                                            <div className="w-full rounded-t-lg bg-[#0D3B2E] dark:bg-[#22C55E]" style={{ height: `${Math.max((m.net / max) * 100, m.net > 0 ? 4 : 1)}%`, opacity: m.net > 0 ? 1 : 0.2 }} />
                                             <span className="text-xs">{m.label}</span>
                                         </div>
                                     ))}

@@ -120,7 +120,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                     </Reveal>
 
                     <Reveal delay={120} className="flex flex-wrap items-end justify-between gap-3">
-                        <p className="text-4xl leading-none font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]" style={label}>
+                        <p className="text-4xl leading-none font-extrabold text-[#0D3B2E] dark:text-[#22C55E]" style={label}>
                             ₱{product.price.toLocaleString()}
                             <span className="ml-1.5 text-base font-semibold text-muted-foreground">/ {unitLabel(product.unit)}</span>
                         </p>
@@ -205,7 +205,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                                 type="button"
                                 disabled={soldOut || busy || own}
                                 onClick={() => send('cart')}
-                                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] transition hover:bg-[#EDF6EF] active:scale-[0.98] disabled:opacity-50 dark:border-[#D4F34A] dark:text-[#D4F34A] dark:hover:bg-neutral-800"
+                                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] transition hover:bg-[#EDF6EF] active:scale-[0.98] disabled:opacity-50 dark:border-[#22C55E] dark:text-[#22C55E] dark:hover:bg-neutral-800"
                             >
                                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                                 {soldOut ? 'Out of stock' : 'Add to cart'}
@@ -221,9 +221,9 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                         </div>
 
                         <ul className="grid gap-2 border-t pt-4 text-xs text-muted-foreground sm:grid-cols-3">
-                            <li className="flex items-center gap-1.5"><Store className="h-4 w-4 text-[#0D3B2E] dark:text-[#D4F34A]" aria-hidden="true" /> Verified farmer</li>
-                            <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#0D3B2E] dark:text-[#D4F34A]" aria-hidden="true" /> Refund if something is wrong</li>
-                            <li className="flex items-center gap-1.5"><Truck className="h-4 w-4 text-[#0D3B2E] dark:text-[#D4F34A]" aria-hidden="true" /> Pickup or delivery</li>
+                            <li className="flex items-center gap-1.5"><Store className="h-4 w-4 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" /> Verified farmer</li>
+                            <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" /> Refund if something is wrong</li>
+                            <li className="flex items-center gap-1.5"><Truck className="h-4 w-4 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" /> Pickup or delivery</li>
                         </ul>
                     </Reveal>
                 </div>
@@ -273,7 +273,7 @@ export default function ProductShow({ product, needKg, stepKm, farmerId, seller,
                     </h2>
                     {reviews.length > 0 && (
                         <div className="flex items-center gap-2">
-                            <span className="text-3xl font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]" style={label}>{avg.toFixed(1)}</span>
+                            <span className="text-3xl font-extrabold text-[#0D3B2E] dark:text-[#22C55E]" style={label}>{avg.toFixed(1)}</span>
                             <div>
                                 <Stars value={avg} />
                                 <p className="text-xs text-muted-foreground">{reviews.length} review{reviews.length === 1 ? '' : 's'}</p>

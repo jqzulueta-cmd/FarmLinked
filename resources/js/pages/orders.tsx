@@ -252,7 +252,7 @@ export default function Orders({ orders, summary }: { orders: Order[]; summary: 
                                 <section className="fl-panel space-y-2 p-4">
                                     <h2 className="font-bold">Need help?</h2>
                                     <p className="text-sm text-muted-foreground">Use “Cancel or report” on the order that has the problem.</p>
-                                    <Link href="/cancellations-refunds" className="block rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-center text-sm font-bold dark:border-[#D4F34A]">
+                                    <Link href="/cancellations-refunds" className="block rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-center text-sm font-bold dark:border-[#22C55E]">
                                         See my reports
                                     </Link>
                                 </section>

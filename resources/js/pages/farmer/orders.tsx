@@ -166,7 +166,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                 </div>
                                 <div>
                                     <p className="text-xs text-muted-foreground">You receive</p>
-                                    <p className="font-bold text-[#0D3B2E] dark:text-[#D4F34A]">{peso(o.net)}</p>
+                                    <p className="font-bold text-[#0D3B2E] dark:text-[#22C55E]">{peso(o.net)}</p>
                                 </div>
                             </div>
 
@@ -180,7 +180,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
 
                             {pickup && (
                                 <div className="flex gap-3 fl-panel border-[#0D3B2E]/30 bg-[#D4F34A]/20 p-3 text-sm">
-                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0D3B2E] dark:text-[#D4F34A]" aria-hidden="true" />
+                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" />
                                     {mine.address ? (
                                         <span>
                                             <span className="block font-semibold">Buyer picks up at your meet-up point</span>
@@ -190,7 +190,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                     ) : (
                                         <span>
                                             You have not set a pickup location yet.{' '}
-                                            <Link href="/farmer" className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                            <Link href="/farmer" className="font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                                 Set it on your dashboard
                                             </Link>
                                         </span>
@@ -279,7 +279,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                             {/* still on the way: swap the courier (e.g. they were suspended) or take it back */}
                             {o.payout_status !== 'refunded' && o.status === 'shipped' && !pickup && !o.delivered && !o.received && (
                                 swap[o.id] === undefined ? (
-                                    <button type="button" onClick={() => openSwap(o)} className="self-start text-sm font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                                    <button type="button" onClick={() => openSwap(o)} className="self-start text-sm font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                         Change courier
                                     </button>
                                 ) : (
@@ -304,7 +304,7 @@ export default function FarmerOrders({ orders, pickup: mine, couriers }: { order
                                             type="button"
                                             disabled={swap[o.id] === String(o.courier?.id ?? '')}
                                             onClick={() => saveSwap(o)}
-                                            className="h-10 rounded-full border-2 border-[#0D3B2E] px-4 font-semibold text-[#0D3B2E] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#D4F34A] dark:text-[#D4F34A]"
+                                            className="h-10 rounded-full border-2 border-[#0D3B2E] px-4 font-semibold text-[#0D3B2E] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#22C55E] dark:text-[#22C55E]"
                                         >
                                             Save
                                         </button>

@@ -128,7 +128,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
 
     const card = (on: boolean) =>
         `flex cursor-pointer gap-3 rounded-xl border p-4 ${
-            on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#D4F34A]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
+            on ? 'border-[#0D3B2E] bg-[#D4F34A]/40 dark:bg-[#22C55E]/10' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
         }`;
 
     return (
@@ -142,7 +142,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
                     <section className={`${panel} space-y-4`}>
                         <div className="flex items-center justify-between border-b pb-3">
                             <h2 className="text-lg font-bold">1. Review your order</h2>
-                            <Link href="/cart" className="text-sm font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                            <Link href="/cart" className="text-sm font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                                 Edit cart
                             </Link>
                         </div>

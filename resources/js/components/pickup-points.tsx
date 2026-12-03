@@ -12,7 +12,7 @@ export default function PickupPoints({ points, map = true }: { points: PickupPoi
             <ul className="space-y-2">
                 {points.map((p) => (
                     <li key={p.seller} className="flex gap-3 rounded-xl border p-3 text-sm">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0D3B2E] dark:text-[#D4F34A]" aria-hidden="true" />
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0D3B2E] dark:text-[#22C55E]" aria-hidden="true" />
                         <span>
                             <span className="block font-semibold">{p.seller}</span>
                             {p.address ? (

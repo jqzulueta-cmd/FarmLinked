@@ -7,6 +7,6 @@ export function orderStatus({ cancelled, delivered, unpaid, status, pickup, preo
     if (unpaid) return { text: 'Waiting for payment', tone: 'bg-orange-100 text-orange-800' };
     if (status === 'shipped') return { text: pickup ? 'Ready for pickup' : 'On the way', tone: 'bg-sky-100 text-sky-800' };
     if (preorder) return { text: 'Pre-order', tone: 'bg-amber-100 text-amber-800' };
-    if (status === 'confirmed') return { text: 'Preparing', tone: 'bg-sky-100 text-sky-800' };
+    if (status === 'confirmed') return { text: 'Preparing', tone: 'bg-green-100 text-green-800' };
     return { text: 'Waiting for seller', tone: 'bg-amber-100 text-amber-800' };
 }

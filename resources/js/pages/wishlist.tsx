@@ -28,7 +28,7 @@ export default function Wishlist({ products }: { products: P[] }) {
                                 <div className="space-y-1 p-4">
                                     <p className="font-bold">{p.name}</p>
                                     <p className="text-xs text-muted-foreground">{p.farmer}</p>
-                                    <p className="font-extrabold text-[#0D3B2E] dark:text-[#D4F34A]">₱{p.price.toLocaleString()} / {unitLabel(p.unit)}</p>
+                                    <p className="font-extrabold text-[#0D3B2E] dark:text-[#22C55E]">₱{p.price.toLocaleString()} / {unitLabel(p.unit)}</p>
                                     <button
                                         onClick={() => router.post(`/wishlist/${p.id}`, {}, { preserveScroll: true })}
                                         className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600"

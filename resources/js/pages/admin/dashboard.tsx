@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { BarChart3, Clock, LogIn, ShoppingCart, Sprout, Star, Users, Wallet } from 'lucide-react';
 import { Avatar, Badge, Card, Page, Stat, btnPrimary, date, peso } from '@/components/admin-ui';
 
 type S = Record<string, number>;
@@ -6,8 +7,8 @@ type S = Record<string, number>;
 const Bar = ({ label, value, text }: { label: string; value: number; text: string }) => (
   <div>
     <div className="mb-1 flex justify-between gap-2 text-xs text-[#5A6B62]"><span>{label}</span><span>{text}</span></div>
-    <div className="h-2 rounded-full bg-black/10 dark:bg-white/10">
-      <div className="h-2 rounded-full bg-[#0D3B2E] dark:bg-[#D4F34A]" style={{ width: `${Math.min(100, value)}%` }} />
+    <div className="h-2.5 rounded-full bg-black/10 dark:bg-white/10">
+      <div className="h-2.5 rounded-full bg-[#0D3B2E] transition-[width] duration-700 dark:bg-[#22C55E]" style={{ width: `${Math.min(100, value)}%` }} />
     </div>
   </div>
 );
@@ -23,14 +24,14 @@ export default function Dashboard({ stats, recentUsers, recentLogins }: {
       <Head title="Dashboard" />
       <Page title="Dashboard" subtitle="Overall progress of FarmLinked at a glance.">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Stat delay={0} label="Total users" value={stats.users} />
-          <Stat delay={60} label="Buyers" value={stats.buyers} />
-          <Stat delay={120} label="Approved farmers" value={stats.farmers} />
-          <Stat delay={180} label="Pending approvals" value={stats.pending} accent={stats.pending > 0} hint="Needs your review" />
-          <Stat delay={240} label="Logins today" value={stats.logins} hint={`${stats.failed} failed`} />
-          <Stat delay={300} label="Profit earned (5%)" value={peso(stats.revenue)} />
-          <Stat delay={360} label="Sales volume" value={peso(stats.unpaid)} />
-          <Stat delay={420} label="Avg. rating" value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
+          <Stat delay={0} label="Total users" icon={Users} value={stats.users} />
+          <Stat delay={60} label="Buyers" icon={ShoppingCart} value={stats.buyers} />
+          <Stat delay={120} label="Approved farmers" icon={Sprout} value={stats.farmers} />
+          <Stat delay={180} label="Pending approvals" icon={Clock} value={stats.pending} accent={stats.pending > 0} hint="Needs your review" />
+          <Stat delay={240} label="Logins today" icon={LogIn} value={stats.logins} hint={`${stats.failed} failed`} />
+          <Stat delay={300} label="Profit earned (5%)" icon={Wallet} value={peso(stats.revenue)} />
+          <Stat delay={360} label="Sales volume" icon={BarChart3} value={peso(stats.unpaid)} />
+          <Stat delay={420} label="Avg. rating" icon={Star} value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -46,7 +47,7 @@ export default function Dashboard({ stats, recentUsers, recentLogins }: {
           <Card className="p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-semibold text-[#151D19]">Newest users</h2>
-              <Link href="/admin/users" className="text-xs font-medium text-[#0D3B2E] hover:underline">View all</Link>
+              <Link href="/admin/users" className="text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#4ADE80]">View all</Link>
             </div>
             <ul className="space-y-3">
               {recentUsers.length === 0 && <li className="text-sm text-[#5A6B62]">No users yet.</li>}
@@ -68,7 +69,7 @@ export default function Dashboard({ stats, recentUsers, recentLogins }: {
           <Card className="p-5 md:col-span-2 lg:col-span-1">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-semibold text-[#151D19]">Recent logins</h2>
-              <Link href="/admin/login-activity" className="text-xs font-medium text-[#0D3B2E] hover:underline">View all</Link>
+              <Link href="/admin/login-activity" className="text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#4ADE80]">View all</Link>
             </div>
             <ul className="space-y-3">
               {recentLogins.length === 0 && <li className="text-sm text-[#5A6B62]">No activity yet.</li>}

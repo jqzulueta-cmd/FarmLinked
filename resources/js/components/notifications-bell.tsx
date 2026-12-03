@@ -65,7 +65,7 @@ export default function NotificationsBell({ className }: { className: string }) 
                     </div>
                     <button
                         onClick={markAllRead}
-                        className="flex items-center gap-1 text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#D4F34A]"
+                        className="flex items-center gap-1 text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#22C55E]"
                     >
                         <Check className="h-3.5 w-3.5" />
                         Mark all read

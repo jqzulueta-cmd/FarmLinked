@@ -6,19 +6,22 @@
  * New light colours in pages need a line here too, or they stay light in dark mode.
  */
 
-/* "Forest night": the same deep greens as the sidebar, lime for primary actions, sage for secondary text */
+/* "Modern Green": charcoal-green canvas, slightly brighter cards, #22C55E for primary actions (the old lime is remapped to it below) */
 html.dark {
-    --fl-d-bg: #081510;
-    --fl-d-surface: #0f2219;
-    --fl-d-surface2: #142c21;
-    --fl-d-hover: #1a3729;
-    --fl-d-border: #21412f;
-    --fl-d-ink: #eaf4ee;
-    --fl-d-muted: #a7bfb1;
-    --fl-d-green: #7fe0a6;
-    --fl-d-lime: #d4f34a;
-    --fl-d-brand-border: #4d8a6c;
-    --fl-d-panel: #164433;
+    --fl-d-bg: #0b1712;
+    --fl-d-surface: #12231b;
+    --fl-d-surface2: #1a2e24;
+    --fl-d-hover: #1f3a2d;
+    --fl-d-border: #263a30;
+    --fl-d-ink: #e5e7eb;
+    --fl-d-muted: #9ca3af;
+    --fl-d-green: #4ade80;
+    --fl-d-lime: #22c55e;
+    --fl-d-lime-hover: #16a34a;
+    --fl-d-on-green: #052e16;
+    --fl-d-brand-border: #2f5a44;
+    --fl-d-panel: #14432f;
+    --fl-d-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
 
     /* shadcn tokens, same family */
     --background: var(--fl-d-bg);
@@ -28,7 +31,8 @@ html.dark {
     --popover: var(--fl-d-surface);
     --popover-foreground: var(--fl-d-ink);
     --primary: var(--fl-d-lime);
-    --primary-foreground: #0d3b2e;
+    --primary-foreground: var(--fl-d-on-green);
+    --destructive: #ef4444;
     --secondary: var(--fl-d-surface2);
     --secondary-foreground: var(--fl-d-ink);
     --muted: var(--fl-d-surface2);
@@ -45,10 +49,10 @@ html.dark {
     --sidebar-border: var(--fl-d-border);
 
     /* the dark: variants already in pages use neutral-700..950: tint them to the same greens */
-    --color-neutral-700: #21412f;
-    --color-neutral-800: #142c21;
-    --color-neutral-900: #0f2219;
-    --color-neutral-950: #081510;
+    --color-neutral-700: #263a30;
+    --color-neutral-800: #1a2e24;
+    --color-neutral-900: #12231b;
+    --color-neutral-950: #0b1712;
 }
 
 /* admin pages pin light tokens on .fl-light; in dark mode they follow the theme instead */
@@ -254,31 +258,96 @@ html.dark {
         [class~='hover:text-[#0D3B2E]' i],
         .text-black
     ):not([class*='dark:text-']) {
-    color: #0d3b2e;
+    color: var(--fl-d-on-green);
+}
+
+/* the light theme's lime is the dark theme's green: solid fills, text, borders and rings */
+.dark :is([class~='bg-[#D4F34A]' i], [class~='bg-[#D1F047]' i], [class~='bg-[#B6D32A]' i]):not([class*='dark:bg-']) {
+    background-color: var(--fl-d-lime);
+}
+.dark :is([class~='hover:bg-[#D4F34A]' i], [class~='hover:bg-[#D1F047]' i], [class~='hover:bg-[#B6D32A]' i]):not([class*='dark:hover:bg-']):hover {
+    background-color: var(--fl-d-lime-hover);
+}
+.dark :is([class~='bg-[#D4F34A]/10' i], [class~='bg-[#D4F34A]/15' i], [class~='bg-[#D4F34A]/20' i], [class~='bg-[#D4F34A]/25' i], [class~='bg-[#D4F34A]/30' i]):not([class*='dark:bg-']) {
+    background-color: rgb(34 197 94 / 0.1);
+}
+.dark [class~='text-[#D4F34A]' i]:not([class*='dark:text-']) {
+    color: var(--fl-d-green);
+}
+.dark :is([class~='border-[#D4F34A]' i], [class~='border-[#D4F34A]/30' i]):not([class*='dark:border-']) {
+    border-color: var(--fl-d-lime);
+}
+.dark [class~='ring-[#D4F34A]' i] {
+    --tw-ring-color: var(--fl-d-lime);
+}
+
+/* status colours: pastel badges and notice boxes become tinted fills with bright text.
+   amber = waiting/pending, green = accepted/received, blue (sky too) = shipped, red = cancelled/disputed */
+.dark :is(.bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not([class*='dark:bg-']) {
+    background-color: rgb(245 158 11 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(245 158 11 / 0.35);
+}
+.dark :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not([class*='dark:bg-']) {
+    background-color: rgb(34 197 94 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(34 197 94 / 0.35);
+}
+.dark :is(.bg-sky-50, .bg-sky-100, .bg-blue-50, .bg-blue-100):not([class*='dark:bg-']) {
+    background-color: rgb(59 130 246 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(59 130 246 / 0.4);
+}
+.dark :is(.bg-red-50, .bg-red-100):not([class*='dark:bg-']) {
+    background-color: rgb(239 68 68 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(239 68 68 / 0.35);
+}
+.dark :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950, .text-orange-700, .text-orange-800):not([class*='dark:text-']) {
+    color: #fbbf24;
+}
+.dark :is(.text-green-700, .text-green-800, .text-emerald-700, .text-emerald-800):not([class*='dark:text-']) {
+    color: #4ade80;
+}
+.dark :is(.text-sky-700, .text-sky-800, .text-blue-700, .text-blue-800):not([class*='dark:text-']) {
+    color: #60a5fa;
+}
+.dark :is(.border-amber-200, .border-amber-300, .border-orange-200):not([class*='dark:border-']) {
+    border-color: rgb(245 158 11 / 0.4);
+}
+.dark :is(.border-green-200, .border-green-300):not([class*='dark:border-']) {
+    border-color: rgb(34 197 94 / 0.4);
+}
+.dark :is(.border-sky-200, .border-blue-200):not([class*='dark:border-']) {
+    border-color: rgb(59 130 246 / 0.4);
+}
+.dark .border-red-300:not([class*='dark:border-']) {
+    border-color: rgb(239 68 68 / 0.5);
+}
+
+/* cards: a soft lift so they read above the canvas */
+.dark :is(.fl-panel, [class~='shadow-[0_8px_30px_-4px_rgba(13,59,46,0.06)]']) {
+    box-shadow: var(--fl-d-shadow);
 }
 
 /* dark-green panels (accent stats, avatars, banners): a richer forest than the cards around them */
 .dark [class~='bg-[#0D3B2E]' i]:not([class*='dark:bg-']) {
     background-color: var(--fl-d-panel);
 }
-/* dark-green pill buttons are the primary action: in dark mode they turn lime, like the active sidebar item */
+/* dark-green pill buttons are the primary action: in dark mode they turn green, like the active sidebar item */
 .dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) {
     background-color: var(--fl-d-lime);
-    color: #0d3b2e;
+    color: var(--fl-d-on-green);
 }
 .dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']) :is([class*='text-[#D4F34A]' i], [class*='text-[#D1F047]' i], .text-white) {
-    color: #0d3b2e;
+    color: var(--fl-d-on-green);
 }
 .dark :is(a, button, [role='button'])[class~='bg-[#0D3B2E]' i][class*='rounded-full']:not([class*='dark:bg-']):not([class*='dark:text-']):is([class*='text-[#D4F34A]' i], [class*='text-[#D1F047]' i], .text-white) {
-    color: #0d3b2e;
+    color: var(--fl-d-on-green);
 }
 .dark :is(a, button, [role='button']):is([class~='hover:bg-[#0a2f25]' i], [class~='hover:bg-[#0B4A2F]' i], [class~='hover:bg-[#1B4E3E]' i]):not([class*='dark:hover:bg-']):hover {
-    background-color: #e0f86e;
+    background-color: var(--fl-d-lime-hover);
 }
 
 /* translucent lime chips ("120 kg left"): solid enough in dark mode to keep their dark text readable */
 .dark :is([class~='bg-[#D4F34A]/60' i], [class~='bg-[#D4F34A]/50' i], [class~='bg-[#D4F34A]/40' i]):not([class*='dark:bg-']):not([class*='dark:text-']) {
-    background-color: rgb(212 243 74 / 0.9);
+    background-color: rgb(34 197 94 / 0.9);
 }
 
 /* other light badges keep their light fill, so put their own text colour back (revert-layer = the Tailwind class value) */
@@ -287,13 +356,8 @@ html.dark {
         [class~='bg-[#D4F34A]/60' i],
         [class~='bg-[#D4F34A]/50' i],
         [class~='bg-[#D4F34A]/40' i],
-        .bg-amber-50,
-        .bg-amber-100,
         .bg-amber-300,
-        .bg-amber-400,
-        .bg-green-100,
-        .bg-red-50,
-        .bg-red-100
+        .bg-amber-400
     )
     :is([class*='text-[#' i], .text-black, .text-neutral-900, .text-neutral-800, .text-neutral-600, .text-red-600, .text-red-700):not([class*='dark:text-']),
 .dark
@@ -301,13 +365,8 @@ html.dark {
         [class~='bg-[#D4F34A]/60' i],
         [class~='bg-[#D4F34A]/50' i],
         [class~='bg-[#D4F34A]/40' i],
-        .bg-amber-50,
-        .bg-amber-100,
         .bg-amber-300,
-        .bg-amber-400,
-        .bg-green-100,
-        .bg-red-50,
-        .bg-red-100
+        .bg-amber-400
     ):is([class*='text-[#' i], .text-black, .text-neutral-900, .text-neutral-800, .text-neutral-600, .text-red-600, .text-red-700):not([class*='dark:text-']) {
     color: revert-layer;
 }
@@ -392,4 +451,34 @@ html.dark {
 }
 .dark :is([class~='hover:bg-[#E7F0E9]' i], [class~='hover:bg-[#E7F4E9]' i], [class~='hover:bg-[#F3FCF4]' i], [class~='hover:bg-[#F1F6EA]' i]):not([class*='dark:hover:bg-']):hover {
     background-color: var(--fl-d-hover);
+}
+
+/* sidebar: charcoal-green panel, green active item (app-sidebar.tsx sets the light-mode forest + lime) */
+html.dark {
+    --sidebar: #0f1e17;
+    --sidebar-primary: var(--fl-d-lime);
+    --sidebar-primary-foreground: var(--fl-d-on-green);
+    --sidebar-ring: var(--fl-d-lime);
+    --sidebar-border: var(--fl-d-border);
+}
+.dark [data-sidebar='sidebar'] {
+    background: linear-gradient(180deg, #102219 0%, #0d1b14 60%, #0b1712 100%);
+    border-right: 1px solid var(--fl-d-border);
+}
+.dark [data-sidebar='menu-button']:hover > svg:first-child {
+    color: var(--fl-d-green);
+}
+.dark :is([data-sidebar='menu-button'][data-active='true'], [data-sidebar='menu-button'][data-active='true']:hover):not(.fl-switch) {
+    background: var(--fl-d-lime);
+    color: var(--fl-d-on-green);
+    box-shadow: 0 8px 20px -10px rgb(34 197 94 / 0.55);
+}
+.dark [data-sidebar='menu-button'][data-active='true'] > svg:first-child {
+    color: var(--fl-d-on-green);
+}
+.dark [data-sidebar='menu-button'].fl-switch {
+    border-color: rgb(34 197 94 / 0.35);
+}
+.dark [data-sidebar='sidebar'] path[fill='#D4F34A' i] {
+    fill: var(--fl-d-lime);
 }

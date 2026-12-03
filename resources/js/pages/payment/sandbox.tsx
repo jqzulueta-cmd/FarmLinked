@@ -66,7 +66,7 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
                         </div>
 
                         <div className="flex items-center gap-3 rounded-xl border border-black/10 p-3 dark:border-white/10">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E7F4E9] text-[#0D3B2E] dark:bg-white/10 dark:text-[#D4F34A]">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E7F4E9] text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]">
                                 <Icon className="h-5 w-5" aria-hidden="true" />
                             </span>
                             <div className="min-w-0">

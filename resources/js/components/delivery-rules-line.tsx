@@ -29,7 +29,7 @@ export default function DeliveryRulesLine({ rules, className = '' }: { rules: Ru
             {!editing ? (
                 <p className="text-muted-foreground">
                     Delivery: {rules.min_kg} kg for every {rules.max_km} km ·{' '}
-                    <button type="button" onClick={open} className="font-semibold text-[#0D3B2E] underline dark:text-[#D4F34A]">
+                    <button type="button" onClick={open} className="font-semibold text-[#0D3B2E] underline dark:text-[#22C55E]">
                         Change
                     </button>
                     {limits.recentlySuccessful && <span className="ml-2 text-green-700">Saved.</span>}

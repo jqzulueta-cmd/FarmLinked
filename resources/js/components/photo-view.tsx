@@ -4,7 +4,7 @@ export function PhotoView({ src, label }: { src?: string | null; label: string }
 
     return (
         <details className="w-full text-xs print:hidden">
-            <summary className="cursor-pointer font-bold text-[#0D3B2E] underline dark:text-[#D4F34A]">{label}</summary>
+            <summary className="cursor-pointer font-bold text-[#0D3B2E] underline dark:text-[#22C55E]">{label}</summary>
             <img src={src} alt={label} loading="lazy" className="mt-2 max-h-72 max-w-full rounded-xl border" />
         </details>
     );
