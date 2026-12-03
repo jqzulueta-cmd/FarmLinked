@@ -71,14 +71,15 @@ export default function Messages({ threads, active, earlier }: { threads: Thread
                                     </button>
                                 )}
                                 {current.messages.length === 0 && <p className="m-auto text-sm text-muted-foreground">Say hello to {current.name}.</p>}
+                                {/* a photo gets a narrow card with a thin frame; its caption wraps under it instead of widening the bubble */}
                                 {current.messages.map((m) => (
-                                    <div key={m.id} className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm break-words ${m.from === 'me' ? 'self-end bg-[#0D3B2E] text-white' : 'self-start bg-neutral-100 text-neutral-900'}`}>
+                                    <div key={m.id} className={`shrink-0 rounded-2xl text-sm break-words ${m.photo ? 'w-80 max-w-[85%] p-1' : 'max-w-[75%] px-4 py-2'} ${m.from === 'me' ? 'self-end bg-[#0D3B2E] text-white' : 'self-start bg-neutral-100 text-neutral-900'}`}>
                                         {m.photo && (
-                                            <a href={m.photo} target="_blank" rel="noreferrer" className="mb-1 block">
-                                                <img src={m.photo} alt="Photo in chat" loading="lazy" className="max-h-60 rounded-xl object-cover" />
+                                            <a href={m.photo} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-black/20">
+                                                <img src={m.photo} alt="Photo in chat" loading="lazy" onLoad={() => end.current?.scrollIntoView({ block: 'nearest' })} className="max-h-72 w-full object-contain" />
                                             </a>
                                         )}
-                                        {m.text}
+                                        {m.text && (m.photo ? <p className="px-3 py-2">{m.text}</p> : m.text)}
                                     </div>
                                 ))}
                                 <div ref={end} />
