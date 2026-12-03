@@ -134,6 +134,7 @@ Route::middleware(['auth'])->group(function () use ($verified) {
     Route::get('cancellations-refunds', [DisputeController::class, 'mine'])->name('cancellations-refunds');
     Route::get('messages', [MessageController::class, 'index'])->name('messages');
     Route::post('messages', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
+    Route::get('messages/{id}/photo', [\App\Http\Controllers\PhotoController::class, 'message'])->whereNumber('id')->name('messages.photo');
 
     Route::post('payouts/{payout}/courier-rating', [\App\Http\Controllers\CourierRatingController::class, 'store'])->middleware('throttle:10,1')->name('courier-rating.store');
     Route::post('reviews', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('reviews.store');
@@ -170,6 +171,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Payments: pay farmers and collect commission
     Route::get('/payments', [PaymentAdminController::class, 'index'])->name('payments');
     Route::post('/payouts/{payout}/collect', [PaymentAdminController::class, 'collect'])->name('payouts.collect');
+    Route::post('/delivery-fee', [PaymentAdminController::class, 'deliveryFee'])->name('delivery-fee');
     Route::get('/disputes', [DisputeAdminController::class, 'index'])->name('disputes');
     Route::post('/disputes/{dispute}/resolve', [DisputeAdminController::class, 'resolve'])->name('disputes.resolve');
 });

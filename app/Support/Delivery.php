@@ -26,6 +26,22 @@ class Delivery
         return array_map('floatval', $own + $saved + self::DEFAULTS);
     }
 
+    // delivery fee per seller part, admin-set on the Transactions page (settings table); the seller gets it with the sale
+    public const FEE_DEFAULTS = ['fee_base' => 50, 'fee_per_km' => 10];
+
+    public static function feeRates(): array
+    {
+        $saved = DB::table('settings')->whereIn('key', array_keys(self::FEE_DEFAULTS))->pluck('value', 'key')->all();
+
+        return array_map('floatval', $saved + self::FEE_DEFAULTS);
+    }
+
+    /** Fee for one seller's part delivered $km away, in whole pesos. Same formula as resources/js/lib/delivery.ts deliveryFee(). */
+    public static function fee(float $km, array $rates): float
+    {
+        return (float) round($rates['fee_base'] + $rates['fee_per_km'] * $km);
+    }
+
     /** Straight-line (haversine) distance in km. */
     public static function km(float $lat1, float $lng1, float $lat2, float $lng2): float
     {

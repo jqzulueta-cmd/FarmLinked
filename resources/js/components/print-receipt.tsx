@@ -5,6 +5,7 @@ export type ReceiptOrder = {
     number: string;
     buyer: string;
     total: number;
+    delivery_fee: number;
     total_kg: number;
     fulfillment: string;
     address: string;
@@ -82,6 +83,12 @@ export default function PrintReceipt({ order }: { order: ReceiptOrder }) {
             </table>
 
             <div className="mt-3 ml-auto w-64 space-y-1">
+                {order.delivery_fee > 0 && (
+                    <div className="flex justify-between">
+                        <span>Delivery fee</span>
+                        <span>{peso(order.delivery_fee)}</span>
+                    </div>
+                )}
                 <div className="flex justify-between border-t-2 border-black pt-1 text-base font-bold">
                     <span>TOTAL</span>
                     <span>{peso(order.total)}</span>

@@ -9,3 +9,6 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
 }
 
 export const needKg = (minKg: number, stepKm: number, km: number) => Math.round(minKg * Math.max(1, Math.ceil(km / Math.max(1, stepKm))) * 100) / 100;
+
+/** Delivery fee for one seller's part, whole pesos. Same formula as Delivery::fee() in app/Support/Delivery.php; the server charges its own result. */
+export const deliveryFee = (km: number, rates: { fee_base: number; fee_per_km: number }) => Math.round(rates.fee_base + rates.fee_per_km * km);

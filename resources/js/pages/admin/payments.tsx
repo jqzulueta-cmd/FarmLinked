@@ -1,7 +1,7 @@
 import { confirmAsk } from '@/lib/ask';
 import { Page } from '@/components/admin-ui';
 import { directionsUrl } from '@/lib/directions';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 
@@ -30,6 +30,7 @@ type Props = {
     pending: Payout[];
     history: Payout[];
     log: Log[];
+    feeRates: { fee_base: number; fee_per_km: number };
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -79,7 +80,44 @@ function Steps({ value }: { value: string }) {
     );
 }
 
-export default function Payments({ stats, pending, history, log }: Props) {
+/** Delivery fee = base + per km from the farm to the buyer, charged once per farm; new orders only. */
+function FeeRates({ rates }: { rates: Props['feeRates'] }) {
+    const form = useForm({ fee_base: String(rates.fee_base), fee_per_km: String(rates.fee_per_km) });
+    const input = 'fl-input !w-28';
+
+    return (
+        <section aria-labelledby="fee-h" className="fl-panel space-y-3 p-5">
+            <div>
+                <h2 id="fee-h" className="font-bold">Delivery fee</h2>
+                <p className="text-sm text-muted-foreground">Added at checkout for delivery orders, once per farm. It goes to the seller with the sale and carries no commission.</p>
+            </div>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post('/admin/delivery-fee', { preserveScroll: true });
+                }}
+                className="flex flex-wrap items-end gap-3 text-sm"
+            >
+                <label className="grid gap-1">
+                    <span className="font-semibold">Base (₱)</span>
+                    <input className={input} type="number" min="0" max="5000" step="1" required value={form.data.fee_base} onChange={(e) => form.setData('fee_base', e.target.value)} />
+                </label>
+                <label className="grid gap-1">
+                    <span className="font-semibold">Per km (₱)</span>
+                    <input className={input} type="number" min="0" max="500" step="0.5" required value={form.data.fee_per_km} onChange={(e) => form.setData('fee_per_km', e.target.value)} />
+                </label>
+                <button type="submit" disabled={form.processing} className="h-11 rounded-full bg-[#0D3B2E] px-5 font-semibold text-white disabled:opacity-60">
+                    Save
+                </button>
+                {form.recentlySuccessful && <span className="text-green-700">Saved</span>}
+                {(form.errors.fee_base || form.errors.fee_per_km) && <span className="text-red-600">{form.errors.fee_base ?? form.errors.fee_per_km}</span>}
+            </form>
+            <p className="text-xs text-muted-foreground">Example: 12 km away = ₱{Math.round(Number(form.data.fee_base || 0) + Number(form.data.fee_per_km || 0) * 12)}.</p>
+        </section>
+    );
+}
+
+export default function Payments({ stats, pending, history, log, feeRates }: Props) {
     const [shown, setShown] = useState(FIRST);
 
     const collect = async (p: Payout) => {
@@ -218,6 +256,8 @@ export default function Payments({ stats, pending, history, log }: Props) {
                         </div>
                     )}
                 </section>
+
+                <FeeRates rates={feeRates} />
             </Page>
         </>
     );

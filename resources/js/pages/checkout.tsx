@@ -1,5 +1,5 @@
 import LocationMap from '@/components/location-map';
-import { distanceKm, needKg as kgFor, type Drop } from '@/lib/delivery';
+import { deliveryFee, distanceKm, needKg as kgFor, type Drop } from '@/lib/delivery';
 import Star from '@/components/required-star';
 import AppLayout from '@/layouts/app-layout';
 import { phoneDigits } from '@/lib/limits';
@@ -27,7 +27,7 @@ type Item = {
     subtotal: number;
 };
 
-type Props = { items: Item[]; subtotal: number; deliveryKg: number; deliveryFrom: string | null; needKg: number; drops: Drop[]; farms: PickupPoint[]; onlinePayments: boolean; split: boolean };
+type Props = { items: Item[]; subtotal: number; deliveryKg: number; deliveryFrom: string | null; needKg: number; drops: Drop[]; farms: PickupPoint[]; onlinePayments: boolean; split: boolean; feeRates: { fee_base: number; fee_per_km: number } };
 
 const field = 'rounded-xl border bg-white text-sm text-neutral-900 outline-none focus:border-[#0D3B2E] dark:bg-neutral-800 dark:text-white';
 
@@ -42,7 +42,7 @@ const channels = [
 
 const fmt = (n: number) => Math.round(n * 100) / 100;
 
-export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliveryFrom, needKg, drops, farms, onlinePayments, split }: Props) {
+export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliveryFrom, needKg, drops, farms, onlinePayments, split, feeRates }: Props) {
     const me = usePage<{ auth: { user: { address?: string | null; phone?: string | null; landmark?: string | null; address_lat?: number | null; address_lng?: number | null } } }>().props.auth.user;
     // saved delivery details; an address without a pin cannot be used, the pin is what checks the distance
     const saved = me.address_lat != null && me.address_lng != null;
@@ -76,6 +76,9 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
     const trip = trips[0];
     const short = trip ? Math.max(0, trip.need - trip.kg) : 0;
     const unpinned = drops.find((d) => d.lat === null || d.lng === null); // no farm pin, no distance, pickup only
+    // one fee per farm (a farm in both the ready and the pre-order part is charged once); known once the buyer's pin is set
+    const fee = isPickup || lat === null || lng === null ? 0 : [...new Map(trips.map((t) => [`${t.from}|${t.lat}|${t.lng}`, t])).values()].reduce((sum, t) => sum + deliveryFee(t.km, feeRates), 0);
+    const total = subtotal + fee;
     const blocked = !isPickup && (!qualifies || (lat !== null && (short > 0 || Boolean(unpinned)))); // delivery chosen but not allowed
 
     // what is still empty for this order; the server checks the order again
@@ -344,9 +347,15 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
                         <span className="text-muted-foreground">Items ({items.length})</span>
                         <span>₱{subtotal.toLocaleString()}</span>
                     </div>
+                    {!isPickup && (
+                        <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Delivery fee</span>
+                            <span>{lat === null ? 'Pin your location' : `₱${fee.toLocaleString()}`}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between border-t pt-3">
                         <span className="text-sm text-muted-foreground">Total</span>
-                        <span className="text-xl font-bold">₱{subtotal.toLocaleString()}</span>
+                        <span className="text-xl font-bold">₱{total.toLocaleString()}</span>
                     </div>
 
                     {/* delivery progress lives in the cart; section 2 above warns if the kilos are short */}
@@ -363,7 +372,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
                         {form.processing
                             ? 'Placing order...'
                             : form.data.payment_method === 'online'
-                              ? `Pay ₱${subtotal.toLocaleString()} & place order`
+                              ? `Pay ₱${total.toLocaleString()} & place order`
                               : isPickup
                                 ? 'Place pickup order'
                                 : 'Place order (pay on delivery)'}

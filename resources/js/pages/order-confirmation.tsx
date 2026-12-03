@@ -15,6 +15,7 @@ type Order = {
     id: number;
     number: string;
     total: number;
+    delivery_fee: number;
     total_kg: number;
     fulfillment: string;
     address: string;
@@ -288,6 +289,12 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
                             {s.canReport && <ReportProblem orderId={order.id} sellerId={s.id} reasons={order.reasons} />}
                         </div>
                     ))}
+                    {order.delivery_fee > 0 && (
+                        <p className="flex justify-between px-1 text-sm">
+                            <span className="text-muted-foreground">Delivery fee</span>
+                            <span className="font-semibold">₱{order.delivery_fee.toLocaleString()}</span>
+                        </p>
+                    )}
                     <div className="flex items-center justify-between rounded-xl bg-[#E7F4E9] px-4 py-3 dark:bg-[#22C55E]/10">
                         <span className="text-sm font-semibold">Total ({fmt(order.total_kg)} kg)</span>
                         <span className="text-2xl font-bold text-[#0F5B3A] dark:text-[#4ADE80]">₱{order.total.toLocaleString()}</span>

@@ -55,6 +55,7 @@ class PaymentAdminController extends Controller
             ->map(fn (Payout $p) => $this->row($p));
 
         return Inertia::render('admin/payments', [
+            'feeRates' => \App\Support\Delivery::feeRates(),
             'stats' => [
                 'volume' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('gross'),
                 'owed' => (float) Payout::where('status', 'commission_due')->sum('commission'),
@@ -73,6 +74,20 @@ class PaymentAdminController extends Controller
             'pending' => $pending,
             'history' => $history,
         ]);
+    }
+
+    /* Delivery fee rates for new orders (orders already placed keep their fee) */
+    public function deliveryFee(\Illuminate\Http\Request $request)
+    {
+        $data = $request->validate([
+            'fee_base' => ['required', 'numeric', 'min:0', 'max:5000'],
+            'fee_per_km' => ['required', 'numeric', 'min:0', 'max:500'],
+        ]);
+        foreach ($data as $key => $value) {
+            DB::table('settings')->updateOrInsert(['key' => $key], ['value' => (string) $value]);
+        }
+
+        return back();
     }
 
     /* Admin collected the commission from the farmer (cash orders) */

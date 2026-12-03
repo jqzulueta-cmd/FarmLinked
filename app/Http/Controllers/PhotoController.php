@@ -20,6 +20,16 @@ class PhotoController extends Controller
         return $this->show($request, $dispute->photo_path, [$dispute->buyer_id, $dispute->seller_id]);
     }
 
+    /** A photo sent in chat: only the two people in that conversation, not the admin (private messages). */
+    public function message(Request $request, int $id)
+    {
+        $m = \Illuminate\Support\Facades\DB::table('messages')->find($id);
+        abort_unless($m && in_array($request->user()->id, [$m->sender_id, $m->recipient_id]), 404);
+        abort_unless($m->photo_path && Storage::disk('local')->exists($m->photo_path), 404);
+
+        return Storage::disk('local')->response($m->photo_path);
+    }
+
     private function show(Request $request, ?string $path, array $allowed)
     {
         abort_unless($request->user()->role === 'admin' || in_array($request->user()->id, $allowed), 403);

@@ -32,7 +32,7 @@ class CheckoutController extends Controller
             'note' => $u->pickup_note,
         ])->values();
 
-        return Inertia::render('checkout', $summary + ['farms' => $farms, 'onlinePayments' => Platform::onlinePayments()]);
+        return Inertia::render('checkout', $summary + ['farms' => $farms, 'onlinePayments' => Platform::onlinePayments(), 'feeRates' => Delivery::feeRates()]);
     }
 
     public function store(Request $request)
@@ -99,12 +99,22 @@ class CheckoutController extends Controller
 
         $online = $data['payment_method'] === 'online';
 
+        // delivery fee per seller: base + per km from their farm pin to the buyer's pin (pins checked by Delivery::blocker above)
+        $fees = [];
+        if ($data['fulfillment'] === 'delivery') {
+            $rates = Delivery::feeRates();
+            foreach (\App\Models\User::whereIn('id', $summary['items']->pluck('seller_id')->unique())->get(['id', 'pickup_lat', 'pickup_lng']) as $s) {
+                $fees[$s->id] = Delivery::fee(Delivery::km((float) $data['lat'], (float) $data['lng'], (float) $s->pickup_lat, (float) $s->pickup_lng), $rates);
+            }
+        }
+
         // one transaction for all of them: if anything runs out of stock, no order is placed
-        $orders = DB::transaction(function () use ($groups, $data, $userId, $online) {
+        $orders = DB::transaction(function () use ($groups, $data, $userId, $online, $fees) {
             // lock every product up front in id order, so two carts holding the same items in a different order cannot deadlock
             Product::whereIn('id', $groups->collapse()->pluck('product_id'))->orderBy('id')->lockForUpdate()->get();
+            $unbilled = $fees; // a seller in both the ready and the pre-order part is charged once, on the first
 
-            $orders = $groups->map(function ($items) use ($data, $userId, $online) {
+            $orders = $groups->map(function ($items) use ($data, $userId, $online, &$unbilled) {
                 $order = Order::create([
                     'user_id' => $userId,
                     'total_kg' => round($items->sum('kg'), 2),
@@ -150,19 +160,28 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                // one payout row per farmer: how much they get, and how much FarmLinked keeps
-                foreach ($bySeller as $sellerId => $gross) {
-                    $gross = round($gross, 2); // a float sum of subtotals; stored and shown as pesos and centavos
-                    $commission = round($gross * Platform::COMMISSION_RATE, 2);
+                // one payout row per farmer: how much they get, and how much FarmLinked keeps.
+                // gross includes the delivery fee (so a refund returns it too); commission is on the produce only
+                $orderFee = 0;
+                foreach ($bySeller as $sellerId => $goods) {
+                    $goods = round($goods, 2); // a float sum of subtotals; stored and shown as pesos and centavos
+                    $fee = $unbilled[$sellerId] ?? 0;
+                    unset($unbilled[$sellerId]);
+                    $orderFee += $fee;
+                    $commission = round($goods * Platform::COMMISSION_RATE, 2);
 
                     $order->payouts()->create([
                         'seller_id' => $sellerId,
-                        'gross' => $gross,
+                        'gross' => $goods + $fee,
+                        'delivery_fee' => $fee,
                         'commission' => $commission,
-                        'net' => round($gross - $commission, 2),
+                        'net' => round($goods + $fee - $commission, 2),
                         'mode' => $online ? 'release' : 'collect',
                         'status' => $online ? 'awaiting_payment' : 'commission_due',
                     ]);
+                }
+                if ($orderFee > 0) {
+                    $order->update(['delivery_fee' => $orderFee, 'total' => round($order->total + $orderFee, 2)]);
                 }
 
                 return $order;
@@ -224,6 +243,7 @@ class CheckoutController extends Controller
                 'can_cancel' => $order->canCancel(),
                 'reasons' => \App\Models\Dispute::REASONS,
                 'total' => (float) $order->total,
+                'delivery_fee' => (float) $order->delivery_fee,
                 'total_kg' => (float) $order->total_kg,
                 'fulfillment' => $order->fulfillment,
                 'address' => $order->address,

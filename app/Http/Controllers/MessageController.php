@@ -49,7 +49,7 @@ class MessageController extends Controller
                 'name' => $names[$id] ?? 'User',
                 'unread' => $id == $active ? 0 : (int) ($threads[$id]->unread ?? 0),
                 'messages' => $id == $active
-                    ? $messages->take($earlier)->reverse()->map(fn ($m) => ['id' => $m->id, 'from' => $m->sender_id == $me ? 'me' : 'them', 'text' => $m->body])->values()
+                    ? $messages->take($earlier)->reverse()->map(fn ($m) => ['id' => $m->id, 'from' => $m->sender_id == $me ? 'me' : 'them', 'text' => $m->body, 'photo' => $m->photo_path ? "/messages/{$m->id}/photo" : null])->values()
                     : [],
             ])->values(),
         ]);
@@ -76,7 +76,8 @@ class MessageController extends Controller
     {
         $data = $request->validate([
             'to' => ['required', 'integer', 'exists:users,id', 'not_in:' . $request->user()->id],
-            'body' => ['required', 'string', 'max:2000'],
+            'body' => ['required_without:photo', 'nullable', 'string', 'max:2000'],
+            'photo' => ['nullable', 'image', 'max:4096'], // one photo per message, e.g. "is this the right sack?"
         ]);
         $me = $request->user()->id;
         $replying = DB::table('messages')->where(fn ($q) => $q->where(['sender_id' => $data['to'], 'recipient_id' => $me])
@@ -84,7 +85,8 @@ class MessageController extends Controller
         abort_unless($replying || self::mayStart($request->user(), (int) $data['to']), 403);
 
         DB::table('messages')->insert([
-            'sender_id' => $request->user()->id, 'recipient_id' => $data['to'], 'body' => $data['body'],
+            'sender_id' => $request->user()->id, 'recipient_id' => $data['to'], 'body' => $data['body'] ?? '',
+            'photo_path' => \App\Support\Uploads::store($request->file('photo'), 'message-photos', 'local'),
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
