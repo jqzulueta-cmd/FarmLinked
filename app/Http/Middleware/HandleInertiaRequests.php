@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             ->map(fn ($m) => ['text' => "{$m->n} new message(s) from {$m->name}", 'href' => "/messages?with={$m->sender_id}", 'at' => $m->at]);
 
         $orders = \App\Models\Order::with(['items', 'payouts'])->where('user_id', $me)->where('updated_at', '>=', now()->subDays(7))->latest('updated_at')->limit(5)->get()
+            ->tap(fn ($all) => \App\Models\Order::preloadSellerNames($all->where('fulfillment', 'pickup'))) // only pickup orders show seller names here
             ->map(function ($o) {
                 $num = 'FL-' . str_pad($o->id, 5, '0', STR_PAD_LEFT);
                 $text = $o->payment_status === 'paid' ? "Order {$num}: payment received. Status: {$o->status}" : "Order {$num} is {$o->status}";
@@ -190,9 +191,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
 
-            'cartCount' => $request->user() ? \App\Models\CartItem::where('user_id', $request->user()->id)->count() : 0,
+            'cartCount' => fn () => $request->user() ? \App\Models\CartItem::where('user_id', $request->user()->id)->count() : 0,
 
-            'unreadMessages' => $request->user() ? \Illuminate\Support\Facades\DB::table('messages')->where('recipient_id', $request->user()->id)->whereNull('read_at')->count() : 0,
+            'unreadMessages' => fn () => $request->user() ? \Illuminate\Support\Facades\DB::table('messages')->where('recipient_id', $request->user()->id)->whereNull('read_at')->count() : 0,
 
             // Bell: unread messages per sender + my orders changed in the last 7 days
             'notifications' => fn () => $request->user() ? $this->notifications($request->user()->id) : [],

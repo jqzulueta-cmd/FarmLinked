@@ -12,8 +12,8 @@ interface AppLayoutProps {
 // Admins keep the sidebar; sellers get their own workspace on /farmer/*; everything else is the storefront.
 export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => {
     const { auth } = usePage<SharedData>().props;
-    // live updates: re-fetch this page's data every 5 s without a loading bar (Inertia slows it down in background tabs)
-    usePoll(5000, { showProgress: false });
+    // live updates: re-fetch this page's data every 10 s without a loading bar (Inertia slows it down in background tabs)
+    usePoll(10000, { showProgress: false });
     const role = auth.user.role;
     const path = usePage().url.split('?')[0];
     if (role === 'farmer' && (path === '/farmer' || path.startsWith('/farmer/'))) return <SellerLayout>{children}</SellerLayout>;

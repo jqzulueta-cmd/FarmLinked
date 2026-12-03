@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Payout;
 use App\Support\Billing;
 use App\Support\Refunds;
@@ -43,8 +44,8 @@ class CourierController extends Controller
 
         return Inertia::render('courier/index', [
             // two small queries: open deliveries, and only the last 10 finished ones (history is not reloaded every 15 s)
-            'toDeliver' => $mine()->whereNull('delivered_at')->whereNull('received_at')->latest('shipped_at')->get()->map($row)->values(),
-            'delivered' => $mine()->whereNotNull('delivered_at')->latest('delivered_at')->limit(10)->get()->map($row)->values(),
+            'toDeliver' => $mine()->whereNull('delivered_at')->whereNull('received_at')->latest('shipped_at')->get()->tap(fn ($ps) => Order::preloadSellerNames($ps->pluck('order')))->map($row)->values(),
+            'delivered' => $mine()->whereNotNull('delivered_at')->latest('delivered_at')->limit(10)->get()->tap(fn ($ps) => Order::preloadSellerNames($ps->pluck('order')))->map($row)->values(),
         ]);
     }
 

@@ -20,8 +20,10 @@ class DisputeController extends Controller
         $me = $request->user()->id;
 
         // Orders with something the buyer can still do: cancel all of it, or report one seller's part
-        $open = Order::with(['items', 'payouts.courier'])->where('user_id', $me)->where('status', '!=', 'cancelled')->latest()->get()->map(function ($o) {
-            $latest = Dispute::where('order_id', $o->id)->latest('id')->get()->unique('seller_id')->keyBy('seller_id');
+        $open = Order::with(['items', 'payouts.courier'])->where('user_id', $me)->where('status', '!=', 'cancelled')->latest()->get()->tap(fn ($all) => Order::preloadSellerNames($all));
+        $reports = Dispute::whereIn('order_id', $open->pluck('id'))->latest('id')->get()->groupBy('order_id'); // one query, not one per order
+        $open = $open->map(function ($o) use ($reports) {
+            $latest = ($reports[$o->id] ?? collect())->unique('seller_id')->keyBy('seller_id');
             $names = $o->sellerNames();
 
             return [

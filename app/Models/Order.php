@@ -35,11 +35,28 @@ class Order extends Model
         })();
     }
 
+    /** sellerNames() for a whole list of orders in two queries instead of two per order. Orders must have items loaded. */
+    public static function preloadSellerNames($orders): void
+    {
+        $ids = collect($orders)->flatMap(fn (self $o) => $o->items->pluck('seller_id'))->unique();
+        if ($ids->isEmpty()) {
+            return;
+        }
+        $farms = SellerApplication::whereIn('user_id', $ids)->pluck('farm_name', 'user_id');
+        $names = User::whereIn('id', $ids)->pluck('name', 'id')->map(fn ($name, $id) => $farms[$id] ?? $name);
+
+        foreach ($orders as $o) {
+            $o->sellerNamesCache = $names->only($o->items->pluck('seller_id')->unique()->all());
+        }
+    }
+
     // Meet-up point (address + note) of every seller in this order, for pickup orders
     public function pickupPoints()
     {
-        return User::whereIn('id', $this->items->pluck('seller_id')->unique())->get()->map(fn ($u) => [
-            'seller' => SellerApplication::where('user_id', $u->id)->value('farm_name') ?? $u->name,
+        $names = $this->sellerNames();
+
+        return User::whereIn('id', $names->keys())->get(['id', 'name', 'pickup_address', 'pickup_note'])->map(fn ($u) => [
+            'seller' => $names[$u->id] ?? $u->name,
             'address' => $u->pickup_address,
             'note' => $u->pickup_note,
         ])->values();

@@ -99,6 +99,7 @@ class OrderController extends Controller
             ->where('user_id', $request->user()->id)
             ->latest()
             ->get()
+            ->tap(fn ($all) => Order::preloadSellerNames($all))
             ->map(fn (Order $o) => [
                 'id' => $o->id,
                 'number' => 'FL-' . str_pad($o->id, 5, '0', STR_PAD_LEFT),

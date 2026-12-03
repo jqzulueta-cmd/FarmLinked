@@ -62,7 +62,7 @@ const channels = [
 
 function PaymentBox({ order }: { order: Order }) {
     const form = useForm({ channel: 'gcash' });
-    // the sandbox failed or was cancelled; kept in state so the 5 s live refresh does not wipe the message
+    // the sandbox failed or was cancelled; kept in state so the live refresh does not wipe the message
     const [payError] = useState((usePage().props.errors as Record<string, string>)?.payment);
 
     const submit = (e: FormEvent) => {
