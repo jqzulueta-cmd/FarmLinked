@@ -1,6 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
 import { Head, Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 const breadcrumbs = [{ title: 'My Cart', href: '/cart' }];
 
@@ -21,6 +22,43 @@ type Item = {
 type Props = { items: Item[]; subtotal: number; deliveryKg: number; needKg: number; split: boolean; notice?: string | null };
 
 const fmt = (n: number) => Math.round(n * 100) / 100;
+
+/** − [typed amount] + in one pill. Typing commits on Enter or leaving the box, clamped to 1..stock left. */
+function QtyStepper({ item, onChange }: { item: Item; onChange: (q: number) => void }) {
+    const [draft, setDraft] = useState(String(item.quantity));
+    useEffect(() => setDraft(String(item.quantity)), [item.quantity]);
+    const commit = () => {
+        const q = Math.min(item.max, Math.max(1, Math.floor(Number(draft)) || 1));
+        setDraft(String(q));
+        if (q !== item.quantity) onChange(q);
+    };
+    const btn = "flex size-10 items-center justify-center text-lg font-bold text-[#0D3B2E] transition hover:bg-[#0D3B2E]/5 disabled:opacity-30 disabled:hover:bg-transparent sm:size-9 dark:text-white dark:hover:bg-white/10";
+    return (
+        <div className="flex flex-col gap-1">
+            <div className="inline-flex items-center overflow-hidden rounded-full border border-[#E2E8DF] bg-white dark:border-neutral-700 dark:bg-neutral-900">
+                <button type="button" onClick={() => onChange(item.quantity - 1)} disabled={item.quantity <= 1} aria-label={`Less ${item.name}`} className={btn}>
+                    −
+                </button>
+                <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={item.max}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onBlur={commit}
+                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                    aria-label={`Quantity of ${item.name}, up to ${item.max}`}
+                    className="h-10 w-14 border-x border-[#E2E8DF] bg-transparent text-center text-base font-bold tabular-nums outline-none [appearance:textfield] focus:bg-[#22C55E]/10 sm:h-9 sm:text-sm dark:border-neutral-700 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <button type="button" onClick={() => onChange(item.quantity + 1)} disabled={item.quantity >= item.max} aria-label={`More ${item.name}`} className={btn}>
+                    +
+                </button>
+            </div>
+            <span className="pl-1 text-xs text-muted-foreground">{item.max} {unitLabel(item.unit)} left</span>
+        </div>
+    );
+}
 
 export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, split, notice }: Props) {
     const qualifies = totalKg >= needKg;
@@ -68,20 +106,14 @@ export default function Cart({ items, subtotal, deliveryKg: totalKg, needKg, spl
                                                 ₱{item.unit_price.toLocaleString()} / {unitLabel(item.unit)} · {item.quantity} {unitLabel(item.unit)} = {fmt(item.kg)} kg
                                             </p>
                                         </div>
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <button onClick={() => setQty(item, item.quantity - 1)} className="h-7 w-7 rounded-full border hover:bg-neutral-100 dark:hover:bg-neutral-800">
-                                                    −
-                                                </button>
-                                                <span className="w-6 text-center text-sm font-bold">{item.quantity}</span>
-                                                <button onClick={() => setQty(item, item.quantity + 1)} className="h-7 w-7 rounded-full border hover:bg-neutral-100 dark:hover:bg-neutral-800">
-                                                    +
-                                                </button>
-                                                <button onClick={() => remove(item)} className="ml-3 text-sm text-red-600 underline">
+                                        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                                            <div className="flex items-start gap-3">
+                                                <QtyStepper item={item} onChange={(q) => setQty(item, q)} />
+                                                <button onClick={() => remove(item)} className="flex h-10 items-center text-sm text-red-600 underline sm:h-9">
                                                     Remove
                                                 </button>
                                             </div>
-                                            <p className="font-bold">₱{item.subtotal.toLocaleString()}</p>
+                                            <p className="flex h-10 items-center font-bold sm:h-9">₱{item.subtotal.toLocaleString()}</p>
                                         </div>
                                     </div>
                                 </div>
