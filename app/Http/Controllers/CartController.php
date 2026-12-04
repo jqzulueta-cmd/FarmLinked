@@ -37,14 +37,18 @@ class CartController extends Controller
             return back()->withErrors(['quantity' => 'This product is not sold in that unit.']);
         }
 
-        if ($data['quantity'] > $info['max']) {
-            return back()->withErrors(['quantity' => "Only {$info['max']} {$data['unit']} available."]);
+        $item = CartItem::firstOrNew(['user_id' => $request->user()->id, 'product_id' => $product->id]);
+        // "Add to cart" again adds to what is already there (same unit); "Continue to payment" buys exactly what was picked
+        $adding = ($data['next'] ?? 'cart') === 'cart' && $item->exists && $item->unit === $data['unit'];
+        $quantity = $adding ? $item->quantity + $data['quantity'] : $data['quantity'];
+
+        if ($quantity > $info['max']) {
+            return back()->withErrors(['quantity' => $adding
+                ? "You already have {$item->quantity} {$data['unit']} in your cart. Only {$info['max']} {$data['unit']} available."
+                : "Only {$info['max']} {$data['unit']} available."]);
         }
 
-        CartItem::updateOrCreate(
-            ['user_id' => $request->user()->id, 'product_id' => $product->id],
-            ['unit' => $data['unit'], 'quantity' => $data['quantity']]
-        );
+        $item->fill(['unit' => $data['unit'], 'quantity' => $quantity])->save();
 
         return redirect(($data['next'] ?? 'cart') === 'checkout' ? '/checkout' : '/cart');
     }
