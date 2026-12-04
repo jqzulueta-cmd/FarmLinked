@@ -30,7 +30,7 @@ class ShopController extends Controller
         return Inertia::render('product-show', [
             'farmerId' => $product->user_id,
             'seller' => $seller,
-            'following' => DB::table('follows')->where(['user_id' => $me, 'farmer_id' => $product->user_id])->exists(),
+            'profile' => MessageController::profile($product->user_id),
             'wished' => DB::table('wishlists')->where(['user_id' => $me, 'product_id' => $product->id])->exists(),
             'reviewOrderId' => $reviewOrder,
             'reviews' => DB::table('reviews')->join('users', 'users.id', '=', 'reviews.reviewer_id')

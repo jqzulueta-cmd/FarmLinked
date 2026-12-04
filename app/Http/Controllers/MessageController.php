@@ -72,7 +72,7 @@ class MessageController extends Controller
     }
 
     /** The card behind the chat header: ratings for farmers and couriers; for buyers only the role and join date (their address stays private). */
-    private static function profile(int $id): ?array
+    public static function profile(int $id): ?array
     {
         $u = User::find($id);
         if (! $u) {

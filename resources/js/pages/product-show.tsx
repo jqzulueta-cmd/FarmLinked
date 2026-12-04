@@ -1,4 +1,5 @@
 import ProductPlaceholder from '@/components/product-placeholder';
+import ProfileDialog, { type Profile } from '@/components/profile-dialog';
 import ReportButton from '@/components/report-button';
 import { Reveal } from '@/components/reveal';
 import { Stars } from '@/components/stars';
@@ -6,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Star, Store, Truck, UserCheck, UserPlus } from 'lucide-react';
+import { CalendarDays, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Star, Store, Truck, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
 type Review = { rating: number; comment: string | null; created_at: string; reviewer: string };
@@ -33,7 +34,7 @@ type Product = {
 const fmt = (n: number) => Math.round(n * 100) / 100;
 const label = { fontFamily: "'Space Grotesk', ui-monospace, monospace" };
 
-type Extra = { farmerId: number; seller: Seller; following: boolean; wished: boolean; reviewOrderId: number | null; reviews: Review[] };
+type Extra = { farmerId: number; seller: Seller; profile: Profile | null; wished: boolean; reviewOrderId: number | null; reviews: Review[] };
 
 export default function ProductShow({
     product,
@@ -41,7 +42,7 @@ export default function ProductShow({
     stepKm,
     farmerId,
     seller,
-    following,
+    profile,
     wished,
     reviewOrderId,
     reviews,
@@ -52,6 +53,7 @@ export default function ProductShow({
     const [stars, setStars] = useState(5);
     const [comment, setComment] = useState('');
     const [allReviews, setAllReviews] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
     const shown = allReviews ? reviews : reviews.slice(0, 4);
     const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
     const breadcrumbs = [
@@ -307,16 +309,16 @@ export default function ProductShow({
 
                 {/* seller: under the photo on wide screens, after the buy box on phones */}
                 <Reveal delay={100} className={`${card} p-4 lg:col-start-1 lg:row-start-2`}>
-                    <div className="flex items-center gap-3">
+                    <button type="button" onClick={() => setShowProfile(true)} disabled={!profile} title="View seller profile" className="-m-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-[#F3FCF4] dark:hover:bg-neutral-800">
                         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">
                             {(product.farmer ?? 'F').charAt(0).toUpperCase()}
                         </span>
-                        <div className="min-w-0">
-                            <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                        <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-center gap-2 text-sm font-bold">
                                 {product.farmer ?? 'Farmer'}
                                 {seller?.top && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs text-neutral-900">Top seller</span>}
-                            </p>
-                            <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
+                            </span>
+                            <span className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                                 Posted {product.posted}
                                 {seller && (
                                     <>
@@ -325,34 +327,24 @@ export default function ProductShow({
                                         {seller.reviews})
                                     </>
                                 )}
-                            </p>
-                        </div>
-                    </div>
+                            </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </button>
 
-                    <div className="mt-3 flex flex-wrap gap-2">
-                        {!admin && (
-                            <button
-                                type="button"
-                                onClick={() => router.post(`/farmers/${farmerId}/follow`, {}, { preserveScroll: true })}
-                                className={chip}
-                            >
-                                {following ? (
-                                    <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                ) : (
-                                    <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                                {following ? 'Following' : 'Follow'}
-                            </button>
-                        )}
-                        <Link href={`/messages?with=${farmerId}`} className={chip}>
-                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message farmer
-                        </Link>
-                    </div>
+                    {!own && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <Link href={`/messages?with=${farmerId}`} className={chip}>
+                                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Message farmer
+                            </Link>
+                        </div>
+                    )}
                     {!own && !admin && (
                         <div className="mt-3 flex flex-wrap gap-4 border-t pt-3">
                             <ReportButton productId={product.id} sellerId={farmerId} />
                         </div>
                     )}
+                    {profile && <ProfileDialog open={showProfile} onOpenChange={setShowProfile} name={product.farmer ?? 'Farmer'} avatar={null} profile={profile} />}
                 </Reveal>
             </div>
 
