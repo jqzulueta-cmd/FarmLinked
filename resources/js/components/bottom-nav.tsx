@@ -8,7 +8,7 @@ export type NavTab = { title: string; href: string; icon: LucideIcon };
 export default function BottomNav({ label, tabs, more, wide = false }: { label: string; tabs: NavTab[]; more: { title: string; href: string }[]; wide?: boolean }) {
     const path = usePage().url.split('?')[0];
     const item = (on: boolean) =>
-        `flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm transition-all ${on ? 'bg-[#22C55E] px-4 font-bold text-[#0D3B2E]' : 'w-12 text-white/70 hover:bg-white/10 hover:text-white'}`;
+        `flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm transition-all ${on ? 'bg-[#22C55E] px-4 font-bold text-[#0D3B2E]' : 'w-12 text-[#0D3B2E]/70 hover:bg-[#0D3B2E]/5 hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white'}`;
     const inMore = more.some((m) => m.href === path);
     // icon-only tabs keep their name for screen readers
     const name = (on: boolean, title: string) => <span className={on ? 'whitespace-nowrap' : 'sr-only'}>{title}</span>;
@@ -18,7 +18,7 @@ export default function BottomNav({ label, tabs, more, wide = false }: { label: 
             aria-label={label}
             className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 print:hidden ${wide ? 'xl:hidden' : 'lg:hidden'}`}
         >
-            <div className="mx-auto flex h-16 max-w-md items-center justify-between rounded-full bg-[#0F1E17] px-2 shadow-[0_12px_30px_-8px_rgba(13,59,46,0.55)] ring-1 ring-white/10">
+            <div className="mx-auto flex h-16 max-w-md items-center justify-between rounded-full bg-white px-2 shadow-[0_12px_30px_-8px_rgba(13,59,46,0.35)] ring-1 ring-[#0D3B2E]/10 dark:bg-[#0F1E17] dark:shadow-[0_12px_30px_-8px_rgba(13,59,46,0.55)] dark:ring-white/10">
                 {tabs.map((t) => (
                     <Link key={t.href} href={t.href} aria-current={path === t.href ? 'page' : undefined} title={t.title} className={item(path === t.href)}>
                         <t.icon className="h-5 w-5" aria-hidden="true" />
