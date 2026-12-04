@@ -1,4 +1,4 @@
-import { confirmAsk } from '@/lib/ask';
+import { confirmAsk, notify } from '@/lib/ask';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Avatar, Badge, Page, Table, date } from '@/components/admin-ui';
@@ -25,6 +25,15 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
       danger: true,
     })) &&
     router.post(`/admin/users/${u.id}/revoke`, {}, { preserveScroll: true });
+
+  const demote = async (u: U) =>
+    (await confirmAsk({
+      title: `Make ${u.name} a buyer?`,
+      message: 'They stop being a courier and can still log in and shop. Their past deliveries stay. They can apply as a courier again.',
+      action: 'Make buyer',
+      danger: true,
+    })) &&
+    router.post(`/admin/users/${u.id}/revoke`, {}, { preserveScroll: true, onError: (e) => void notify(e.courier ?? 'Could not change this account.') });
 
   const suspend = async (u: U) =>
     (await confirmAsk(u.suspended_at ? { title: `Unblock ${u.name}?`, message: 'They can log in again.', action: 'Unblock' } : { title: `Block ${u.name}'s account?`, message: 'They will be signed out and cannot log in until you unblock them.', action: 'Block account', danger: true })) &&
@@ -93,6 +102,12 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
                       <button onClick={() => revoke(u)} title="Becomes a buyer. Products are hidden; they can apply again."
                         className="rounded-full border border-amber-600/40 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
                         Remove seller access
+                      </button>
+                    )}
+                    {tab === 'couriers' && (
+                      <button onClick={() => demote(u)} title="Becomes a buyer. Past deliveries stay; they can apply again."
+                        className="rounded-full border border-amber-600/40 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
+                        Make buyer
                       </button>
                     )}
                     <button onClick={() => suspend(u)} title={u.suspended_at ? 'They can log in again.' : "Can't log in until unblocked."}

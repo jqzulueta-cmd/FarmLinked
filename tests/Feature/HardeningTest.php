@@ -51,6 +51,23 @@ class HardeningTest extends TestCase
         $this->assertSame('buyer', $farmer->fresh()->role);
     }
 
+    public function test_admin_makes_courier_a_buyer_unless_a_delivery_is_on_the_way(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $courier = User::factory()->create(['role' => 'courier']);
+        $order = Order::create(['user_id' => User::factory()->create()->id, 'total_kg' => 1, 'total' => 50, 'address' => 'x', 'phone' => '1', 'status' => 'pending',
+            'payment_method' => 'cod', 'payment_status' => 'unpaid']);
+        $payout = $order->payouts()->create(['seller_id' => User::factory()->create(['role' => 'farmer'])->id, 'gross' => 50, 'commission' => 3, 'net' => 47,
+            'mode' => 'collect', 'status' => 'commission_due', 'courier_id' => $courier->id, 'fulfillment_status' => 'shipped']);
+
+        $this->actingAs($admin)->post("/admin/users/{$courier->id}/revoke")->assertSessionHasErrors('courier');
+        $this->assertSame('courier', $courier->fresh()->role);
+
+        $payout->update(['delivered_at' => now()]);
+        $this->actingAs($admin)->post("/admin/users/{$courier->id}/revoke")->assertRedirect();
+        $this->assertSame('buyer', $courier->fresh()->role);
+    }
+
     public function test_receipt_shows_seller_status_and_review_flag(): void
     {
         $buyer = User::factory()->create();

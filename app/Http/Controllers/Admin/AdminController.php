@@ -101,7 +101,18 @@ class AdminController extends Controller
 
     public function revoke(User $user)
     {
-        abort_unless($user->role === 'farmer', 422, 'Only seller access can be removed here.'); // never demote an admin (or yourself) by accident
+        abort_unless(in_array($user->role, ['farmer', 'courier'], true), 422, 'Only seller or courier access can be removed here.'); // never demote an admin (or yourself) by accident
+
+        if ($user->role === 'courier') {
+            $busy = \App\Models\Payout::where('courier_id', $user->id)->where('fulfillment_status', 'shipped')
+                ->whereNull('delivered_at')->whereNull('received_at')->where('status', '!=', 'refunded')->exists();
+            if ($busy) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['courier' => "{$user->name} still has a delivery on the way. The seller must change its courier first."]);
+            }
+            $user->forceFill(['role' => 'buyer', 'courier_seller_id' => null])->save();
+
+            return back();
+        }
 
         $user->forceFill(['role' => 'buyer', 'seller_status' => 'none'])->save();
         \App\Support\Sellers::shutDown($user->id, request()->user()->id, 'Seller access removed by FarmLinked');
