@@ -302,9 +302,9 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                 <main>
                     {/* ============ HERO ============ */}
-                    <section id="home" className="relative overflow-hidden bg-[#E3F3E7] px-6 pt-36 pb-20 text-[#00241A] lg:px-8 lg:pb-28 dark:bg-[#00241A] dark:text-white">
-                        <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[#22C55E]/20 blur-3xl" aria-hidden="true" />
-                        <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#A3D0BE]/15 blur-3xl" aria-hidden="true" />
+                    <section id="home" className="relative overflow-hidden bg-white px-6 pt-36 pb-20 text-[#00241A] lg:px-8 lg:pb-28 dark:bg-[#00241A] dark:text-white">
+                        <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[#22C55E]/10 blur-3xl dark:bg-[#22C55E]/20" aria-hidden="true" />
+                        <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#A3D0BE]/10 blur-3xl dark:bg-[#A3D0BE]/15" aria-hidden="true" />
 
                         <div className="relative z-10 mx-auto max-w-[1320px]">
                             <Reveal className="mb-5 flex justify-center">
