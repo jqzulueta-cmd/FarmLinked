@@ -1,7 +1,7 @@
 import { confirmAsk, notify } from '@/lib/ask';
 import { PhotoView } from '@/components/photo-view';
 import { router, useForm } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ImagePlus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -83,12 +83,27 @@ export function ReportProblem({ orderId, sellerId, reasons }: { orderId: number;
                 placeholder="Tell us what happened (at least 10 characters)"
                 className="w-full rounded-lg border bg-white p-2 dark:bg-neutral-800"
             />
-            <label className="block text-xs font-semibold">
-                Photo <span className="font-normal text-muted-foreground">(optional, up to 4 MB)</span>
-                <input type="file" accept="image/*" onChange={(e) => form.setData('photo', e.target.files?.[0] ?? null)} className="mt-1 block w-full text-xs font-normal" />
-            </label>
+            <div className="space-y-1.5">
+                <p className="text-xs font-semibold">
+                    Photo <span className="font-normal text-muted-foreground">(optional, up to 4 MB)</span>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-bold focus-within:ring-2 focus-within:ring-[#22C55E]">
+                        <ImagePlus className="h-4 w-4" aria-hidden="true" /> {form.data.photo ? 'Change photo' : 'Upload photo'}
+                        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { form.setData('photo', e.target.files?.[0] ?? null); e.target.value = ''; }} />
+                    </label>
+                    {form.data.photo && (
+                        <span className="fl-chip !h-8 max-w-full min-w-0">
+                            <span className="truncate">{form.data.photo.name}</span>
+                            <button type="button" onClick={() => form.setData('photo', null)} aria-label="Remove photo">
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                        </span>
+                    )}
+                </div>
+            </div>
             {(errors.details || errors.reason || errors.photo) && <p className="text-xs text-red-600">{errors.details ?? errors.reason ?? errors.photo}</p>}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E] disabled:opacity-60">
                     Send report
                 </button>
