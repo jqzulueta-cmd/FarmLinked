@@ -3,33 +3,41 @@
 Mermaid diagrams (GitHub, VS Code "Markdown Preview Mermaid", or https://mermaid.live render them).
 Solid boxes are built. Dashed boxes are planned.
 
-## 1. The three roles
+## 1. The four roles
+
+One account has one role. Everyone signs up as a buyer; the admin account comes from `.env` (`AdminSeeder`).
 
 ```mermaid
 flowchart LR
     subgraph Buyer
-        B1[Browse shop and farmers]
+        B1[Browse shop, farmers, upcoming harvests]
         B2[Cart and checkout<br/>delivery or pickup]
         B3[Pay online or cash]
         B4[Track order, confirm received]
-        B5[Rate seller / report problem]
+        B5[Rate seller and courier / report problem]
     end
     subgraph Seller["Seller (Farmer)"]
         S1[Apply to sell, ID reviewed by admin]
-        S2[Post products and photos]
-        S3[Set pickup meet-up point]
+        S2[Post products or pre-orders]
+        S3[Set meet-up point and delivery rules]
         S4[Accept, then mark ready or shipped]
         S5[Earnings page]
     end
+    subgraph Courier
+        C1[Sees deliveries given to them]
+        C2[Marks delivered with photo, or failed]
+    end
     subgraph Admin
-        A1[Approve seller applications]
+        A1[Approve seller and courier applications]
         A2[See all transactions and profit 5%]
-        A3[Decide disputes]
+        A3[Decide disputes, suspend accounts]
     end
     S1 --> A1 --> S2
     S2 --> B1 --> B2 --> B3
     B3 -->|payment| S4
-    S4 --> B4 --> B5
+    S4 -->|delivery| C1 --> C2 --> B4
+    S4 -->|pickup| B4
+    B4 --> B5
     B3 -->|commission| A2
     B5 -.->|if seller disagrees| A3
     S4 --> S5
@@ -121,7 +129,29 @@ flowchart LR
     R --> B[Buyer collects and confirms]
 ```
 
-## 7. Where it should go next
+## 7. Couriers
+
+Two kinds. Both sign in with a normal account whose role is `courier`.
+
+```mermaid
+flowchart TD
+    subgraph Private["Private courier (one seller)"]
+        P1[Seller > Delivery > Add courier<br/>name, phone, new email, password] --> P2[Account made at once, no admin]
+    end
+    subgraph Shared["Shared courier (any seller)"]
+        H1[Buyer > Deliver as a courier<br/>ID, vehicle, area] --> H2{Admin reviews}
+        H2 -->|approve| H3[Buyer account becomes courier]
+        H2 -->|reject| H1
+    end
+    P2 --> S[Seller marks an order shipped<br/>and picks a courier]
+    H3 --> S
+    S --> D[Courier marks delivered with photo, or failed with reason]
+    D --> B[Buyer confirms received, rates courier]
+```
+
+Sellers can edit and deactivate only their private couriers. A courier with a delivery on the way cannot be deactivated until the order is given to someone else on the Orders page.
+
+## 8. Where it should go next
 
 ```mermaid
 flowchart LR
@@ -132,18 +162,18 @@ flowchart LR
         a4[Receipt, tracker, notifications]
         a5[Cancel, refund, disputes]
         a6[Seller earnings]
+        a7[Pre-orders for upcoming harvests]
+        a8[Private and shared couriers]
     end
     subgraph Next
         n1[Real gateway with split payments]:::plan
-        n2[Email verification and order emails]:::plan
-        n3[Pre-orders for upcoming harvests]:::plan
-        n4[Delivery tracking and rider fee]:::plan
+        n2[Order emails]:::plan
+        n4[Live delivery tracking and rider fee]:::plan
         n5[Market prices page from real data]:::plan
         n6[Partial refunds and dispute photos]:::plan
     end
     a3 --> n1
     a4 --> n2
-    a2 --> n3
-    a2 --> n4
+    a8 --> n4
     classDef plan stroke-dasharray: 5 5
 ```
