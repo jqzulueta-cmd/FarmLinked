@@ -251,7 +251,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                         </nav>
 
                         <div className="flex items-center gap-2 sm:gap-4">
-                            <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
+                            <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 max-[419px]:hidden [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
                             {auth.user ? (
                                 <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
                                     Dashboard <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -288,6 +288,11 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     Log in
                                 </Link>
                             )}
+                            {/* very narrow phones: the header has no room for the theme switch, so it lives here */}
+                            <div className="flex items-center justify-between px-3 py-1 text-sm font-semibold text-white/90 min-[420px]:hidden">
+                                Theme
+                                <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
+                            </div>
                         </nav>
                     )}
                 </header>
