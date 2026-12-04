@@ -4,31 +4,31 @@ import { Ellipsis, type LucideIcon } from 'lucide-react';
 
 export type NavTab = { title: string; href: string; icon: LucideIcon };
 
-/** Phone and tablet navigation: always visible at the bottom, nothing to scroll sideways. */
+/** Phone and tablet navigation: a floating pill; the current place shows its name, the rest are icons. */
 export default function BottomNav({ label, tabs, more, wide = false }: { label: string; tabs: NavTab[]; more: { title: string; href: string }[]; wide?: boolean }) {
     const path = usePage().url.split('?')[0];
     const item = (on: boolean) =>
-        `flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${on ? 'font-extrabold text-[#0D3B2E] dark:text-[#22C55E]' : 'font-medium text-[#5A6B62] dark:text-white/70'}`;
-    const pill = (on: boolean) => `flex h-7 w-12 items-center justify-center rounded-full ${on ? 'bg-[#22C55E] text-[#0D3B2E]' : ''}`;
+        `flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm transition-all ${on ? 'bg-[#22C55E] px-4 font-bold text-[#0D3B2E]' : 'w-12 text-white/70 hover:bg-white/10 hover:text-white'}`;
     const inMore = more.some((m) => m.href === path);
+    // icon-only tabs keep their name for screen readers
+    const name = (on: boolean, title: string) => <span className={on ? 'whitespace-nowrap' : 'sr-only'}>{title}</span>;
 
     return (
-        <nav aria-label={label} className={`fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8DF] bg-white pb-[env(safe-area-inset-bottom)] print:hidden dark:border-[#263A30] dark:bg-[#0F1E17] ${wide ? 'xl:hidden' : 'lg:hidden'}`}>
-            <div className="mx-auto flex h-16 max-w-xl items-stretch">
+        <nav
+            aria-label={label}
+            className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 print:hidden ${wide ? 'xl:hidden' : 'lg:hidden'}`}
+        >
+            <div className="mx-auto flex h-16 max-w-md items-center justify-between rounded-full bg-[#0F1E17] px-2 shadow-[0_12px_30px_-8px_rgba(13,59,46,0.55)] ring-1 ring-white/10">
                 {tabs.map((t) => (
-                    <Link key={t.href} href={t.href} aria-current={path === t.href ? 'page' : undefined} className={item(path === t.href)}>
-                        <span className={pill(path === t.href)}>
-                            <t.icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className="max-w-full truncate">{t.title}</span>
+                    <Link key={t.href} href={t.href} aria-current={path === t.href ? 'page' : undefined} title={t.title} className={item(path === t.href)}>
+                        <t.icon className="h-5 w-5" aria-hidden="true" />
+                        {name(path === t.href, t.title)}
                     </Link>
                 ))}
                 <DropdownMenu>
-                    <DropdownMenuTrigger className={item(inMore)}>
-                        <span className={pill(inMore)}>
-                            <Ellipsis className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        More
+                    <DropdownMenuTrigger title="More" className={item(inMore)}>
+                        <Ellipsis className="h-5 w-5" aria-hidden="true" />
+                        {name(inMore, 'More')}
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="end" className="w-60">
                         {more.map((m) => (

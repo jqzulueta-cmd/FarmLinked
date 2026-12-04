@@ -50,7 +50,7 @@ export default function Messages({ threads, active, earlier }: { threads: Thread
                         No messages yet. Open a product and tap “Message farmer” to start a chat.
                     </p>
                 ) : (
-                    <div className="grid min-h-[420px] overflow-hidden fl-panel md:grid-cols-[260px_1fr] dark:bg-neutral-900">
+                    <div className="grid min-h-[420px] grid-rows-[auto_1fr] overflow-hidden fl-panel md:grid-cols-[260px_1fr] md:grid-rows-1 dark:bg-neutral-900">
                         <div className="flex gap-1 overflow-x-auto border-b md:block md:border-r md:border-b-0">
                             {threads.map((t) => (
                                 <button

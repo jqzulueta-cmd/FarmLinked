@@ -275,7 +275,7 @@ export default function ProductShow({
                                     type="button"
                                     disabled={soldOut || busy || own}
                                     onClick={() => send('cart')}
-                                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] transition hover:bg-[#EDF6EF] active:scale-[0.98] disabled:opacity-50 dark:border-[#22C55E] dark:text-[#22C55E] dark:hover:bg-neutral-800"
+                                    className="inline-flex h-12 shrink-0 items-center sm:flex-1 justify-center gap-2 rounded-full border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] transition hover:bg-[#EDF6EF] active:scale-[0.98] disabled:opacity-50 dark:border-[#22C55E] dark:text-[#22C55E] dark:hover:bg-neutral-800"
                                 >
                                     <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                                     {soldOut ? 'Out of stock' : 'Add to cart'}
@@ -284,7 +284,7 @@ export default function ProductShow({
                                     type="button"
                                     disabled={soldOut || busy || own}
                                     onClick={() => send('checkout')}
-                                    className="h-12 flex-1 rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E] shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                                    className="h-12 shrink-0 rounded-full bg-[#22C55E] sm:flex-1 text-sm font-bold text-[#0D3B2E] shadow-[0_10px_25px_rgba(209,240,71,0.25)] transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
                                 >
                                     Continue to payment
                                 </button>
