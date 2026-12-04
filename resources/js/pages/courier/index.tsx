@@ -2,7 +2,7 @@ import { confirmAsk } from '@/lib/ask';
 import { PhotoView } from '@/components/photo-view';
 import AppLayout from '@/layouts/app-layout';
 import { Head, useForm } from '@inertiajs/react';
-import { MapPin, Navigation, Phone, Store } from 'lucide-react';
+import { Camera, MapPin, Navigation, Phone, Store, X } from 'lucide-react';
 
 type Delivery = {
     id: number;
@@ -89,10 +89,23 @@ function Card({ d }: { d: Delivery }) {
                     placeholder="e.g. Received by the buyer"
                     className="h-11 w-full rounded-xl border bg-white px-3 text-base sm:text-sm dark:bg-neutral-800"
                 />
-                <label className="block text-sm font-semibold">
+                <p className="text-sm font-semibold">
                     Proof of delivery photo <span className="font-normal text-muted-foreground">(optional, up to 4 MB)</span>
-                    <input type="file" accept="image/*" capture="environment" onChange={(e) => done.setData('photo', e.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm font-normal" />
-                </label>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-[#22C55E]">
+                        <Camera className="h-4 w-4" aria-hidden="true" /> {done.data.photo ? 'Retake photo' : 'Take or upload photo'}
+                        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { done.setData('photo', e.target.files?.[0] ?? null); e.target.value = ''; }} />
+                    </label>
+                    {done.data.photo && (
+                        <span className="fl-chip !h-8 max-w-full min-w-0">
+                            <span className="truncate">{done.data.photo.name}</span>
+                            <button type="button" onClick={() => done.setData('photo', null)} aria-label="Remove photo">
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                        </span>
+                    )}
+                </div>
                 {done.errors.photo && <p className="text-red-600">{done.errors.photo}</p>}
                 <button type="submit" disabled={done.processing} className="h-11 w-full rounded-full bg-[#0D3B2E] text-sm font-bold text-[#22C55E] disabled:opacity-50">
                     Mark as delivered
