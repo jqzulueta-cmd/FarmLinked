@@ -39,7 +39,18 @@ class AdminController extends Controller
                 'unpaid'   => (float) Payout::whereIn('status', ['released', 'collected', 'commission_due'])->sum('gross'),
                 'reviews'  => $this->has('platform_reviews') ? DB::table('platform_reviews')->where('is_hidden', false)->count() : 0,
                 'rating'   => $this->has('platform_reviews') ? round((float) DB::table('platform_reviews')->where('is_hidden', false)->avg('rating'), 1) : 0,
+                'new_users' => User::where('role', '!=', 'admin')->where('created_at', '>=', now()->startOfMonth())->count(),
             ],
+            // one list of what is waiting on an admin, newest first
+            'attention' => collect()
+                ->concat(\App\Models\SellerApplication::with('user:id,name')->where('status', 'pending')->latest()->take(5)->get()
+                    ->map(fn ($a) => ['who' => $a->user?->name ?? $a->full_name, 'what' => 'Seller application', 'at' => $a->created_at, 'status' => 'Pending', 'tone' => 'amber', 'href' => '/admin/seller-applications']))
+                ->concat(\App\Models\Dispute::whereIn('status', ['open', 'escalated'])->latest()->take(5)->get()
+                    ->map(fn ($d) => ['who' => 'Order FL-' . str_pad($d->order_id, 5, '0', STR_PAD_LEFT), 'what' => 'Dispute: ' . (\App\Models\Dispute::REASONS[$d->reason] ?? $d->reason), 'at' => $d->created_at, 'status' => ucfirst($d->status), 'tone' => 'red', 'href' => '/admin/disputes']))
+                ->concat(\App\Models\Report::with('user:id,name')->where('status', 'open')->latest()->take(5)->get()
+                    ->map(fn ($r) => ['who' => $r->user?->name ?? 'A listing', 'what' => 'Report: ' . (\App\Models\Report::REASONS[$r->reason] ?? $r->reason), 'at' => $r->created_at, 'status' => 'Open', 'tone' => 'red', 'href' => '/admin/reports']))
+                ->sortByDesc('at')->take(6)->values()
+                ->map(fn ($x) => ['at' => $x['at']->diffForHumans()] + $x),
             // last 6 months: sales that count (paid online or cash) and FarmLinked's commission from them
             'months' => (function () {
                 $rows = Payout::whereIn('status', ['released', 'collected', 'commission_due'])->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
@@ -56,13 +67,6 @@ class AdminController extends Controller
                     ];
                 })->values();
             })(),
-            'recentUsers' => User::where('role', '!=', 'admin')->latest()->take(6)
-                ->get(['id', 'name', 'email', 'role', 'seller_status', 'created_at', 'suspended_at']),
-            'recentLogins' => $this->has('login_activities')
-                ? DB::table('login_activities')->leftJoin('users', 'users.id', '=', 'login_activities.user_id')
-                    ->latest('login_activities.created_at')->take(5)
-                    ->get(['users.name', 'login_activities.note', 'login_activities.status', 'login_activities.created_at'])
-                : [],
         ]);
     }
 

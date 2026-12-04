@@ -1,19 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import { BarChart3, Clock, Download, LogIn, ShoppingCart, Sprout, Star, Users, Wallet } from 'lucide-react';
-import { Avatar, Badge, Card, Page, Stat, btnGhost, btnPrimary, date, peso } from '@/components/admin-ui';
+import { BarChart3, Clock, Download, Users, Wallet } from 'lucide-react';
+import { Badge, Card, Page, Stat, btnGhost, peso } from '@/components/admin-ui';
 
 type S = Record<string, number>;
-
-const Bar = ({ label, value, text }: { label: string; value: number; text: string }) => (
-  <div>
-    <div className="mb-1 flex justify-between gap-2 text-xs text-[#5A6B62]"><span>{label}</span><span>{text}</span></div>
-    <div className="h-2.5 rounded-full bg-black/10 dark:bg-white/10">
-      <div className="h-2.5 rounded-full bg-[#22C55E] transition-[width] duration-700" style={{ width: `${Math.min(100, value)}%` }} />
-    </div>
-  </div>
-);
-
 type Month = { label: string; sales: number; commission: number };
+type Item = { who: string; what: string; at: string; status: string; tone: 'amber' | 'red'; href: string };
 
 // plain links: the browser downloads the CSV (an Inertia visit would try to render it)
 const exports = [
@@ -22,12 +13,20 @@ const exports = [
   { what: 'users', label: 'Users' },
 ];
 
-export default function Dashboard({ stats, months, recentUsers, recentLogins }: {
-  stats: S; months: Month[]; recentUsers: any[]; recentLogins: any[];
-}) {
+const whole = (n: number) => '₱' + Math.round(n).toLocaleString('en-PH');
+const short = (n: number) => (n >= 1000 ? '₱' + Math.round(n / 1000) + 'k' : whole(n));
+
+// "+12% vs last month" from the last two chart months; nothing when last month had no sales
+function trend(now: number, before: number) {
+  if (!now && before) return 'Nothing yet this month';
+  if (!before) return undefined;
+  const pct = Math.round(((now - before) / before) * 100);
+  return `${pct >= 0 ? '+' : ''}${pct}% vs last month`;
+}
+
+export default function Dashboard({ stats, months, attention }: { stats: S; months: Month[]; attention: Item[] }) {
   const top = Math.max(...months.map((m) => m.sales), 1);
-  const total = stats.users || 1;
-  const decided = stats.farmers + stats.rejected || 1;
+  const [prev, cur] = [months[months.length - 2], months[months.length - 1]];
 
   return (
     <>
@@ -42,81 +41,84 @@ export default function Dashboard({ stats, months, recentUsers, recentLogins }: 
         </div>
       }>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Stat delay={0} label="Total users" icon={Users} value={stats.users} />
-          <Stat delay={60} label="Buyers" icon={ShoppingCart} value={stats.buyers} />
-          <Stat delay={120} label="Approved farmers" icon={Sprout} value={stats.farmers} />
-          <Stat delay={180} label="Pending approvals" icon={Clock} value={stats.pending} accent={stats.pending > 0} hint="Needs your review" />
-          <Stat delay={240} label="Logins today" icon={LogIn} value={stats.logins} hint={`${stats.failed} failed`} />
-          <Stat delay={300} label="Profit earned (5%)" icon={Wallet} value={peso(stats.revenue)} />
-          <Stat delay={360} label="Sales volume" icon={BarChart3} value={peso(stats.unpaid)} />
-          <Stat delay={420} label="Avg. rating" icon={Star} value={`${stats.rating} ★`} hint={`${stats.reviews} reviews`} />
+          <Stat delay={0} label="Sales volume" icon={BarChart3} value={peso(stats.unpaid)} hint={trend(cur?.sales ?? 0, prev?.sales ?? 0) ?? 'All time'} />
+          <Stat delay={60} label="Commission earned (5%)" icon={Wallet} value={peso(stats.revenue)} hint={trend(cur?.commission ?? 0, prev?.commission ?? 0) ?? 'All time'} />
+          <Link href="/admin/seller-applications" className="contents">
+            <Stat delay={120} label="Pending approvals" icon={Clock} value={stats.pending} accent={stats.pending > 0} hint={stats.pending > 0 ? 'Review now' : 'All reviewed'} />
+          </Link>
+          <Stat delay={180} label="Users" icon={Users} value={stats.users.toLocaleString()} hint={`+${stats.new_users} this month`} />
         </div>
+
+        <dl className="flex flex-wrap gap-x-6 gap-y-1 px-1 text-sm text-[#5A6B62]">
+          {[
+            ['Buyers', stats.buyers.toLocaleString()],
+            ['Farmers', stats.farmers.toLocaleString()],
+            ['Logins today', stats.logins.toLocaleString()],
+            ['Failed logins', stats.failed.toLocaleString()],
+            ['Rating', stats.reviews ? `${stats.rating} ★ (${stats.reviews})` : 'No reviews'],
+          ].map(([k, v]) => (
+            <div key={k} className="flex gap-1.5">
+              <dt>{k}</dt>
+              <dd className={`font-semibold ${k === 'Failed logins' && stats.failed > 0 ? 'text-red-700 dark:text-red-300' : 'text-[#151D19]'}`}>{v}</dd>
+            </div>
+          ))}
+        </dl>
 
         <Card className="p-5">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold text-[#151D19]">Sales, last 6 months</h2>
-            <p className="text-xs text-[#5A6B62]">Bar = sales · green figure = FarmLinked commission</p>
+            <h2 className="font-semibold text-[#151D19]">Sales and commission, last 6 months</h2>
+            <p className="flex items-center gap-3 text-xs text-[#5A6B62]">
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#22C55E]/40" />Sales</span>
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#15803D]" />Commission</span>
+            </p>
           </div>
-          <div className="flex h-44 items-end gap-2 sm:gap-4" role="img" aria-label={months.map((m) => `${m.label}: sales ${peso(m.sales)}, commission ${peso(m.commission)}`).join('; ')}>
-            {months.map((m) => (
-              <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-[10px] font-semibold text-[#16A34A] dark:text-[#4ADE80]">{m.commission > 0 ? peso(m.commission).replace('.00', '') : ''}</span>
-                <span className="text-[10px] text-[#5A6B62]">{m.sales > 0 ? peso(m.sales).replace('.00', '') : ''}</span>
-                <div className="w-full max-w-16 rounded-t-lg bg-[#22C55E]" style={{ height: `${Math.max((m.sales / top) * 100, m.sales > 0 ? 4 : 1)}%`, opacity: m.sales > 0 ? 1 : 0.25 }} />
-                <span className="text-xs text-[#151D19]">{m.label}</span>
-              </div>
-            ))}
+          <div className="flex gap-3">
+            <div className="flex h-44 flex-col justify-between pb-5 text-right text-[10px] text-[#5A6B62]">
+              <span>{short(top)}</span><span>{short(top / 2)}</span><span>₱0</span>
+            </div>
+            <div className="flex h-44 flex-1 items-end gap-2 sm:gap-4" role="img" aria-label={months.map((m) => `${m.label}: sales ${whole(m.sales)}, commission ${whole(m.commission)}`).join('; ')}>
+              {months.map((m) => (
+                <div key={m.label} className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1">
+                  <span className="pointer-events-none absolute -top-2 z-10 whitespace-nowrap rounded-md bg-[#0D3B2E] px-2 py-1 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    {whole(m.sales)} · fee {whole(m.commission)}
+                  </span>
+                  <div className="flex w-full max-w-16 flex-col justify-end overflow-hidden rounded-t-lg" style={{ height: `${Math.max((m.sales / top) * 100, m.sales > 0 ? 4 : 1)}%` }}>
+                    <div className="flex-1 bg-[#22C55E]/40" />
+                    <div className="bg-[#15803D]" style={{ height: `${m.sales > 0 ? Math.max((m.commission / m.sales) * 100, m.commission > 0 ? 6 : 0) : 0}%` }} />
+                  </div>
+                  <span className="text-xs text-[#151D19]">{m.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </Card>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <Card className="space-y-5 p-5">
-            <h2 className="font-semibold text-[#151D19]">Progress</h2>
-            <Bar label="Farmers vs all users" value={(stats.farmers / total) * 100} text={`${stats.farmers} of ${total}`} />
-            <Bar label="Seller applications approved" value={(stats.farmers / decided) * 100} text={`${stats.farmers} of ${decided}`} />
-            <Link href="/admin/seller-applications" className={`${btnPrimary} w-full`}>
-              Review {stats.pending} pending
-            </Link>
-          </Card>
-
-          <Card className="p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold text-[#151D19]">Newest users</h2>
-              <Link href="/admin/users" className="text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#4ADE80]">View all</Link>
+        <Card className="p-5">
+          <h2 className="mb-3 font-semibold text-[#151D19]">Needs attention</h2>
+          {attention.length === 0 ? (
+            <p className="py-6 text-center text-sm text-[#5A6B62]">Nothing waiting. Applications, disputes and reports show up here.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[32rem] text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-[#5A6B62]">
+                    <th className="pb-2 font-medium">Who</th><th className="pb-2 font-medium">What</th><th className="pb-2 font-medium">When</th><th className="pb-2 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {attention.map((a, i) => (
+                    <tr key={i} className="border-t border-[#E2E8DF] dark:border-white/10">
+                      <td className="py-2.5 pr-3 font-medium text-[#151D19]"><Link href={a.href} className="hover:underline">{a.who}</Link></td>
+                      <td className="py-2.5 pr-3 text-[#151D19]">{a.what}</td>
+                      <td className="py-2.5 pr-3 text-[#5A6B62]">{a.at}</td>
+                      <td className="py-2.5 text-right"><Badge tone={a.tone}>{a.status}</Badge></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <ul className="space-y-3">
-              {recentUsers.length === 0 && <li className="text-sm text-[#5A6B62]">No users yet.</li>}
-              {recentUsers.map((u) => (
-                <li key={u.id} className="flex items-center gap-3">
-                  <Avatar name={u.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#151D19]">{u.name}</p>
-                    <p className="text-xs text-[#5A6B62]">{date(u.created_at)}</p>
-                  </div>
-                  <Badge tone={u.seller_status === 'approved' ? 'green' : u.seller_status === 'pending' ? 'amber' : 'blue'}>
-                    {u.role === 'courier' ? 'courier' : u.seller_status === 'approved' ? 'farmer' : u.seller_status === 'pending' ? 'pending' : 'buyer'}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card className="p-5 md:col-span-2 lg:col-span-1">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold text-[#151D19]">Recent logins</h2>
-              <Link href="/admin/login-activity" className="text-xs font-semibold text-[#0D3B2E] hover:underline dark:text-[#4ADE80]">View all</Link>
-            </div>
-            <ul className="space-y-3">
-              {recentLogins.length === 0 && <li className="text-sm text-[#5A6B62]">No activity yet.</li>}
-              {recentLogins.map((l, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-[#151D19]">{l.status === 'deleted' ? l.note : (l.name ?? 'Unknown')}</span>
-                  <Badge tone={l.status === 'failed' ? 'red' : l.status === 'deleted' ? 'amber' : 'green'}>{l.status}</Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
+          )}
+        </Card>
       </Page>
     </>
   );

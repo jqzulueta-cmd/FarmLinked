@@ -48,15 +48,40 @@ class FarmerController extends Controller
     public function dashboard(Request $request): Response
     {
         $this->farmer($request);
-        $mine = Product::where('user_id', $request->user()->id);
+        $me = $request->user();
+        $mine = Product::where('user_id', $me->id);
+
+        // new orders waiting for the seller to accept or reject (same rule FarmerOrderController::reject allows)
+        $waiting = \App\Models\Payout::with(['order.user:id,name', 'order.items'])->where('seller_id', $me->id)
+            ->where('fulfillment_status', 'pending')->whereIn('status', ['holding', 'released', 'commission_due'])->oldest();
+
+        // net earned per month, counted the same way as the Earnings page
+        $sold = \App\Models\Payout::where('seller_id', $me->id)->whereIn('status', ['released', 'commission_due', 'collected'])
+            ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())->get(['gross', 'commission', 'created_at']);
+        $months = collect(range(5, 0))->map(fn ($ago) => [
+            'label' => now()->subMonths($ago)->format('M'),
+            'net' => round((float) $sold->filter(fn ($p) => $p->created_at->isSameMonth(now()->subMonths($ago)))->sum(fn ($p) => $p->gross - $p->commission), 2),
+        ])->values();
 
         return Inertia::render('farmer/dashboard', [
             'stats' => [
                 'products' => (clone $mine)->count(),
                 'active' => (clone $mine)->where('status', 'active')->count(),
-                'stock' => (float) (clone $mine)->sum('stock'),
+                'low' => (clone $mine)->get()->filter(fn ($p) => $p->isLowOnStock())->count(),
+                'waiting' => (clone $waiting)->count(),
+                'oldest' => (clone $waiting)->first()?->created_at->diffForHumans(),
             ],
-            'recent' => (clone $mine)->latest()->limit(5)->get()->map(fn ($p) => $this->row($p)),
+            'months' => $months,
+            'waiting' => $waiting->limit(5)->get()->map(fn ($p) => [
+                'id' => $p->id,
+                'number' => 'FL-' . str_pad($p->order_id, 5, '0', STR_PAD_LEFT),
+                'buyer' => $p->order->user?->name,
+                'items' => $p->order->items->where('seller_id', $me->id)->map(fn ($i) => "{$i->name} {$i->quantity} {$i->unit}")->join(', '),
+                'fulfillment' => $p->order->fulfillment,
+                'gross' => (float) $p->gross,
+                'placed' => $p->created_at->diffForHumans(),
+            ]),
+            'recent' => (clone $mine)->latest()->limit(5)->get()->map(fn ($p) => $this->row($p) + ['harvest_past' => $p->harvest_date?->isPast() ?? false]),
             'deliveryRules' => \App\Support\Delivery::rules($request->user()),
             'pickup' => ['address' => $request->user()->pickup_address, 'note' => $request->user()->pickup_note, 'lat' => $request->user()->pickup_lat, 'lng' => $request->user()->pickup_lng],
         ]);

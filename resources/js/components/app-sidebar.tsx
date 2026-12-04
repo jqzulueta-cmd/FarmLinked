@@ -1,5 +1,5 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Logo, { LogoMark } from '@/components/logo';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -11,12 +11,12 @@ import {
     ChevronUp,
     ClipboardList,
     FileText,
+    Flag,
     History,
     Home,
     LayoutGrid,
     LogOut,
     MessageSquare,
-    Flag,
     Package,
     PlusCircle,
     RotateCcw,
@@ -49,23 +49,50 @@ type NavItem = {
 /* FarmLinked sidebar: charcoal-green panel with a #22C55E active item, the same in light and dark mode. Variables are set on the root so the inset wrapper, the
    desktop sidebar and the mobile sheet all pick them up. */
 const sidebarTheme = `
-    html:root, html.dark {
-        --sidebar: #0f1e17;
-        --sidebar-foreground: #FFFFFF;
+    html:root {
+        --sidebar: #ffffff;
+        --sidebar-foreground: #0D3B2E;
         --sidebar-primary: #22C55E;
         --sidebar-primary-foreground: #052e16;
+        --sidebar-accent: rgba(13,59,46,0.06);
+        --sidebar-accent-foreground: #0D3B2E;
+        --sidebar-border: #E2E8DF;
+        --sidebar-ring: #22C55E;
+        --sb-bg: #ffffff;
+        --sb-fg: #0D3B2E;
+        --sb-text: rgba(13,59,46,0.78);
+        --sb-icon: rgba(13,59,46,0.55);
+        --sb-hover: rgba(13,59,46,0.06);
+        --sb-hover-icon: #16A34A;
+        --sb-card: rgba(13,59,46,0.04);
+        --sb-card-hover: rgba(13,59,46,0.08);
+        --sb-line: #E2E8DF;
+        --sb-scroll: rgba(13,59,46,0.25);
+    }
+    html.dark {
+        --sidebar: #0f1e17;
+        --sidebar-foreground: #FFFFFF;
         --sidebar-accent: rgba(255,255,255,0.08);
         --sidebar-accent-foreground: #FFFFFF;
         --sidebar-border: rgba(255,255,255,0.10);
-        --sidebar-ring: #22C55E;
+        --sb-bg: linear-gradient(180deg, #102219 0%, #0d1b14 60%, #0b1712 100%);
+        --sb-fg: #ffffff;
+        --sb-text: rgba(255,255,255,0.78);
+        --sb-icon: rgba(255,255,255,0.6);
+        --sb-hover: rgba(255,255,255,0.09);
+        --sb-hover-icon: #4ADE80;
+        --sb-card: rgba(255,255,255,0.08);
+        --sb-card-hover: rgba(255,255,255,0.14);
+        --sb-line: #263a30;
+        --sb-scroll: rgba(255,255,255,0.25);
     }
 
     [data-sidebar="sidebar"] {
         overflow: hidden;
-        background: linear-gradient(180deg, #102219 0%, #0d1b14 60%, #0b1712 100%);
-        border-right: 1px solid #263a30;
+        background: var(--sb-bg);
+        border-right: 1px solid var(--sb-line);
         font-family: 'Manrope', system-ui, sans-serif;
-        color: #fff;
+        color: var(--sb-fg);
     }
     /* anchors the decorations; the phone slide-out panel must keep its own fixed position */
     [data-sidebar="sidebar"]:not([data-mobile="true"]) {
@@ -75,7 +102,7 @@ const sidebarTheme = `
     /* slim scrollbar so it is clear the list scrolls on very short screens */
     [data-sidebar="content"] {
         scrollbar-width: thin;
-        scrollbar-color: rgba(255,255,255,0.25) transparent;
+        scrollbar-color: var(--sb-scroll) transparent;
     }
 
     /* nav buttons */
@@ -87,21 +114,21 @@ const sidebarTheme = `
         font-size: 0.88rem;
         font-weight: 600;
         letter-spacing: -0.005em;
-        color: rgba(255,255,255,0.78);
+        color: var(--sb-text);
         transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
     }
     [data-sidebar="menu-button"] > svg:first-child {
         width: 1.15rem;
         height: 1.15rem;
-        color: rgba(255,255,255,0.6);
+        color: var(--sb-icon);
         transition: color 0.18s ease;
     }
     [data-sidebar="menu-button"]:hover {
-        background: rgba(255,255,255,0.09);
-        color: #fff;
+        background: var(--sb-hover);
+        color: var(--sb-fg);
         transform: translateX(2px);
     }
-    [data-sidebar="menu-button"]:hover > svg:first-child { color: #4ADE80; }
+    [data-sidebar="menu-button"]:hover > svg:first-child { color: var(--sb-hover-icon); }
 
     [data-sidebar="menu-button"][data-active="true"],
     [data-sidebar="menu-button"][data-active="true"]:hover {
@@ -118,19 +145,19 @@ const sidebarTheme = `
         min-height: 3.4rem;
         padding: 0.65rem 0.75rem;
         border-radius: 1rem;
-        background: rgba(255,255,255,0.08);
+        background: var(--sb-card);
         border: 1px solid rgba(34,197,94,0.35);
-        color: #fff;
+        color: var(--sb-fg);
     }
     [data-sidebar="menu-button"].fl-switch:hover {
-        background: rgba(255,255,255,0.14);
+        background: var(--sb-card-hover);
         border-color: rgba(34,197,94,0.7);
         transform: none;
     }
     [data-sidebar="menu-button"].fl-switch[data-active="true"],
     [data-sidebar="menu-button"].fl-switch[data-active="true"]:hover {
-        background: rgba(255,255,255,0.14);
-        color: #fff;
+        background: var(--sb-card-hover);
+        color: var(--sb-fg);
         box-shadow: none;
     }
 
@@ -138,13 +165,13 @@ const sidebarTheme = `
     [data-sidebar="menu-button"].fl-profile {
         height: 3.4rem;
         padding-inline: 0.6rem 0.9rem;
-        background: rgba(255,255,255,0.10);
-        border: 1px solid rgba(255,255,255,0.10);
+        background: var(--sb-card);
+        border: 1px solid var(--sb-line);
         backdrop-filter: blur(8px);
-        color: #fff;
+        color: var(--sb-fg);
     }
     [data-sidebar="menu-button"].fl-profile:hover {
-        background: rgba(255,255,255,0.16);
+        background: var(--sb-card-hover);
         transform: none;
     }
 
@@ -282,11 +309,14 @@ export function AppSidebar() {
         <>
             <style>{sidebarTheme}</style>
 
-            <Sidebar collapsible="icon" variant="inset">
+            <Sidebar collapsible="icon" variant="sidebar">
                 {/* decoration: lime glow + layered meadow waves (same as login page) */}
-                <div className="pointer-events-none absolute -top-20 -left-16 h-56 w-56 rounded-full bg-[#22C55E]/20 blur-3xl" aria-hidden="true" />
+                <div
+                    className="pointer-events-none absolute -top-20 -left-16 hidden h-56 w-56 rounded-full bg-[#22C55E]/20 blur-3xl dark:block"
+                    aria-hidden="true"
+                />
                 <svg
-                    className="pointer-events-none absolute right-0 bottom-0 left-0 h-44 w-full"
+                    className="pointer-events-none absolute right-0 bottom-0 left-0 hidden h-44 w-full dark:block"
                     viewBox="0 0 300 180"
                     preserveAspectRatio="none"
                     aria-hidden="true"
@@ -298,12 +328,16 @@ export function AppSidebar() {
 
                 {/* brand */}
                 <SidebarHeader className="relative z-10 px-4 pt-5 pb-3 group-data-[collapsible=icon]:px-2">
-                    <Link href={homeHref} className="flex flex-col items-start gap-3 group-data-[collapsible=icon]:items-center" aria-label="FarmLinked">
+                    <Link
+                        href={homeHref}
+                        className="flex flex-col items-start gap-3 group-data-[collapsible=icon]:items-center"
+                        aria-label="FarmLinked"
+                    >
                         <LogoMark className="hidden h-9 w-11 group-data-[collapsible=icon]:block" />
-                        <Logo tone="light" className="group-data-[collapsible=icon]:hidden" />
+                        <Logo className="group-data-[collapsible=icon]:hidden" />
                         {/* role badge */}
                         <span
-                            className="flex items-center gap-2 rounded-full bg-[#22C55E]/15 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#22C55E] uppercase group-data-[collapsible=icon]:hidden"
+                            className="flex items-center gap-2 rounded-full bg-[#22C55E]/15 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#15803D] uppercase group-data-[collapsible=icon]:hidden dark:text-[#22C55E]"
                             style={{ fontFamily: MONO }}
                         >
                             <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
@@ -323,12 +357,15 @@ export function AppSidebar() {
                                     {showSection && (
                                         <li className={index === 0 ? 'list-none pt-0' : 'list-none pt-3'}>
                                             <span
-                                                className="block px-3.5 pb-1 text-[10.5px] font-medium tracking-[0.16em] text-white/60 uppercase group-data-[collapsible=icon]:hidden"
+                                                className="block px-3.5 pb-1 text-[10.5px] font-medium tracking-[0.16em] text-[#0D3B2E]/55 uppercase group-data-[collapsible=icon]:hidden dark:text-white/60"
                                                 style={{ fontFamily: MONO }}
                                             >
                                                 {item.section}
                                             </span>
-                                            <span className="mx-2 my-1 hidden h-px bg-white/15 group-data-[collapsible=icon]:block" aria-hidden="true" />
+                                            <span
+                                                className="mx-2 my-1 hidden h-px bg-[#0D3B2E]/15 group-data-[collapsible=icon]:block dark:bg-white/15"
+                                                aria-hidden="true"
+                                            />
                                         </li>
                                     )}
                                     <SidebarMenuItem>
@@ -370,7 +407,11 @@ export function AppSidebar() {
                                         </span>
                                         <span className="flex min-w-0 flex-col text-left group-data-[collapsible=icon]:hidden">
                                             <span className="truncate text-sm leading-tight font-bold">{switchItem.title}</span>
-                                            {switchItem.hint && <span className="truncate text-[11.5px] font-medium text-white/65">{switchItem.hint}</span>}
+                                            {switchItem.hint && (
+                                                <span className="truncate text-[11.5px] font-medium text-[#0D3B2E]/65 dark:text-white/65">
+                                                    {switchItem.hint}
+                                                </span>
+                                            )}
                                         </span>
                                         <ChevronRight className="ml-auto !h-4 !w-4 shrink-0 text-[#22C55E] group-data-[collapsible=icon]:hidden" />
                                     </Link>
@@ -383,13 +424,21 @@ export function AppSidebar() {
                                 <DropdownMenuTrigger asChild>
                                     <SidebarMenuButton tooltip="Profile" className="fl-profile group">
                                         <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E]">
-                                            {props.auth?.user?.avatar ? <img src={props.auth.user.avatar} alt="" className="h-full w-full object-cover" /> : initial}
+                                            {props.auth?.user?.avatar ? (
+                                                <img src={props.auth.user.avatar} alt="" className="h-full w-full object-cover" />
+                                            ) : (
+                                                initial
+                                            )}
                                         </span>
                                         <span className="font-semibold group-data-[collapsible=icon]:hidden">Profile</span>
-                                        <ChevronUp className="ml-auto !h-4 !w-4 text-white/70 transition-transform group-data-[state=closed]:rotate-180 group-data-[collapsible=icon]:hidden" />
+                                        <ChevronUp className="ml-auto !h-4 !w-4 text-[#0D3B2E]/60 transition-transform group-data-[collapsible=icon]:hidden group-data-[state=closed]:rotate-180 dark:text-white/70" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent side="top" align="start" className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl">
+                                <DropdownMenuContent
+                                    side="top"
+                                    align="start"
+                                    className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl"
+                                >
                                     <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#22C55E]/50 focus:text-[#0D3B2E]">
                                         <Link href="/settings/profile" className="flex w-full items-center gap-2">
                                             <Settings className="h-4 w-4" />
