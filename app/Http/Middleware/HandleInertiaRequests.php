@@ -130,8 +130,8 @@ class HandleInertiaRequests extends Middleware
         // Courier: deliveries handed to them that are not dropped off yet
         $deliveries = $user?->role !== 'courier' ? collect() : \App\Models\Payout::where('courier_id', $me)->where('fulfillment_status', 'shipped')->whereNull('delivered_at')->whereNull('received_at')->where('status', '!=', 'refunded')->latest('shipped_at')->limit(5)->get()
             ->map(fn ($p) => ['text' => 'New delivery FL-' . str_pad($p->order_id, 5, '0', STR_PAD_LEFT) . ': pick it up at the farm'
-                // only the seller's own courier is told a pre-order came early (same 7-day shortcut as the buyer's note)
-                . ($user->courier_seller_id === $p->seller_id && ($h = $p->waitingForHarvest()) ? ". Pre-order harvested early (planned for {$h})" : ''),
+                // pre-order came early (same 7-day shortcut as the buyer's note)
+                . (($h = $p->waitingForHarvest()) ?". Pre-order harvested early (planned for {$h})" : ''),
                 'href' => '/courier', 'at' => (string) $p->shipped_at, 'category' => 'deliveries']);
 
         // Admin: new accounts and open user/listing reports. Everyone: warnings the admin sent them.

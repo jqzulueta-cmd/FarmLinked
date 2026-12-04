@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payout;
-use App\Models\User;
 use App\Support\Billing;
 use App\Support\Refunds;
 use Illuminate\Http\Request;
@@ -190,8 +189,8 @@ class FarmerOrderController extends Controller
                 ? 'Your order {num} is ready for pickup at the seller\'s meet-up point. Confirm in FarmLinked once you have it.'
                 : 'Your order {num} is on the way. Confirm in FarmLinked once you receive it.') . $note);
 
-        // the seller's own (private) courier hears about an early pre-order so it is not mistaken for a later delivery
-        if ($early && $courier && User::whereKey($courier)->value('courier_seller_id') === $payout->seller_id) {
+        // the courier (private or shared) hears about an early pre-order so it is not mistaken for a later delivery
+        if ($early && $courier) {
             $num = \App\Support\Notify::number($payout->order_id);
             \App\Support\Notify::send((int) $courier, "Delivery {$num}: pre-order ready early",
                 "Pre-order {$num} was harvested early (planned for {$early}) and is ready now. Pick it up at the farm.", '/courier');

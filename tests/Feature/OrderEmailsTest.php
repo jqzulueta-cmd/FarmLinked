@@ -75,7 +75,7 @@ class OrderEmailsTest extends TestCase
         $this->assertStringContainsString('harvested early', $bell);
     }
 
-    public function test_shared_courier_gets_no_early_email(): void
+    public function test_shared_courier_hears_when_a_pre_order_ships_early(): void
     {
         [, $farmer, $order, $payout] = $this->order();
         $order->items()->first()->product->update(['harvest_date' => now('Asia/Manila')->addDays(3)->toDateString()]);
@@ -84,7 +84,9 @@ class OrderEmailsTest extends TestCase
         $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status");
         $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status", ['courier_id' => $shared->id])->assertRedirect();
 
-        Notification::assertNothingSentTo($shared);
+        Notification::assertSentTo($shared, OrderUpdate::class, fn ($n) => str_contains($n->subject, 'pre-order ready early'));
+        $bell = json_encode($this->actingAs($shared)->get('/courier')->viewData('page')['props']['notifications']);
+        $this->assertStringContainsString('harvested early', $bell);
     }
 
     public function test_seller_hears_when_the_buyer_cancels(): void
