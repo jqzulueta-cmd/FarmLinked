@@ -45,7 +45,11 @@ function QtyStepper({ item, onChange }: { item: Item; onChange: (q: number) => v
                     min={1}
                     max={item.max}
                     value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
+                    // whole numbers only, and never above the stock left, even while typing
+                    onChange={(e) => {
+                        const v = e.target.value.replace(/\D/g, '');
+                        setDraft(v && Number(v) > item.max ? String(item.max) : v);
+                    }}
                     onBlur={commit}
                     onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     aria-label={`Quantity of ${item.name}, up to ${item.max}`}
