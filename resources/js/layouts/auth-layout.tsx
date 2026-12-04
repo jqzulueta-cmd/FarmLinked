@@ -88,6 +88,8 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         caret-color: #111111;
                     }
                     .fl-auth [role="checkbox"] { border-radius: 0.35rem; }
+                    /* phones and tablets: the form reads centered, like the heading above it */
+                    @media (max-width: 1023px) { .fl-auth form label { text-align: center; } }
                     .fl-auth a { text-underline-offset: 3px; }
 
                     @keyframes fl-rise {

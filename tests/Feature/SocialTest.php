@@ -60,6 +60,23 @@ class SocialTest extends TestCase
         $this->assertSame(0, DB::table('messages')->whereNull('read_at')->count());
     }
 
+    public function test_chat_list_previews_and_profile_card(): void
+    {
+        $buyer = User::factory()->create(['address' => 'Secret St']);
+        $farmer = User::factory()->create(['role' => 'farmer', 'address' => 'Farm Rd']);
+        $this->actingAs($buyer)->post('/messages', ['to' => $farmer->id, 'body' => 'Do you have mangoes?']);
+
+        // the buyer sees the farmer's public card with ratings and place
+        $this->actingAs($buyer)->get('/messages')->assertInertia(fn ($page) => $page
+            ->where('threads.0.last', 'You: Do you have mangoes?')
+            ->where('profile.role', 'farmer')->where('profile.place', 'Farm Rd')->where('profile.rating', null)->where('profile.products', 0));
+
+        // the farmer sees only the buyer's role and join date, never their address
+        $this->actingAs($farmer)->get('/messages')->assertInertia(fn ($page) => $page
+            ->where('threads.0.last', 'Do you have mangoes?')
+            ->where('profile.role', 'buyer')->missing('profile.place')->missing('profile.rating'));
+    }
+
     public function test_wishlist_follow_and_pages(): void
     {
         $buyer = User::factory()->create();

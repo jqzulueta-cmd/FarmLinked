@@ -74,13 +74,13 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         />
                         <InputError message={errors.password} />
                         {canResetPassword && (
-                            <TextLink href={route('password.request')} className="mt-1 ml-auto text-sm" tabIndex={5}>
+                            <TextLink href={route('password.request')} className="mt-1 ml-auto text-sm max-lg:mr-auto" tabIndex={5}>
                                 Forgot password?
                             </TextLink>
                         )}
                     </div>
 
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center justify-center space-x-3 lg:justify-start">
                         <Checkbox id="remember" name="remember" tabIndex={3} checked={data.remember} onCheckedChange={(v) => setData('remember', v === true)} />
                         <Label htmlFor="remember">Remember me</Label>
                     </div>

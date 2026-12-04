@@ -1,32 +1,54 @@
 import PageHeader from '@/components/page-header';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
-import { Head, router } from '@inertiajs/react';
-import { ImagePlus, X } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { ChevronLeft, ImagePlus, MapPin, Package, Search, SendHorizontal, Star, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const breadcrumbs = [{ title: 'Messages', href: '/messages' }];
 
 type Msg = { id: number; from: 'me' | 'them'; text: string; photo: string | null };
-type Thread = { id: number; name: string; unread: number; messages: Msg[] };
+type Thread = { id: number; name: string; avatar: string | null; last: string | null; at: string | null; unread: number; messages: Msg[] };
+type Profile = { role: string; since: string | null; rating?: number | null; reviews?: number; top?: boolean; place?: string | null; products?: number };
 
-export default function Messages({ threads, active, earlier }: { threads: Thread[]; active: number | null; earlier: number | null }) {
+const ROLE: Record<string, string> = { farmer: 'Farmer', courier: 'Courier', admin: 'FarmLinked admin', buyer: 'Buyer' };
+
+function Face({ name, src, className = 'size-11' }: { name: string; src: string | null; className?: string }) {
+    const initials = useInitials();
+    return (
+        <Avatar className={`${className} shrink-0`}>
+            {src && <AvatarImage src={src} alt="" />}
+            <AvatarFallback className="bg-[#DCFCE7] font-bold text-[#15803D] dark:bg-[#22C55E]/15 dark:text-[#4ADE80]">{initials(name)}</AvatarFallback>
+        </Avatar>
+    );
+}
+
+export default function Messages({ threads, active, earlier, profile }: { threads: Thread[]; active: number | null; earlier: number | null; profile: Profile | null }) {
+    const { url } = usePage();
     const [text, setText] = useState('');
     const [photo, setPhoto] = useState<File | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [query, setQuery] = useState('');
+    const [showProfile, setShowProfile] = useState(false);
+    // phones show one pane at a time: the list, or the chat once one is picked (?with=)
+    const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(url.split('?')[1] ?? '').has('with'));
     const picker = useRef<HTMLInputElement>(null);
     const end = useRef<HTMLDivElement>(null);
     const current = threads.find((t) => t.id === active) ?? threads[0];
+    const shown = threads.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase()));
+    const lastId = current?.messages.at(-1)?.id;
 
     // braces matter: newer browsers return a Promise from scrollIntoView, and React would try to call it as a cleanup and crash
     // follows the newest message, so loading earlier ones does not jump to the bottom
     useEffect(() => {
         end.current?.scrollIntoView({ block: 'nearest' });
-    }, [current?.messages.at(-1)?.id, current?.id]);
+    }, [lastId, current?.id, chatOpen]);
 
     const loadEarlier = () =>
         current && earlier && router.get('/messages', { with: current.id, earlier: earlier + 50 }, { only: ['threads', 'earlier'], preserveScroll: true, preserveState: true });
-
 
     const send = () => {
         if ((!text.trim() && !photo) || !current || busy) return;
@@ -44,46 +66,95 @@ export default function Messages({ threads, active, earlier }: { threads: Thread
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Messages" />
             <div className="flex w-full flex-col gap-4">
-                <PageHeader title="Messages" subtitle="Talk to farmers and buyers about products and orders." />
+                <div className={chatOpen ? 'max-md:hidden' : ''}>
+                    <PageHeader title="Messages" subtitle="Talk to farmers and buyers about products and orders." />
+                </div>
                 {!current ? (
                     <p className="fl-panel p-8 text-center text-sm text-muted-foreground">
                         No messages yet. Open a product and tap “Message farmer” to start a chat.
                     </p>
                 ) : (
-                    <div className="grid min-h-[420px] grid-rows-[auto_1fr] overflow-hidden fl-panel md:grid-cols-[260px_1fr] md:grid-rows-1 dark:bg-neutral-900">
-                        <div className="flex gap-1 overflow-x-auto border-b md:block md:border-r md:border-b-0">
-                            {threads.map((t) => (
-                                <button
-                                    key={t.id}
-                                    onClick={() => router.get('/messages', { with: t.id }, { preserveScroll: true })}
-                                    className={`flex w-full min-w-32 items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold ${current.id === t.id ? 'bg-[#22C55E] text-[#0D3B2E]' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
-                                >
-                                    <span className="truncate">{t.name}</span>
-                                    {t.unread > 0 && <span className="rounded-full bg-red-600 px-2 text-xs text-white">{t.unread}</span>}
-                                </button>
-                            ))}
+                    <div className="grid overflow-hidden fl-panel md:h-[72vh] md:min-h-[460px] md:grid-cols-[300px_1fr] dark:bg-neutral-900">
+                        {/* conversation list */}
+                        <div className={`flex min-h-0 flex-col md:border-r ${chatOpen ? 'max-md:hidden' : ''}`}>
+                            <label className="m-3 flex h-10 items-center gap-2 rounded-full bg-[#F3FCF4] px-4 text-sm text-muted-foreground dark:bg-neutral-800">
+                                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search conversations" className="min-w-0 flex-1 bg-transparent text-foreground outline-none" />
+                            </label>
+                            <ul className="min-h-0 flex-1 overflow-y-auto pb-2">
+                                {shown.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted-foreground">No one by that name.</li>}
+                                {shown.map((t) => {
+                                    const on = t.id === current.id;
+                                    return (
+                                        <li key={t.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => (on ? setChatOpen(true) : router.get('/messages', { with: t.id }, { preserveScroll: true }))}
+                                                aria-current={on ? 'true' : undefined}
+                                                className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${on ? 'md:bg-[#DCFCE7] dark:md:bg-[#22C55E]/15' : ''} hover:bg-[#F3FCF4] dark:hover:bg-neutral-800`}
+                                            >
+                                                <Face name={t.name} src={t.avatar} />
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="flex items-baseline justify-between gap-2">
+                                                        <span className={`truncate text-sm ${t.unread ? 'font-extrabold' : 'font-semibold'}`}>{t.name}</span>
+                                                        {t.at && <span className="shrink-0 text-xs text-muted-foreground">{t.at}</span>}
+                                                    </span>
+                                                    <span className="flex items-center justify-between gap-2">
+                                                        <span className={`truncate text-xs ${t.unread ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{t.last ?? 'New conversation'}</span>
+                                                        {t.unread > 0 && <span className="shrink-0 rounded-full bg-[#22C55E] px-2 text-xs font-bold text-[#0D3B2E]">{t.unread}</span>}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         </div>
-                        <div className="flex max-h-[70vh] flex-col">
-                            <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+
+                        {/* open chat */}
+                        <div className={`flex h-[calc(100dvh-12rem)] min-h-[420px] flex-col md:h-auto md:min-h-0 ${chatOpen ? '' : 'max-md:hidden'}`}>
+                            <div className="flex items-center gap-2 border-b px-2 py-2 md:px-4">
+                                <button type="button" onClick={() => setChatOpen(false)} aria-label="Back to conversations" className="flex size-10 items-center justify-center rounded-full hover:bg-[#F3FCF4] md:hidden dark:hover:bg-neutral-800">
+                                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                                </button>
+                                <button type="button" onClick={() => setShowProfile(true)} disabled={!profile} className="flex min-w-0 items-center gap-3 rounded-full py-1 pr-3 text-left hover:bg-[#F3FCF4] dark:hover:bg-neutral-800">
+                                    <Face name={current.name} src={current.avatar} className="size-10" />
+                                    <span className="min-w-0">
+                                        <span className="block truncate text-sm font-bold">{current.name}</span>
+                                        {profile && <span className="block text-xs text-muted-foreground">{ROLE[profile.role] ?? 'Member'} · View profile</span>}
+                                    </span>
+                                </button>
+                            </div>
+
+                            <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-4">
                                 {earlier !== null && (
                                     <button type="button" onClick={loadEarlier} className="fl-chip mx-auto shrink-0">
                                         Load earlier messages
                                     </button>
                                 )}
                                 {current.messages.length === 0 && <p className="m-auto text-sm text-muted-foreground">Say hello to {current.name}.</p>}
-                                {/* a photo gets a narrow card with a thin frame; its caption wraps under it instead of widening the bubble */}
-                                {current.messages.map((m) => (
-                                    <div key={m.id} className={`shrink-0 rounded-2xl text-sm break-words ${m.photo ? 'w-80 max-w-[85%] p-1' : 'max-w-[75%] px-4 py-2'} ${m.from === 'me' ? 'self-end bg-[#0D3B2E] text-white' : 'self-start bg-neutral-100 text-neutral-900'}`}>
-                                        {m.photo && (
-                                            <a href={m.photo} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-black/20">
-                                                <img src={m.photo} alt="Photo in chat" loading="lazy" onLoad={() => end.current?.scrollIntoView({ block: 'nearest' })} className="max-h-72 w-full object-contain" />
-                                            </a>
-                                        )}
-                                        {m.text && (m.photo ? <p className="px-3 py-2">{m.text}</p> : m.text)}
-                                    </div>
-                                ))}
+                                {current.messages.map((m, i) => {
+                                    const mine = m.from === 'me';
+                                    // their face shows once at the start of each run of their messages
+                                    const face = !mine && current.messages[i - 1]?.from !== 'them';
+                                    return (
+                                        <div key={m.id} className={`flex shrink-0 items-end gap-2 ${mine ? 'justify-end' : ''} ${face && i > 0 ? 'mt-2' : ''}`}>
+                                            {!mine && (face ? <Face name={current.name} src={current.avatar} className="size-7" /> : <span className="w-7 shrink-0" />)}
+                                            {/* a photo gets a narrow card with a thin frame; its caption wraps under it instead of widening the bubble */}
+                                            <div className={`rounded-2xl text-sm break-words ${m.photo ? 'w-72 max-w-[80%] p-1' : 'max-w-[75%] px-4 py-2'} ${mine ? 'rounded-br-md bg-[#0D3B2E] text-white' : 'rounded-bl-md bg-[#EDF6EF] text-[#0D3B2E] dark:bg-neutral-800 dark:text-white'}`}>
+                                                {m.photo && (
+                                                    <a href={m.photo} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-black/20">
+                                                        <img src={m.photo} alt="Photo in chat" loading="lazy" onLoad={() => end.current?.scrollIntoView({ block: 'nearest' })} className="max-h-72 w-full object-contain" />
+                                                    </a>
+                                                )}
+                                                {m.text && (m.photo ? <p className="px-3 py-2">{m.text}</p> : m.text)}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                                 <div ref={end} />
                             </div>
+
                             {(photo || error) && (
                                 <div className="flex items-center gap-2 border-t px-3 pt-2 text-xs">
                                     {photo && (
@@ -97,10 +168,10 @@ export default function Messages({ threads, active, earlier }: { threads: Thread
                                     {error && <span role="alert" className="text-red-600">{error}</span>}
                                 </div>
                             )}
-                            <div className="flex gap-2 border-t p-3">
+                            <div className="flex items-center gap-2 border-t p-3">
                                 <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-                                <button type="button" onClick={() => picker.current?.click()} aria-label="Attach a photo" title="Attach a photo" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border hover:bg-neutral-100 dark:hover:bg-neutral-800">
-                                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                                <button type="button" onClick={() => picker.current?.click()} aria-label="Attach a photo" title="Attach a photo" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#15803D] hover:bg-[#F3FCF4] dark:text-[#4ADE80] dark:hover:bg-neutral-800">
+                                    <ImagePlus className="h-5 w-5" aria-hidden="true" />
                                 </button>
                                 <input
                                     value={text}
@@ -109,16 +180,48 @@ export default function Messages({ threads, active, earlier }: { threads: Thread
                                     onKeyDown={(e) => e.key === 'Enter' && send()}
                                     placeholder="Type a message"
                                     aria-label="Message"
-                                    className="min-w-0 flex-1 rounded-full border bg-transparent px-4 py-2 text-sm outline-none focus:border-[#0D3B2E]"
+                                    className="h-10 min-w-0 flex-1 rounded-full bg-[#F3FCF4] px-4 text-sm outline-none focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800"
                                 />
-                                <button onClick={send} disabled={busy} className="rounded-full bg-[#22C55E] px-5 py-2 text-sm font-bold text-[#0D3B2E] disabled:opacity-50">
-                                    Send
+                                <button onClick={send} disabled={busy} aria-label="Send" title="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E] disabled:opacity-50">
+                                    <SendHorizontal className="h-5 w-5" aria-hidden="true" />
                                 </button>
                             </div>
                         </div>
                     </div>
                 )}
             </div>
+
+            {current && profile && (
+                <Dialog open={showProfile} onOpenChange={setShowProfile}>
+                    <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl text-center sm:rounded-3xl">
+                        <div className="flex flex-col items-center gap-3">
+                            <Face name={current.name} src={current.avatar} className="size-20 text-2xl" />
+                            <div>
+                                <DialogTitle className="text-xl">{current.name}</DialogTitle>
+                                <DialogDescription className="mt-1 flex items-center justify-center gap-2">
+                                    {ROLE[profile.role] ?? 'Member'}
+                                    {profile.top && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-neutral-900">Top seller</span>}
+                                </DialogDescription>
+                            </div>
+                        </div>
+                        {profile.rating !== undefined && (
+                            <p className="flex items-center justify-center gap-1.5 text-sm">
+                                <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                {profile.rating !== null ? <><b>{profile.rating}</b> from {profile.reviews} {profile.reviews === 1 ? 'rating' : 'ratings'}</> : 'No ratings yet'}
+                            </p>
+                        )}
+                        <ul className="space-y-2 rounded-2xl bg-[#F3FCF4] p-4 text-left text-sm dark:bg-neutral-800">
+                            {profile.place && (
+                                <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />{profile.place}</li>
+                            )}
+                            {profile.products !== undefined && (
+                                <li className="flex gap-2"><Package className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />{profile.products} {profile.products === 1 ? 'product' : 'products'} on sale</li>
+                            )}
+                            {profile.since && <li className="text-muted-foreground">On FarmLinked since {profile.since}</li>}
+                        </ul>
+                    </DialogContent>
+                </Dialog>
+            )}
         </AppLayout>
     );
 }
