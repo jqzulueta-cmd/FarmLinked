@@ -66,7 +66,8 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         background: #fff;
                         border-color: #0D3B2E;
                     }
-                    .fl-auth form button:not([role="checkbox"]):not(.underline) {
+                    /* not the password eye ([aria-pressed]): it stays a plain icon */
+                    .fl-auth form button:not([role="checkbox"]):not(.underline):not([aria-pressed]) {
                         height: 2.9rem;
                         border-radius: 9999px;
                         font-family: 'DM Mono', ui-monospace, monospace;
@@ -77,7 +78,7 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         transition: transform 0.15s ease, box-shadow 0.15s ease;
                         box-shadow: 0 10px 24px -10px rgba(0,72,57,0.55);
                     }
-                    .fl-auth form button:not([role="checkbox"]):not(.underline):hover {
+                    .fl-auth form button:not([role="checkbox"]):not(.underline):not([aria-pressed]):hover {
                         transform: translateY(-2px);
                     }
                     .fl-auth input:-webkit-autofill,
@@ -188,12 +189,12 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
 
                     <div className="flex flex-1 items-center justify-center px-6 pt-2 pb-12 sm:px-10">
                         <div className="fl-rise fl-rise-2 w-full max-w-sm">
-                            <div className="mb-8 text-center lg:text-left">
+                            <div className="mb-8 text-center">
                                 <h1 className="text-3xl leading-tight font-semibold text-[#111111] sm:text-4xl" style={{ letterSpacing: '-0.035em' }}>
                                     {title}
                                 </h1>
-                                {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 max-lg:mx-auto">{description}</p>}
-                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#22C55E] max-lg:mx-auto" />
+                                {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 mx-auto">{description}</p>}
+                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#22C55E] mx-auto" />
                             </div>
 
                             {children}
