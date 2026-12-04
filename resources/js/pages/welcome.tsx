@@ -198,8 +198,8 @@ const steps = [
 
 type Step = (typeof steps)[number];
 
-// device bezels stay near-black in both themes (dark.css leaves this hex alone)
-const bezel = 'bg-[#0B1A14] dark:ring-1 dark:ring-white/15';
+// device bezels: black glass with a silver aluminium edge, the same in both themes (dark.css leaves these hexes alone)
+const bezel = 'bg-[#0A0A0B] ring-2 ring-[#C9CDD2]';
 const PHONE_TABS = [
     { icon: ShoppingBasket, name: 'Shop' },
     { icon: CalendarDays, name: 'Harvests' },
@@ -220,7 +220,7 @@ function PhoneScreen({ s, i }: { s: Step; i: number }) {
     return (
         <div className={`relative mx-auto w-full max-w-[300px] rounded-[44px] ${bezel} p-2.5 shadow-[0_30px_60px_-20px_rgba(13,59,46,0.5)]`} aria-hidden="true">
             <div className="relative flex min-h-[520px] flex-col overflow-hidden rounded-[36px] bg-[#F3FCF4]">
-                <span className={`absolute top-2.5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-[#0B1A14]`} />
+                <span className={`absolute top-2.5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-[#0A0A0B]`} />
                 <div className="flex items-center gap-2 bg-gradient-to-br from-[#16A34A] to-[#0D3B2E] px-5 pt-12 pb-5 text-white">
                     <span className="text-lg font-bold" style={head}>{s.screen}</span>
                     <span className="ml-auto flex size-7 items-center justify-center rounded-full ring-1 ring-white/40"><Bell className="h-3.5 w-3.5" /></span>
@@ -287,8 +287,8 @@ function LaptopScreen({ active }: { active: number }) {
                 </div>
             </div>
             {/* keyboard deck: a bit wider than the screen, with the thumb notch */}
-            <div className="relative -mx-8 h-4 rounded-t-sm rounded-b-[20px] bg-gradient-to-b from-[#2A3F36] to-[#0B1A14] dark:from-[#3F574C] dark:ring-1 dark:ring-white/15 shadow-[0_18px_30px_-12px_rgba(0,0,0,0.45)]">
-                <span className="absolute top-0 left-1/2 h-1.5 w-24 -translate-x-1/2 rounded-b-lg bg-black/30" />
+            <div className="relative -mx-8 h-4 rounded-t-sm rounded-b-[20px] bg-gradient-to-b from-[#E4E6E9] via-[#C9CDD2] to-[#8E949B] shadow-[0_18px_30px_-12px_rgba(0,0,0,0.45)]">
+                <span className="absolute top-0 left-1/2 h-1.5 w-24 -translate-x-1/2 rounded-b-lg bg-[#A3A9B0]" />
             </div>
         </div>
     );
