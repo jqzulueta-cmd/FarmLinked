@@ -1,6 +1,7 @@
 import LocationMap from '@/components/location-map';
 import Logo from '@/components/logo';
 import { phoneDigits } from '@/lib/limits';
+import type { SharedData } from '@/types';
 import { useForm, usePage } from '@inertiajs/react';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -39,7 +40,7 @@ function Icon({ children }: { children: ReactNode }) {
 
 export default function OnboardingModal() {
     // Info from Laravel: the logged-in user and the "show setup?" flag
-    const { auth, needsOnboarding }: any = usePage().props;
+    const { auth, needsOnboarding } = usePage<SharedData & { needsOnboarding?: boolean }>().props;
 
     // Which step we are on: 1 = name, 2 = phone, 3 = address, 4 = terms
     const [step, setStep] = useState(1);

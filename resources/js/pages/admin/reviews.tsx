@@ -7,7 +7,9 @@ const Stars = ({ n }: { n: number }) => (
   <span className="text-amber-600">{'★'.repeat(n)}<span className="text-black/15">{'★'.repeat(5 - n)}</span></span>
 );
 
-export default function Reviews({ reviews: website, productReviews }: { reviews: any[]; productReviews: any[] }) {
+type Review = { id: number; rating: number; comment: string | null; is_hidden: boolean; created_at: string; reviewer: string | null; product?: string | null; seller?: string | null };
+
+export default function Reviews({ reviews: website, productReviews }: { reviews: Review[]; productReviews: Review[] }) {
   const { url } = usePage();
   const [tab, setTab] = useState<'product' | 'website'>('product');
   // the bell links here with ?tab=website, also while this page is already open

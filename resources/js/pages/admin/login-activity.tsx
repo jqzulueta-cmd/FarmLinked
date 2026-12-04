@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react';
 import { Badge, Page, Stat, Table } from '@/components/admin-ui';
 
-export default function LoginActivity({ logs }: { logs: any[] }) {
+type Log = { id: number; name: string | null; email: string | null; note: string | null; ip_address: string | null; user_agent: string | null; status: string; created_at: string };
+
+export default function LoginActivity({ logs }: { logs: Log[] }) {
   const failed = logs.filter((l) => l.status === 'failed').length;
   const ok = logs.filter((l) => l.status === 'success').length;
   const tone = (s: string) => (s === 'failed' ? 'red' : s === 'deleted' ? 'amber' : 'green');
@@ -22,7 +24,7 @@ export default function LoginActivity({ logs }: { logs: any[] }) {
                 <p className="text-xs text-[#5A6B62]">{l.status === 'deleted' ? 'Deleted their account' : l.email}</p>
               </td>
               <td className="px-5 py-4 text-[#5A6B62]">{l.ip_address}</td>
-              <td className="max-w-[260px] truncate px-5 py-4 text-[#5A6B62]" title={l.user_agent}>{l.user_agent}</td>
+              <td className="max-w-[260px] truncate px-5 py-4 text-[#5A6B62]" title={l.user_agent ?? undefined}>{l.user_agent}</td>
               <td className="px-5 py-4"><Badge tone={tone(l.status)}>{l.status}</Badge></td>
               <td className="px-5 py-4 text-[#5A6B62]">{new Date(l.created_at).toLocaleString('en-PH')}</td>
             </tr>

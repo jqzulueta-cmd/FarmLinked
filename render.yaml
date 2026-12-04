@@ -34,6 +34,9 @@ services:
         value: /etc/ssl/certs/ca-certificates.crt
       - key: SESSION_DRIVER
         value: database
+      # the site is HTTPS-only on Render: never send the session cookie over plain http
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
