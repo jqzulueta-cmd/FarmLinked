@@ -187,6 +187,7 @@
     .fl-input:focus { border-color: #0d3b2e; box-shadow: 0 0 0 2px #22C55E; }
     .dark .fl-title { color: #fff; }
     .dark .fl-panel, .dark .fl-chip, .dark .fl-input { background: var(--fl-d-surface); border-color: var(--fl-d-border); color: var(--fl-d-ink); }
+    .dark .fl-chip[aria-pressed='true'] { border-color: #22c55e; background: #22c55e; color: #052e16; } /* the dark rule above would hide the selected chip */
     /* admin pages pin light panels, except in dark mode */
     html:not(.dark) .fl-light .fl-panel { background: #fff; border-color: #e2e8df; color: #151d19; }
 }
