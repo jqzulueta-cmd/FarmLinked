@@ -670,14 +670,15 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                         {crops.length ? 'Live listings from verified farmers. Reserve yours before it sells out.' : 'Examples of how a crop looks before harvest. Real listings appear here once verified farmers post them.'}
                                     </p>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter crops">
+                                {/* phones: one swipeable row instead of chips wrapping onto three lines */}
+                                <div className="-mx-6 flex items-center gap-2 overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:justify-end md:overflow-visible md:px-0" role="group" aria-label="Filter crops">
                                     {cats.map((c) => (
                                         <button
                                             key={c}
                                             type="button"
                                             aria-pressed={filter === c}
                                             onClick={() => setFilter(c)}
-                                            className={`rounded-full px-4 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-colors ${filter === c ? 'bg-[#00241A] text-white' : 'bg-[#E7F0E9] text-[#151D19] hover:bg-[#DCE5DE]'}`}
+                                            className={`shrink-0 rounded-full px-4 py-2 text-[11px] font-bold tracking-wider whitespace-nowrap uppercase transition-colors ${filter === c ? 'bg-[#00241A] text-white' : 'bg-[#E7F0E9] text-[#151D19] hover:bg-[#DCE5DE]'}`}
                                             style={label}
                                         >
                                             {c}
@@ -686,10 +687,11 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 </div>
                             </Reveal>
 
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                {shown.length === 0 && <p className="col-span-full rounded-2xl bg-white p-8 text-center text-sm text-[#414845]">No crops in this category yet.</p>}
+                            {/* phones and tablets: a snap slider with the next card peeking in; desktop: the 4-column grid */}
+                            <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0" aria-label="Crops open for pre-order">
+                                {shown.length === 0 && <p className="w-full rounded-2xl bg-white p-8 text-center text-sm text-[#414845]">No crops in this category yet.</p>}
                                 {shown.map((o, i) => (
-                                    <Reveal key={`${filter}-${o.id}-${o.name}`} delay={i * 90} className={`group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ${cardLift}`}>
+                                    <Reveal key={`${filter}-${o.id}-${o.name}`} delay={i * 90} className={`group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-white shadow-sm sm:w-[46%] lg:w-auto ${cardLift}`}>
                                         <div className="relative h-56 w-full overflow-hidden bg-[#E6EFE1]">
                                             {o.photo ? (
                                                 <img src={o.photo} alt={o.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
