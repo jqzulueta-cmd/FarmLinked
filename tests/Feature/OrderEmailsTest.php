@@ -61,6 +61,32 @@ class OrderEmailsTest extends TestCase
         $this->assertStringContainsString('harvested early', $bell);
     }
 
+    public function test_private_courier_hears_when_a_pre_order_ships_early(): void
+    {
+        [, $farmer, $order, $payout] = $this->order();
+        $order->items()->first()->product->update(['harvest_date' => now('Asia/Manila')->addDays(3)->toDateString()]);
+        $mine = User::factory()->create(['role' => 'courier', 'courier_seller_id' => $farmer->id]);
+
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status");
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status", ['courier_id' => $mine->id])->assertRedirect();
+
+        Notification::assertSentTo($mine, OrderUpdate::class, fn ($n) => str_contains($n->subject, 'pre-order ready early'));
+        $bell = json_encode($this->actingAs($mine)->get('/courier')->viewData('page')['props']['notifications']);
+        $this->assertStringContainsString('harvested early', $bell);
+    }
+
+    public function test_shared_courier_gets_no_early_email(): void
+    {
+        [, $farmer, $order, $payout] = $this->order();
+        $order->items()->first()->product->update(['harvest_date' => now('Asia/Manila')->addDays(3)->toDateString()]);
+        $shared = User::factory()->create(['role' => 'courier']);
+
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status");
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status", ['courier_id' => $shared->id])->assertRedirect();
+
+        Notification::assertNothingSentTo($shared);
+    }
+
     public function test_seller_hears_when_the_buyer_cancels(): void
     {
         [$buyer, $farmer, $order] = $this->order();
