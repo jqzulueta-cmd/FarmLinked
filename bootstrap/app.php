@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.readonly' => \App\Http\Middleware\AdminReadOnly::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

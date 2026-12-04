@@ -1,13 +1,32 @@
-import { notify } from '@/lib/ask';
 import OnboardingModal from '@/components/onboarding-modal';
-import WebsiteReview from '@/components/website-review';
+import ProductPlaceholder from '@/components/product-placeholder';
 import { Reveal } from '@/components/reveal';
+import { Stars } from '@/components/stars';
+import WebsiteReview from '@/components/website-review';
 import AppLayout from '@/layouts/app-layout';
+import { notify } from '@/lib/ask';
 import { unitLabel } from '@/lib/units';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import ProductPlaceholder from '@/components/product-placeholder';
-import { Stars } from '@/components/stars';
-import { Apple, ArrowRight, CalendarDays, Carrot, ChevronLeft, ChevronRight, Drumstick, Egg, Fish, Heart, LayoutGrid, Leaf, Milk, Package, Sprout, Store, Wheat, X } from 'lucide-react';
+import {
+    Apple,
+    ArrowRight,
+    CalendarDays,
+    Carrot,
+    ChevronLeft,
+    ChevronRight,
+    Drumstick,
+    Egg,
+    Fish,
+    Heart,
+    LayoutGrid,
+    Leaf,
+    Milk,
+    Package,
+    Sprout,
+    Store,
+    Wheat,
+    X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const breadcrumbs = [{ title: 'Home', href: '/dashboard' }];
@@ -61,7 +80,8 @@ type Props = {
 /* TOP BANNER: the Sell card (changes with the seller status) */
 function SellBanner({ status, note }: { status: Props['sellerStatus']; note: string | null }) {
     let title = 'Want to sell your harvest?';
-    let text = 'You need a valid ID, your farm address, what you plan to sell, and (optional) a photo of your farm. An admin reviews every application.';
+    let text =
+        'You need a valid ID, your farm address, what you plan to sell, and (optional) a photo of your farm. An admin reviews every application.';
     let href = '/sell/apply';
     let button = 'Sell';
 
@@ -101,32 +121,53 @@ function SellBanner({ status, note }: { status: Props['sellerStatus']; note: str
 }
 
 /* FEED: one product card */
+// admins moderate the store and cannot buy (the server refuses it too), so they get no cart or wishlist buttons
+const useIsAdmin = () => (usePage().props as { auth?: { user?: { role?: string } } }).auth?.user?.role === 'admin';
+
 function Post({ p }: { p: Product }) {
+    const admin = useIsAdmin();
     const farmer = p.farmer ?? 'Farmer';
 
     return (
         <article className="fl-card fl-panel group relative flex h-full flex-col overflow-hidden">
             {/* Photo (or a friendly placeholder) with the category tag */}
-            <Link href={`/products/${p.id}`} aria-label={`View ${p.name}`} className="relative block aspect-[4/3] shrink-0 overflow-hidden bg-[#E6EFE1] dark:bg-neutral-800">
+            <Link
+                href={`/products/${p.id}`}
+                aria-label={`View ${p.name}`}
+                className="relative block aspect-[4/3] shrink-0 overflow-hidden bg-[#E6EFE1] dark:bg-neutral-800"
+            >
                 {p.photo ? (
-                    <img src={p.photo} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <img
+                        src={p.photo}
+                        alt={p.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                 ) : (
                     <ProductPlaceholder category={p.category} />
                 )}
-                {p.top_seller && <span className="absolute right-3 bottom-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">Top seller</span>}
+                {p.top_seller && (
+                    <span className="absolute right-3 bottom-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">
+                        Top seller
+                    </span>
+                )}
                 {p.category && (
-                    <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0D3B2E] shadow-sm">{p.category}</span>
+                    <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0D3B2E] shadow-sm">
+                        {p.category}
+                    </span>
                 )}
             </Link>
-            <button
-                type="button"
-                aria-label={p.wished ? 'Remove from wishlist' : 'Save to wishlist'}
-                aria-pressed={p.wished}
-                onClick={() => router.post(`/wishlist/${p.id}`, {}, { preserveScroll: true })}
-                className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm"
-            >
-                <Heart className={`h-4 w-4 ${p.wished ? 'fill-red-600 text-red-600' : 'text-neutral-600'}`} aria-hidden="true" />
-            </button>
+            {!admin && (
+                <button
+                    type="button"
+                    aria-label={p.wished ? 'Remove from wishlist' : 'Save to wishlist'}
+                    aria-pressed={p.wished}
+                    onClick={() => router.post(`/wishlist/${p.id}`, {}, { preserveScroll: true })}
+                    className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm"
+                >
+                    <Heart className={`h-4 w-4 ${p.wished ? 'fill-red-600 text-red-600' : 'text-neutral-600'}`} aria-hidden="true" />
+                </button>
+            )}
 
             <div className="flex flex-1 flex-col gap-2.5 p-4">
                 {/* Who posted it */}
@@ -136,7 +177,7 @@ function Post({ p }: { p: Product }) {
                     </div>
                     <div className="min-w-0">
                         <p className="truncate text-sm font-bold">{farmer}</p>
-                        <p className="text-xs text-muted-foreground">Posted {p.posted}</p>
+                        <p className="text-muted-foreground text-xs">Posted {p.posted}</p>
                     </div>
                 </div>
 
@@ -144,15 +185,17 @@ function Post({ p }: { p: Product }) {
                 <div>
                     <h3 className="text-lg leading-snug font-bold">{p.name}</h3>
                     {p.rating !== null && (
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                             <Stars value={p.rating} /> {p.rating} ({p.reviews})
                         </p>
                     )}
-                    {p.description && <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{p.description}</p>}
+                    {p.description && <p className="text-muted-foreground mt-1 line-clamp-1 text-sm">{p.description}</p>}
                 </div>
 
                 {p.harvest_date && (
-                    <p className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${p.preorder ? 'bg-amber-100 text-amber-800' : 'bg-[#E7F4E9] text-[#0D3B2E]'}`}>
+                    <p
+                        className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${p.preorder ? 'bg-amber-100 text-amber-800' : 'bg-[#E7F4E9] text-[#0D3B2E]'}`}
+                    >
                         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                         {p.preorder ? `Pre-order · ready on ${p.preorder}` : `Harvest: ${p.harvest_date}`}
                     </p>
@@ -167,7 +210,14 @@ function Post({ p }: { p: Product }) {
                             </span>
                             <span className="font-bold text-[#0D3B2E] dark:text-[#22C55E]">{p.reserved_pct}% reserved</span>
                         </div>
-                        <div role="progressbar" aria-label="Reserved" aria-valuenow={p.reserved_pct} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#E7F4E9] dark:bg-white/10">
+                        <div
+                            role="progressbar"
+                            aria-label="Reserved"
+                            aria-valuenow={p.reserved_pct}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#E7F4E9] dark:bg-white/10"
+                        >
                             <div className="h-full rounded-full bg-[#2F8F4E]" style={{ width: `${p.reserved_pct}%` }} />
                         </div>
                     </div>
@@ -177,13 +227,18 @@ function Post({ p }: { p: Product }) {
                 <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                     <p className="font-label text-[22px] leading-none font-extrabold text-[#0D3B2E] dark:text-[#22C55E]">
                         ₱{p.price.toLocaleString()}
-                        <span className="ml-1 text-sm font-normal text-muted-foreground">/ {unitLabel(p.unit)}</span>
+                        <span className="text-muted-foreground ml-1 text-sm font-normal">/ {unitLabel(p.unit)}</span>
                     </p>
-                    {p.stock > 0 && <span className="rounded-full bg-[#22C55E] px-2.5 py-1 text-xs font-bold text-[#3F4C00]">{p.stock} in stock</span>}
+                    {p.stock > 0 && (
+                        <span className="rounded-full bg-[#22C55E] px-2.5 py-1 text-xs font-bold text-[#3F4C00]">{p.stock} in stock</span>
+                    )}
                 </div>
 
-                {p.mine ? (
-                    <Link href="/farmer/products" className="flex h-11 items-center justify-center rounded-xl border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#22C55E] dark:text-[#22C55E]">
+                {admin ? null : p.mine ? (
+                    <Link
+                        href="/farmer/products"
+                        className="flex h-11 items-center justify-center rounded-xl border-2 border-[#0D3B2E] text-sm font-bold text-[#0D3B2E] dark:border-[#22C55E] dark:text-[#22C55E]"
+                    >
                         Your product · Manage
                     </Link>
                 ) : (
@@ -207,6 +262,7 @@ function Post({ p }: { p: Product }) {
 }
 
 export default function Dashboard({ products, sellerStatus, rejectionNote, canRateSite, siteReview }: Props) {
+    const isAdmin = useIsAdmin();
     const [category, setCategory] = useState('All');
     const query = new URLSearchParams(usePage().url.split('?')[1]).get('q') ?? ''; // typed in the top bar
     const [sort, setSort] = useState('newest');
@@ -247,7 +303,8 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
         setPage(n);
         top.current?.scrollIntoView({ block: 'start' });
     };
-    const pageButton = 'flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-40';
+    const pageButton =
+        'flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-40';
     const plain = 'bg-[#E7F4E9] text-[#0D3B2E] enabled:hover:bg-[#22C55E] dark:bg-white/10 dark:text-white dark:enabled:hover:bg-white/20';
 
     return (
@@ -256,7 +313,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
             <OnboardingModal />
 
             <div className="flex flex-col gap-5">
-                <SellBanner status={sellerStatus} note={rejectionNote} />
+                {!isAdmin && <SellBanner status={sellerStatus} note={rejectionNote} />}
 
                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
                     {/* Filters */}
@@ -278,40 +335,47 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                             </button>
                         </div>
                         <fieldset>
-                            <legend className="mb-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">Harvest readiness</legend>
+                            <legend className="text-muted-foreground mb-1 text-xs font-bold tracking-wide uppercase">Harvest readiness</legend>
                             {[
                                 { label: 'Ready now', on: ready, set: setReady, total: products.filter((p) => !p.preorder).length },
                                 { label: 'Pre-order', on: preorder, set: setPreorder, total: products.filter((p) => p.preorder).length },
                             ].map((o) => (
                                 <label key={o.label} className="flex h-9 cursor-pointer items-center gap-2.5 text-sm font-medium">
-                                    <input type="checkbox" checked={o.on} onChange={(e) => o.set(e.target.checked)} className="h-4 w-4 accent-[#0D3B2E]" />
+                                    <input
+                                        type="checkbox"
+                                        checked={o.on}
+                                        onChange={(e) => o.set(e.target.checked)}
+                                        className="h-4 w-4 accent-[#0D3B2E]"
+                                    />
                                     <span className="flex-1">{o.label}</span>
-                                    <span className="pr-3 text-xs text-muted-foreground">{o.total}</span>
+                                    <span className="text-muted-foreground pr-3 text-xs">{o.total}</span>
                                 </label>
                             ))}
                         </fieldset>
                         <div role="group" aria-label="Filter by category">
-                            <p className="mb-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">Categories</p>
+                            <p className="text-muted-foreground mb-2 text-xs font-bold tracking-wide uppercase">Categories</p>
                             <div className="flex gap-1 overflow-x-auto lg:flex-col">
                                 {categories.map((c) => {
                                     const Icon = CATEGORY_ICONS[c] ?? Sprout;
 
                                     return (
-                                    <button
-                                        key={c}
-                                        type="button"
-                                        aria-pressed={c === category}
-                                        onClick={() => setCategory(c)}
-                                        className={`flex h-10 shrink-0 items-center justify-between gap-3 rounded-xl px-3 text-sm whitespace-nowrap transition ${
-                                            c === category ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]' : 'font-medium hover:bg-[#F3FCF4] dark:hover:bg-white/5'
-                                        }`}
-                                    >
-                                        <span className="flex items-center gap-2.5">
-                                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                            {c === 'All' ? 'All harvests' : c}
-                                        </span>
-                                        <span className="text-xs text-muted-foreground">{count(c)}</span>
-                                    </button>
+                                        <button
+                                            key={c}
+                                            type="button"
+                                            aria-pressed={c === category}
+                                            onClick={() => setCategory(c)}
+                                            className={`flex h-10 shrink-0 items-center justify-between gap-3 rounded-xl px-3 text-sm whitespace-nowrap transition ${
+                                                c === category
+                                                    ? 'bg-[#E7F4E9] font-bold text-[#0D3B2E] dark:bg-white/10 dark:text-[#22C55E]'
+                                                    : 'font-medium hover:bg-[#F3FCF4] dark:hover:bg-white/5'
+                                            }`}
+                                        >
+                                            <span className="flex items-center gap-2.5">
+                                                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                {c === 'All' ? 'All harvests' : c}
+                                            </span>
+                                            <span className="text-muted-foreground text-xs">{count(c)}</span>
+                                        </button>
                                     );
                                 })}
                             </div>
@@ -319,10 +383,12 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                         {highest > lowest && (
                             <div>
                                 <div className="flex items-center justify-between gap-2">
-                                    <label htmlFor="max-price" className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                                    <label htmlFor="max-price" className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                                         Max price (per unit)
                                     </label>
-                                    <span className="text-sm font-bold text-[#0D3B2E] dark:text-[#22C55E]">{maxPrice === null ? 'Any' : `₱${maxPrice.toLocaleString()}`}</span>
+                                    <span className="text-sm font-bold text-[#0D3B2E] dark:text-[#22C55E]">
+                                        {maxPrice === null ? 'Any' : `₱${maxPrice.toLocaleString()}`}
+                                    </span>
                                 </div>
                                 <input
                                     id="max-price"
@@ -333,11 +399,11 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                     onChange={(e) => setMaxPrice(Number(e.target.value) >= highest ? null : Number(e.target.value))}
                                     className="mt-2 h-6 w-full cursor-pointer accent-[#0D3B2E] dark:accent-[#22C55E]"
                                 />
-                                <div className="flex justify-between text-xs text-muted-foreground">
+                                <div className="text-muted-foreground flex justify-between text-xs">
                                     <span>₱{lowest.toLocaleString()}</span>
                                     <span>₱{highest.toLocaleString()}</span>
                                 </div>
-                                <p className="mt-1 text-xs text-muted-foreground">Units differ per product (kg, piece, litre).</p>
+                                <p className="text-muted-foreground mt-1 text-xs">Units differ per product (kg, piece, litre).</p>
                             </div>
                         )}
                     </aside>
@@ -347,16 +413,22 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                         <div className="fl-panel flex flex-wrap items-end justify-between gap-3 p-5">
                             <div>
                                 <h1 className="fl-title">Shop</h1>
-                                <p className="mt-1 text-sm text-muted-foreground">Browse harvests posted by local farmers and pre-order before they are picked.</p>
+                                <p className="text-muted-foreground mt-1 text-sm">
+                                    Browse harvests posted by local farmers and pre-order before they are picked.
+                                </p>
                                 {query && (
-                                    <button type="button" onClick={() => router.get('/dashboard', {}, { preserveState: true, replace: true })} className="fl-chip mt-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => router.get('/dashboard', {}, { preserveState: true, replace: true })}
+                                        className="fl-chip mt-3"
+                                    >
                                         Results for “{query}”
                                         <X className="h-4 w-4" aria-hidden="true" />
                                         <span className="sr-only">Clear search</span>
                                     </button>
                                 )}
                             </div>
-                            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <label className="text-muted-foreground flex items-center gap-2 text-sm">
                                 Sort by:
                                 <select value={sort} onChange={(e) => setSort(e.target.value)} className="fl-input !h-10 !w-auto">
                                     <option value="newest">Newest</option>
@@ -369,7 +441,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
 
                         {/* Product grid */}
                         {shown.length === 0 ? (
-                            <p className="fl-panel p-10 text-center text-sm text-muted-foreground">No products to show.</p>
+                            <p className="fl-panel text-muted-foreground p-10 text-center text-sm">No products to show.</p>
                         ) : (
                             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                                 {visible.map((p, i) => (
@@ -382,7 +454,7 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
 
                         {shown.length > 0 && (
                             <div className="fl-panel flex flex-wrap items-center justify-between gap-3 p-4">
-                                <p className="text-sm text-muted-foreground" aria-live="polite">
+                                <p className="text-muted-foreground text-sm" aria-live="polite">
                                     Showing{' '}
                                     <b className="text-[#0D3B2E] dark:text-white">
                                         {first + 1}–{first + visible.length}
@@ -391,7 +463,13 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                 </p>
                                 {pages > 1 && (
                                     <nav aria-label="Pages" className="flex flex-wrap gap-1.5">
-                                        <button type="button" aria-label="Previous page" disabled={current === 1} onClick={() => go(current - 1)} className={`${pageButton} ${plain}`}>
+                                        <button
+                                            type="button"
+                                            aria-label="Previous page"
+                                            disabled={current === 1}
+                                            onClick={() => go(current - 1)}
+                                            className={`${pageButton} ${plain}`}
+                                        >
                                             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                                         </button>
                                         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
@@ -406,7 +484,13 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
                                                 {n}
                                             </button>
                                         ))}
-                                        <button type="button" aria-label="Next page" disabled={current === pages} onClick={() => go(current + 1)} className={`${pageButton} ${plain}`}>
+                                        <button
+                                            type="button"
+                                            aria-label="Next page"
+                                            disabled={current === pages}
+                                            onClick={() => go(current + 1)}
+                                            className={`${pageButton} ${plain}`}
+                                        >
                                             <ChevronRight className="h-4 w-4" aria-hidden="true" />
                                         </button>
                                     </nav>

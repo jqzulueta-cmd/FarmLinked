@@ -291,8 +291,11 @@ export function AppSidebar() {
         ...adminItems.map((i) => ({ ...i, ...adminBadges[i.href] })),
         { title: 'View store', href: '/dashboard', icon: Store, exact: true, card: true, hint: 'See what buyers see' },
     ];
+    // admins only browse the store: no cart, orders or refunds
     const userSideMenu: NavItem[] = [
-        ...memberItems,
+        ...memberItems
+            .filter((i) => i.section === 'Browse' || i.href === '/messages')
+            .map((i) => ({ ...i, section: i.href === '/messages' ? 'Talk' : i.section })),
         { title: 'Back to admin', href: '/admin', icon: LayoutGrid, exact: true, section: 'Admin', card: true, hint: 'Admin dashboard' },
     ];
 

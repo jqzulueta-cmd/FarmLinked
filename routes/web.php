@@ -40,7 +40,7 @@ Route::get('cookies', fn () => Inertia::render('legal', ['doc' => 'cookies']))->
 $verified = config('mail.default') === 'log' ? [] : ['verified'];
 
 /* Logged-in users */
-Route::middleware(['auth'])->group(function () use ($verified) {
+Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified) {
     // Home = product feed
     Route::get('dashboard', [FeedController::class, 'index'])->name('dashboard');
 
