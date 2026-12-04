@@ -47,6 +47,20 @@ class OrderEmailsTest extends TestCase
         Notification::assertNothingSentTo($farmer);
     }
 
+    public function test_buyer_hears_when_a_pre_order_ships_early(): void
+    {
+        [$buyer, $farmer, $order, $payout] = $this->order();
+        $order->items()->first()->product->update(['harvest_date' => now('Asia/Manila')->addDays(3)->toDateString()]);
+
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status");
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status");
+
+        Notification::assertSentTo($buyer, OrderUpdate::class, fn ($n) => $n->subject === "Order FL-" . str_pad($order->id, 5, '0', STR_PAD_LEFT) . ': on the way early'
+            && str_contains($n->text, 'harvested early'));
+        $bell = json_encode($this->actingAs($buyer)->get('/dashboard')->viewData('page')['props']['notifications']); // grouped by category
+        $this->assertStringContainsString('harvested early', $bell);
+    }
+
     public function test_seller_hears_when_the_buyer_cancels(): void
     {
         [$buyer, $farmer, $order] = $this->order();

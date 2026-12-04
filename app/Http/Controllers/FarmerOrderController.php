@@ -156,7 +156,8 @@ class FarmerOrderController extends Controller
         $next = self::FLOW[$payout->fulfillment_status] ?? null;
         abort_unless($next, 422);
 
-        // pre-orders may ship before their harvest date: crops can come in early
+        // pre-orders may ship before their harvest date (crops can come in early); the buyer is told
+        $early = $next === 'shipped' ? $payout->waitingForHarvest() : null;
         abort_if($next === 'shipped' && $payout->cancelPending(), 422, 'Approve or decline the cancellation request first.');
 
         // shipping a delivery order: optionally hand it to a FarmLinked courier (empty = the seller delivers it)
@@ -181,11 +182,12 @@ class FarmerOrderController extends Controller
         });
 
         $pickup = $payout->order->fulfillment === 'pickup';
+        $early = $early ? " Good news: your pre-order was harvested early, ahead of the planned {$early}." : '';
         $next === 'confirmed'
             ? $this->tellBuyer($payout, 'accepted', 'The seller accepted your order {num} and is preparing it.')
-            : $this->tellBuyer($payout, $pickup ? 'ready for pickup' : 'on the way', $pickup
+            : $this->tellBuyer($payout, ($pickup ? 'ready for pickup' : 'on the way') . ($early ? ' early' : ''), ($pickup
                 ? 'Your order {num} is ready for pickup at the seller\'s meet-up point. Confirm in FarmLinked once you have it.'
-                : 'Your order {num} is on the way. Confirm in FarmLinked once you receive it.');
+                : 'Your order {num} is on the way. Confirm in FarmLinked once you receive it.') . $early);
 
         return back();
     }

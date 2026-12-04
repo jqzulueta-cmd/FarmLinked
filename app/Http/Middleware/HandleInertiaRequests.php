@@ -54,6 +54,10 @@ class HandleInertiaRequests extends Middleware
                     $text .= '. The courier delivered it. Open it and confirm you received it';
                 } elseif ($o->payouts->contains(fn ($p) => $p->fulfillment_status === 'shipped' && ! $p->received_at)) {
                     $text .= '. Your order is ready. Open it and confirm once you receive it';
+                    // shortcut: the note drops once the planned harvest date passes, fine while the bell only shows 7 days
+                    if ($o->payouts->contains(fn ($p) => $p->fulfillment_status === 'shipped' && ! $p->received_at && $p->waitingForHarvest())) {
+                        $text .= '. Good news: your pre-order was harvested early';
+                    }
                 }
                 if ($o->status !== 'cancelled' && $o->payouts->contains(fn ($p) => $p->status === 'refunded')) {
                     $text .= '. A seller\'s part was cancelled and anything you paid for it was refunded';
