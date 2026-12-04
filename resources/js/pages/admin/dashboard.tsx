@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { BarChart3, Clock, Download, Users, Wallet } from 'lucide-react';
 import { Badge, Card, Page, Stat, btnGhost, peso } from '@/components/admin-ui';
+import { cn } from '@/lib/utils';
 
 type S = Record<string, number>;
 type Month = { label: string; sales: number; commission: number };
@@ -32,9 +33,9 @@ export default function Dashboard({ stats, months, attention }: { stats: S; mont
     <>
       <Head title="Dashboard" />
       <Page title="Dashboard" subtitle="Overall progress of FarmLinked at a glance." action={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
           {exports.map((e) => (
-            <a key={e.what} href={`/admin/export/${e.what}`} className={`${btnGhost} gap-1.5`} download>
+            <a key={e.what} href={`/admin/export/${e.what}`} className={cn(btnGhost, 'gap-1 whitespace-nowrap px-2 text-xs sm:gap-1.5 sm:px-5 sm:text-sm')} download>
               <Download className="h-4 w-4" aria-hidden="true" /> {e.label} CSV
             </a>
           ))}
