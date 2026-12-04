@@ -9,6 +9,7 @@ import {
     ArrowRight,
     ArrowUpRight,
     BadgeCheck,
+    Bell,
     CalendarDays,
     Check,
     CheckCheck,
@@ -99,7 +100,7 @@ const steps = [
     {
         n: 1,
         tag: 'Universal access',
-        icon: UserRound, screen: 'Log in', path: '/login',
+        icon: UserRound, screen: 'Log in',
         title: 'Register or log in',
         text: 'Everyone starts as a member. Create an account to reach the shop, farmers and upcoming harvests.',
         art: (
@@ -114,7 +115,7 @@ const steps = [
     {
         n: 2,
         tag: 'Discovery',
-        icon: ShoppingBasket, screen: 'Shop', path: '/dashboard',
+        icon: ShoppingBasket, screen: 'Shop',
         title: 'Browse crops and farmers',
         text: 'Filter by category, check harvest dates, message a farmer and order for delivery or pickup.',
         art: (
@@ -135,7 +136,7 @@ const steps = [
     {
         n: 3,
         tag: 'Grower certification',
-        icon: IdCard, screen: 'Apply to sell', path: '/sell/apply',
+        icon: IdCard, screen: 'Apply to sell',
         title: 'Apply to sell',
         text: 'Click Sell, add your farm name, address and crops, and upload a valid ID. It stays private to admins.',
         art: (
@@ -153,7 +154,7 @@ const steps = [
     {
         n: 4,
         tag: 'Manual review',
-        icon: ShieldCheck, screen: 'Seller requests', path: '/admin/seller-applications',
+        icon: ShieldCheck, screen: 'Seller requests',
         title: 'Admin reviews it',
         text: 'An admin checks your details. Only verified farmers get the seller dashboard and can post products.',
         art: (
@@ -175,7 +176,7 @@ const steps = [
     {
         n: 5,
         tag: 'Start selling',
-        icon: Store, screen: 'Seller dashboard', path: '/farmer',
+        icon: Store, screen: 'Seller dashboard',
         title: 'Get approved and sell',
         text: 'Post your crops, accept orders, set a pickup point and get paid the moment a buyer pays online.',
         art: (
@@ -197,25 +198,97 @@ const steps = [
 
 type Step = (typeof steps)[number];
 
-/** The app bar every mockup screen shares: brand mark on the left, the screen's name, an avatar. */
-function ScreenBar({ s, phone = false }: { s: Step; phone?: boolean }) {
+// device bezels stay near-black in both themes (dark.css leaves this hex alone)
+const bezel = 'bg-[#0B1A14] dark:ring-1 dark:ring-white/15';
+const PHONE_TABS = [
+    { icon: ShoppingBasket, name: 'Shop' },
+    { icon: CalendarDays, name: 'Harvests' },
+    { icon: Receipt, name: 'Orders' },
+    { icon: UserRound, name: 'Profile' },
+];
+const PHONE_TAB_FOR_STEP = [3, 0, -1, -1, -1]; // -1: the middle Sell button is the place
+
+/** Phones: each step carries its own screen in a phone frame, right under the text. */
+function PhoneScreen({ s, i }: { s: Step; i: number }) {
+    const tab = PHONE_TAB_FOR_STEP[i];
+    const tabItem = (t: (typeof PHONE_TABS)[number], n: number) => (
+        <span key={t.name} className={`flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] ${n === tab ? 'bg-[#DCFCE7] font-bold text-[#15803D]' : 'text-[#5A6B62]'}`}>
+            <t.icon className="h-4 w-4" />
+            {t.name}
+        </span>
+    );
     return (
-        <div className={`flex items-center gap-2 border-b border-[#E2E8DF] bg-white px-4 ${phone ? 'pt-8 pb-3' : 'py-3'}`}>
-            <span className="flex size-7 items-center justify-center rounded-lg bg-[#0D3B2E] text-[#22C55E]"><Leaf className="h-4 w-4" aria-hidden="true" /></span>
-            <span className="text-sm font-bold text-[#0D3B2E]" style={head}>{s.screen}</span>
-            <span className="ml-auto flex size-7 items-center justify-center rounded-full bg-[#DCFCE7] text-[11px] font-bold text-[#15803D]">JD</span>
+        <div className={`relative mx-auto w-full max-w-[300px] rounded-[44px] ${bezel} p-2.5 shadow-[0_30px_60px_-20px_rgba(13,59,46,0.5)]`} aria-hidden="true">
+            <div className="relative flex min-h-[520px] flex-col overflow-hidden rounded-[36px] bg-[#F3FCF4]">
+                <span className={`absolute top-2.5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-[#0B1A14]`} />
+                <div className="flex items-center gap-2 bg-gradient-to-br from-[#16A34A] to-[#0D3B2E] px-5 pt-12 pb-5 text-white">
+                    <span className="text-lg font-bold" style={head}>{s.screen}</span>
+                    <span className="ml-auto flex size-7 items-center justify-center rounded-full ring-1 ring-white/40"><Bell className="h-3.5 w-3.5" /></span>
+                    <span className="flex size-7 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#15803D]">JD</span>
+                </div>
+                <div className="-mt-2 flex-1 rounded-t-2xl bg-[#F3FCF4] p-4">
+                    <div className={`p-4 ${cardBase}`}>{s.art}</div>
+                </div>
+                <div className="grid grid-cols-5 items-end border-t border-[#E2E8DF] bg-white px-2 pt-2 pb-5">
+                    {PHONE_TABS.slice(0, 2).map(tabItem)}
+                    <span className="mx-auto -mt-6 flex size-12 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E] shadow-[0_8px_18px_-4px_rgba(34,197,94,0.6)] ring-4 ring-white">
+                        <Store className="h-5 w-5" />
+                    </span>
+                    {PHONE_TABS.slice(2).map((t, n) => tabItem(t, n + 2))}
+                </div>
+            </div>
         </div>
     );
 }
 
-/** Phones: each step carries its own screen in a phone frame, right under the text. */
-function PhoneScreen({ s }: { s: Step }) {
+/** Desktop: one laptop that stays in view. Its app sidebar lists the five screens and the active step is open. */
+function LaptopScreen({ active }: { active: number }) {
     return (
-        <div className="relative mx-auto w-full max-w-[300px] rounded-[38px] bg-[#0D3B2E] p-2 shadow-[0_24px_60px_-20px_rgba(13,59,46,0.45)]" aria-hidden="true">
-            <span className="absolute top-4 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-[#0D3B2E]" />
-            <div className="overflow-hidden rounded-[30px] bg-[#F3FCF4]">
-                <ScreenBar s={s} phone />
-                <div className="p-4 pb-8"><div className={`p-4 ${cardBase}`}>{s.art}</div></div>
+        <div aria-hidden="true">
+            <div className={`rounded-t-[22px] rounded-b-lg ${bezel} px-3 pt-3 pb-4 shadow-[0_40px_90px_-30px_rgba(13,59,46,0.6)]`}>
+                <span className="mx-auto mb-2 block size-1.5 rounded-full bg-white/20" />
+                <div className="flex h-[380px] overflow-hidden rounded-md bg-[#F3FCF4]">
+                    <div className="w-44 shrink-0 border-r border-[#E2E8DF] bg-white p-3">
+                        <div className="mb-4 flex items-center gap-2 px-1">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-[#0D3B2E] text-[#22C55E]"><Leaf className="h-4 w-4" /></span>
+                            <span className="text-sm font-extrabold text-[#0D3B2E]" style={head}>Farm<span className="text-[#16A34A]">Linked</span></span>
+                        </div>
+                        {steps.map((s, i) => (
+                            <div
+                                key={s.n}
+                                className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2 text-[11px] transition-colors duration-500 ${
+                                    i === active ? 'bg-[#DCFCE7] font-bold text-[#15803D]' : 'text-[#414845]'
+                                }`}
+                            >
+                                <s.icon className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{s.screen}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex items-center gap-2 border-b border-[#E2E8DF] bg-white px-5 py-3">
+                            <span className="text-sm font-bold text-[#0D3B2E]" style={head}>{steps[active].screen}</span>
+                            <span className="ml-auto flex size-7 items-center justify-center rounded-full ring-1 ring-[#E2E8DF] text-[#5A6B62]"><Bell className="h-3.5 w-3.5" /></span>
+                            <span className="flex size-7 items-center justify-center rounded-full bg-[#DCFCE7] text-[11px] font-bold text-[#15803D]">JD</span>
+                        </div>
+                        <div className="relative flex-1">
+                            {steps.map((s, i) => (
+                                <div
+                                    key={s.n}
+                                    className={`absolute inset-0 grid place-items-center p-6 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+                                        i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+                                    }`}
+                                >
+                                    <div className={`w-full max-w-sm p-5 ${cardBase}`}>{s.art}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/* keyboard deck: a bit wider than the screen, with the thumb notch */}
+            <div className="relative -mx-8 h-4 rounded-t-sm rounded-b-[20px] bg-gradient-to-b from-[#2A3F36] to-[#0B1A14] dark:from-[#3F574C] dark:ring-1 dark:ring-white/15 shadow-[0_18px_30px_-12px_rgba(0,0,0,0.45)]">
+                <span className="absolute top-0 left-1/2 h-1.5 w-24 -translate-x-1/2 rounded-b-lg bg-black/30" />
             </div>
         </div>
     );
@@ -292,7 +365,7 @@ function HowSteps() {
                                 </span>
                                 <h3 className="mt-2 text-2xl leading-tight font-bold tracking-tight text-balance text-[#00241A] sm:text-[30px]" style={head}>{s.title}</h3>
                                 <p className="mt-3 max-w-md text-[15px] leading-7 text-[#414845] sm:text-base">{s.text}</p>
-                                <div className="mt-8 lg:hidden"><PhoneScreen s={s} /></div>
+                                <div className="mt-8 lg:hidden"><PhoneScreen s={s} i={i} /></div>
                             </div>
                         </li>
                     );
@@ -307,29 +380,7 @@ function HowSteps() {
                             <span key={s.n} className={`h-8 w-1 rounded-full transition-colors duration-500 ${i <= active ? 'bg-[#0D3B2E] dark:bg-[#22C55E]' : 'bg-[#0D3B2E]/15 dark:bg-white/15'}`} />
                         ))}
                     </div>
-                    <div className="rounded-[26px] bg-[#0D3B2E] p-2.5 shadow-[0_40px_90px_-30px_rgba(13,59,46,0.55)]">
-                        <div className="overflow-hidden rounded-[18px] bg-[#F3FCF4]">
-                            <div className="flex items-center gap-1.5 bg-[#E7F0E9] px-4 py-2.5">
-                                {['bg-[#F87171]', 'bg-[#FBBF24]', 'bg-[#22C55E]'].map((c) => <span key={c} className={`size-2.5 rounded-full ${c}`} />)}
-                                <span className="mx-auto truncate rounded-full bg-white px-4 py-1 text-[11px] text-[#5A6B62]" style={label}>
-                                    farmlinked.onrender.com{steps[active].path}
-                                </span>
-                            </div>
-                            <ScreenBar s={steps[active]} />
-                            <div className="relative h-[340px]">
-                                {steps.map((s, i) => (
-                                    <div
-                                        key={s.n}
-                                        className={`absolute inset-0 grid place-items-center p-8 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
-                                            i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
-                                        }`}
-                                    >
-                                        <div className={`w-full max-w-sm p-5 ${cardBase}`}>{s.art}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+                    <LaptopScreen active={active} />
                 </div>
             </div>
         </div>
