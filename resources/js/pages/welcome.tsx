@@ -1,3 +1,4 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import Logo from '@/components/logo';
 import ProductPlaceholder from '@/components/product-placeholder';
 import { GrowBar, Reveal, ScrollLine } from '@/components/reveal';
@@ -250,6 +251,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                         </nav>
 
                         <div className="flex items-center gap-2 sm:gap-4">
+                            <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
                             {auth.user ? (
                                 <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
                                     Dashboard <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
