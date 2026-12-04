@@ -31,7 +31,7 @@ import {
     UserRound,
     X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Crop = { id: number; name: string; category: string | null; price: number; unit: string; stock: number; reserved: number; weeks: number | null; farmer: string | null; photo: string | null };
 
@@ -99,6 +99,7 @@ const steps = [
     {
         n: 1,
         tag: 'Universal access',
+        icon: UserRound, screen: 'Log in', path: '/login',
         title: 'Register or log in',
         text: 'Everyone starts as a member. Create an account to reach the shop, farmers and upcoming harvests.',
         art: (
@@ -113,6 +114,7 @@ const steps = [
     {
         n: 2,
         tag: 'Discovery',
+        icon: ShoppingBasket, screen: 'Shop', path: '/dashboard',
         title: 'Browse crops and farmers',
         text: 'Filter by category, check harvest dates, message a farmer and order for delivery or pickup.',
         art: (
@@ -133,6 +135,7 @@ const steps = [
     {
         n: 3,
         tag: 'Grower certification',
+        icon: IdCard, screen: 'Apply to sell', path: '/sell/apply',
         title: 'Apply to sell',
         text: 'Click Sell, add your farm name, address and crops, and upload a valid ID. It stays private to admins.',
         art: (
@@ -150,6 +153,7 @@ const steps = [
     {
         n: 4,
         tag: 'Manual review',
+        icon: ShieldCheck, screen: 'Seller requests', path: '/admin/seller-applications',
         title: 'Admin reviews it',
         text: 'An admin checks your details. Only verified farmers get the seller dashboard and can post products.',
         art: (
@@ -171,6 +175,7 @@ const steps = [
     {
         n: 5,
         tag: 'Start selling',
+        icon: Store, screen: 'Seller dashboard', path: '/farmer',
         title: 'Get approved and sell',
         text: 'Post your crops, accept orders, set a pickup point and get paid the moment a buyer pays online.',
         art: (
@@ -189,6 +194,147 @@ const steps = [
         ),
     },
 ];
+
+type Step = (typeof steps)[number];
+
+/** The app bar every mockup screen shares: brand mark on the left, the screen's name, an avatar. */
+function ScreenBar({ s, phone = false }: { s: Step; phone?: boolean }) {
+    return (
+        <div className={`flex items-center gap-2 border-b border-[#E2E8DF] bg-white px-4 ${phone ? 'pt-8 pb-3' : 'py-3'}`}>
+            <span className="flex size-7 items-center justify-center rounded-lg bg-[#0D3B2E] text-[#22C55E]"><Leaf className="h-4 w-4" aria-hidden="true" /></span>
+            <span className="text-sm font-bold text-[#0D3B2E]" style={head}>{s.screen}</span>
+            <span className="ml-auto flex size-7 items-center justify-center rounded-full bg-[#DCFCE7] text-[11px] font-bold text-[#15803D]">JD</span>
+        </div>
+    );
+}
+
+/** Phones: each step carries its own screen in a phone frame, right under the text. */
+function PhoneScreen({ s }: { s: Step }) {
+    return (
+        <div className="relative mx-auto w-full max-w-[300px] rounded-[38px] bg-[#0D3B2E] p-2 shadow-[0_24px_60px_-20px_rgba(13,59,46,0.45)]" aria-hidden="true">
+            <span className="absolute top-4 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-[#0D3B2E]" />
+            <div className="overflow-hidden rounded-[30px] bg-[#F3FCF4]">
+                <ScreenBar s={s} phone />
+                <div className="p-4 pb-8"><div className={`p-4 ${cardBase}`}>{s.art}</div></div>
+            </div>
+        </div>
+    );
+}
+
+/** Index of the step whose middle is nearest the reading line (45% down the screen). */
+function useActiveStep(count: number) {
+    const refs = useRef<(HTMLElement | null)[]>([]);
+    const [active, setActive] = useState(0);
+
+    useEffect(() => {
+        let timer = 0;
+        const update = () => {
+            timer = 0;
+            const line = window.innerHeight * 0.45;
+            let best = 0;
+            let gap = Infinity;
+            refs.current.slice(0, count).forEach((el, i) => {
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                const d = Math.abs(r.top + r.height / 2 - line);
+                if (d < gap) [gap, best] = [d, i];
+            });
+            setActive(best);
+        };
+        const onScroll = () => {
+            if (!timer) timer = window.setTimeout(update, 16);
+        };
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (timer) clearTimeout(timer);
+        };
+    }, [count]);
+
+    return { refs, active };
+}
+
+/**
+ * "How it works" as a scroll story. Desktop: the steps scroll on the left while one laptop-style screen stays put on the right
+ * and swaps to the active step. Phones: every step shows its own phone screen under its text.
+ */
+function HowSteps() {
+    const { refs, active } = useActiveStep(steps.length);
+
+    return (
+        <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
+            <ol className="relative">
+                <ScrollLine className="top-6 bottom-6 left-[23px] !w-0.5 rounded-full" />
+                {steps.map((s, i) => {
+                    const on = i === active;
+                    return (
+                        <li
+                            key={s.n}
+                            ref={(el) => {
+                                refs.current[i] = el;
+                            }}
+                            aria-current={on ? 'step' : undefined}
+                            className="relative grid grid-cols-[48px_minmax(0,1fr)] gap-x-5 pb-16 last:pb-0 lg:min-h-[64vh] lg:content-center lg:pb-0"
+                        >
+                            <span
+                                className={`relative z-10 flex size-12 items-center justify-center rounded-2xl transition-all duration-500 motion-reduce:transition-none ${
+                                    on ? 'bg-[#0D3B2E] text-[#22C55E] shadow-[0_10px_24px_-6px_rgba(13,59,46,0.5)] ring-4 ring-[#22C55E]/25' : 'bg-white text-[#5A6B62] ring-1 ring-[#E2E8DF]'
+                                }`}
+                            >
+                                <s.icon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <div className={`min-w-0 transition-opacity duration-500 motion-reduce:transition-none ${on ? '' : 'lg:opacity-45'}`}>
+                                <span className="text-[11px] font-bold tracking-wider text-[#556500] uppercase" style={label}>
+                                    Step {String(s.n).padStart(2, '0')} · {s.tag}
+                                </span>
+                                <h3 className="mt-2 text-2xl leading-tight font-bold tracking-tight text-balance text-[#00241A] sm:text-[30px]" style={head}>{s.title}</h3>
+                                <p className="mt-3 max-w-md text-[15px] leading-7 text-[#414845] sm:text-base">{s.text}</p>
+                                <div className="mt-8 lg:hidden"><PhoneScreen s={s} /></div>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ol>
+
+            {/* desktop: one screen that stays in view and follows the active step */}
+            <div className="hidden lg:block" aria-hidden="true">
+                <div className="sticky top-[calc(50vh-15rem)]">
+                    <div className="absolute top-1/2 -left-10 flex -translate-y-1/2 flex-col gap-2">
+                        {steps.map((s, i) => (
+                            <span key={s.n} className={`h-8 w-1 rounded-full transition-colors duration-500 ${i <= active ? 'bg-[#0D3B2E] dark:bg-[#22C55E]' : 'bg-[#0D3B2E]/15 dark:bg-white/15'}`} />
+                        ))}
+                    </div>
+                    <div className="rounded-[26px] bg-[#0D3B2E] p-2.5 shadow-[0_40px_90px_-30px_rgba(13,59,46,0.55)]">
+                        <div className="overflow-hidden rounded-[18px] bg-[#F3FCF4]">
+                            <div className="flex items-center gap-1.5 bg-[#E7F0E9] px-4 py-2.5">
+                                {['bg-[#F87171]', 'bg-[#FBBF24]', 'bg-[#22C55E]'].map((c) => <span key={c} className={`size-2.5 rounded-full ${c}`} />)}
+                                <span className="mx-auto truncate rounded-full bg-white px-4 py-1 text-[11px] text-[#5A6B62]" style={label}>
+                                    farmlinked.onrender.com{steps[active].path}
+                                </span>
+                            </div>
+                            <ScreenBar s={steps[active]} />
+                            <div className="relative h-[340px]">
+                                {steps.map((s, i) => (
+                                    <div
+                                        key={s.n}
+                                        className={`absolute inset-0 grid place-items-center p-8 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+                                            i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
+                                        }`}
+                                    >
+                                        <div className={`w-full max-w-sm p-5 ${cardBase}`}>{s.art}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 const roles = [
     { name: 'Member (buyer)', icon: ShoppingBasket, text: 'Everyone starts here. Browse harvests and order from local farmers.', points: ['Browse upcoming harvests', 'Order at the farmer’s price', 'Message farmers directly', 'Track orders and print receipts'], cta: 'Register as member', featured: false },
@@ -458,33 +604,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 <p className="text-[15px] leading-6 text-[#414845]">Five simple steps. Anyone can buy, and only verified farmers get to sell.</p>
                             </Reveal>
 
-                            <div className="relative mx-auto max-w-5xl">
-                                <div className="absolute top-4 bottom-8 left-1/2 hidden -translate-x-1/2 md:block">
-                                    <ScrollLine className="inset-0 !w-1 rounded-full" />
-                                </div>
-                                <div className="flex flex-col gap-12 lg:gap-16">
-                                    {steps.map((s, i) => (
-                                        <div key={s.n} className={`relative flex flex-col items-center gap-6 lg:gap-12 ${i % 2 ? 'md:flex-row-reverse' : 'md:flex-row'}`}>
-                                            <Reveal from={i % 2 ? 'right' : 'left'} className={`flex w-full md:w-1/2 ${i % 2 ? 'md:justify-start' : 'md:justify-end'}`}>
-                                                <div className={`w-full max-w-md p-5 ${cardBase} ${cardLift}`}>{s.art}</div>
-                                            </Reveal>
-                                            <Reveal
-                                                from="scale"
-                                                delay={150}
-                                                className={`z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[22px] font-bold shadow-md ring-4 ring-[#F3FCF4] ${s.n === 5 ? 'bg-[#22C55E] text-[#181E00]' : 'bg-[#00241A] text-[#22C55E]'}`}
-                                                style={label}
-                                            >
-                                                {s.n}
-                                            </Reveal>
-                                            <Reveal from={i % 2 ? 'left' : 'right'} delay={120} className={`flex w-full flex-col gap-1 text-center md:w-1/2 ${i % 2 ? 'md:text-right' : 'md:text-left'}`}>
-                                                <span className="text-[11px] font-bold tracking-wider text-[#556500] uppercase" style={label}>{s.tag}</span>
-                                                <h3 className="text-xl font-semibold text-[#00241A]" style={head}>{s.title}</h3>
-                                                <p className="text-[15px] leading-6 text-[#414845]">{s.text}</p>
-                                            </Reveal>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                            <HowSteps />
                         </div>
                     </section>
 
