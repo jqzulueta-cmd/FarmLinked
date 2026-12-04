@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import Logo from '@/components/logo';
+import Logo, { LogoMark } from '@/components/logo';
+import { ArrowLeft } from 'lucide-react';
 import { type CSSProperties, type PropsWithChildren } from 'react';
 
 const BRAND = 'FarmLinked';
@@ -88,8 +89,51 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         caret-color: #111111;
                     }
                     .fl-auth [role="checkbox"] { border-radius: 0.35rem; }
-                    /* phones and tablets: the form reads centered, like the heading above it */
-                    @media (max-width: 1023px) { .fl-auth form label { text-align: center; } }
+                    /* phones and tablets: one dark screen, green button (":root .fl-auth.fl-auth" outranks .dark .fl-auth in dark.css and the inline light palette) */
+                    @media (max-width: 1023px) {
+                        :root .fl-auth.fl-auth {
+                            --background: #07130E !important; --color-background: #07130E !important;
+                            --foreground: #FFFFFF !important; --color-foreground: #FFFFFF !important;
+                            --primary: #22C55E !important; --color-primary: #22C55E !important;
+                            --primary-foreground: #06281E !important; --color-primary-foreground: #06281E !important;
+                            --muted-foreground: rgba(255,255,255,0.6) !important; --color-muted-foreground: rgba(255,255,255,0.6) !important;
+                            --border: rgba(255,255,255,0.14) !important; --color-border: rgba(255,255,255,0.14) !important;
+                            --input: rgba(255,255,255,0.14) !important; --color-input: rgba(255,255,255,0.14) !important;
+                            --ring: #22C55E !important; --color-ring: #22C55E !important;
+                            color: #FFFFFF !important;
+                            color-scheme: dark !important;
+                        }
+                        :root .fl-auth.fl-auth label {
+                            font-family: 'Figtree', system-ui, sans-serif;
+                            font-size: 14px;
+                            letter-spacing: normal;
+                            text-transform: none;
+                            color: rgba(255,255,255,0.85);
+                        }
+                        :root .fl-auth.fl-auth input:not([type="checkbox"]) {
+                            background: rgba(255,255,255,0.03);
+                            border-color: rgba(255,255,255,0.14);
+                            color: #FFFFFF;
+                        }
+                        :root .fl-auth.fl-auth input:not([type="checkbox"]):focus-visible {
+                            background: rgba(255,255,255,0.05);
+                            border-color: #22C55E;
+                        }
+                        :root .fl-auth.fl-auth input:-webkit-autofill,
+                        :root .fl-auth.fl-auth input:-webkit-autofill:focus {
+                            -webkit-box-shadow: 0 0 0 1000px #0E1F18 inset;
+                            -webkit-text-fill-color: #FFFFFF;
+                            caret-color: #FFFFFF;
+                        }
+                        :root .fl-auth.fl-auth form button:not([role="checkbox"]):not(.underline):not([aria-pressed]) {
+                            font-family: 'Figtree', system-ui, sans-serif;
+                            font-size: 15px;
+                            font-weight: 700;
+                            letter-spacing: normal;
+                            text-transform: none;
+                            box-shadow: 0 10px 30px -10px rgba(34,197,94,0.6);
+                        }
+                    }
                     .fl-auth a { text-underline-offset: 3px; }
 
                     @keyframes fl-rise {
@@ -113,10 +157,10 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                 `}</style>
             </Head>
 
-            <div className="fl-auth flex min-h-screen flex-col bg-white lg:flex-row" style={theme}>
+            <div className="fl-auth flex min-h-screen flex-col bg-white max-lg:bg-[#07130E] lg:flex-row" style={theme}>
                 {/* ───────── LEFT / TOP: welcome panel ───────── */}
                 <section
-                    className="relative flex flex-col overflow-hidden px-6 pt-6 pb-24 text-white sm:px-10 lg:min-h-screen lg:w-[48%] lg:px-14 lg:pt-10 lg:pb-10"
+                    className="relative flex flex-col overflow-hidden px-6 pt-6 pb-24 text-white max-lg:hidden sm:px-10 lg:min-h-screen lg:w-[48%] lg:px-14 lg:pt-10 lg:pb-10"
                     style={{ background: 'linear-gradient(160deg, #005a47 0%, #0D3B2E 55%, #00352a 100%)' }}
                 >
                     {/* lime glows + floating rings */}
@@ -178,7 +222,19 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                 </section>
 
                 {/* ───────── RIGHT / BOTTOM: form ───────── */}
-                <main className="relative flex flex-1 flex-col bg-white">
+                <main className="relative flex flex-1 flex-col bg-white max-lg:bg-[#07130E]">
+                    {/* phones: back button, then the glowing brand mark over a soft green light */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(34,197,94,0.22),transparent_70%)] lg:hidden" aria-hidden="true" />
+                    <div className="relative px-5 pt-5 lg:hidden">
+                        <Link href="/" aria-label="Back to home" className="flex size-11 items-center justify-center rounded-full bg-white/5 text-white ring-1 ring-white/10 hover:bg-white/10">
+                            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                        </Link>
+                        <div className="mx-auto -mt-2 flex size-28 items-center justify-center rounded-full ring-1 ring-[#22C55E]/15">
+                            <div className="flex size-20 items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#1f5a43,#07130E_70%)] shadow-[0_0_50px_rgba(34,197,94,0.35)] ring-1 ring-[#22C55E]/40">
+                                <LogoMark className="h-10 w-12" />
+                            </div>
+                        </div>
+                    </div>
                     <div className="hidden justify-end px-10 pt-8 lg:flex">
                         <Link
                             href="/"
@@ -189,23 +245,18 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                         </Link>
                     </div>
 
-                    <div className="flex flex-1 items-center justify-center px-6 pt-2 pb-12 sm:px-10">
+                    <div className="relative flex flex-1 justify-center px-6 pt-4 pb-10 sm:px-10 lg:items-center lg:pt-2 lg:pb-12">
                         <div className="fl-rise fl-rise-2 w-full max-w-sm">
                             <div className="mb-8 text-center">
-                                <h1 className="text-3xl leading-tight font-semibold text-[#111111] sm:text-4xl" style={{ letterSpacing: '-0.035em' }}>
+                                <h1 className="text-3xl leading-tight font-semibold text-[#111111] max-lg:text-white sm:text-4xl" style={{ letterSpacing: '-0.035em' }}>
                                     {title}
                                 </h1>
-                                {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 mx-auto">{description}</p>}
-                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#22C55E] mx-auto" />
+                                {description && <p className="mt-2 max-w-xs text-sm leading-snug text-[#111111]/65 mx-auto max-lg:text-white/60">{description}</p>}
+                                <span className="mt-5 block h-1 w-12 rounded-full bg-[#22C55E] mx-auto max-lg:hidden" />
                             </div>
 
                             {children}
 
-                            <div className="mt-8 text-center lg:hidden">
-                                <Link href="/" className="text-[11px] tracking-[0.14em] text-[#5A6B62] uppercase underline" style={{ fontFamily: MONO }}>
-                                    Back to home
-                                </Link>
-                            </div>
                         </div>
                     </div>
                 </main>

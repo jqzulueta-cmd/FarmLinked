@@ -73,19 +73,21 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             placeholder="Password"
                         />
                         <InputError message={errors.password} />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center space-x-3">
+                            <Checkbox id="remember" name="remember" tabIndex={3} checked={data.remember} onCheckedChange={(v) => setData('remember', v === true)} />
+                            <Label htmlFor="remember">Remember me</Label>
+                        </div>
                         {canResetPassword && (
-                            <TextLink href={route('password.request')} className="mt-1 ml-auto text-sm max-lg:mr-auto" tabIndex={5}>
+                            <TextLink href={route('password.request')} className="text-sm" tabIndex={5}>
                                 Forgot password?
                             </TextLink>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-center space-x-3 lg:justify-start">
-                        <Checkbox id="remember" name="remember" tabIndex={3} checked={data.remember} onCheckedChange={(v) => setData('remember', v === true)} />
-                        <Label htmlFor="remember">Remember me</Label>
-                    </div>
-
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
+                    <Button type="submit" className="mt-2 w-full" tabIndex={4} disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         Log in
                     </Button>
