@@ -70,6 +70,9 @@ function Tag({ children, center = false }: { children: ReactNode; center?: boole
     );
 }
 
+const themeToggle = 'rounded-full text-[#0D3B2E] ring-1 ring-[#0D3B2E]/15 [&_button]:rounded-full [&_button]:hover:bg-[#0D3B2E]/5 dark:text-white dark:ring-white/15 dark:[&_button]:hover:bg-white/10 dark:[&_button]:hover:text-white';
+const menuLink = 'block rounded-lg px-3 py-3 text-sm font-semibold text-[#0D3B2E] hover:bg-[#0D3B2E]/5 dark:text-white/90 dark:hover:bg-white/10';
+
 function LimeButton({ href, children }: { href: string; children: ReactNode }) {
     return (
         <Link
@@ -236,29 +239,29 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
             <div className="min-h-screen overflow-x-clip scroll-smooth bg-[#F3FCF4] text-[#151D19]" style={body}>
                 {/* ============ HEADER ============ */}
-                <header className="fixed top-0 right-0 left-0 z-50 border-b border-white/10 bg-[#0a1914]/75 backdrop-blur-md">
+                <header className="fixed top-0 right-0 left-0 z-50 border-b border-[#0D3B2E]/10 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#0a1914]/75">
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3.5 sm:px-6 lg:px-8">
                         <Link href="/" aria-label={BRAND}>
-                            <Logo tone="light" />
+                            <Logo />
                         </Link>
 
                         <nav className="hidden items-center gap-6 text-xs font-semibold tracking-wider uppercase xl:flex" style={label} aria-label="Sections">
                             {NAV.map((n) => (
-                                <a key={n.id} href={`#${n.id}`} className={`transition-colors ${active === n.id ? 'font-bold text-[#22C55E]' : 'text-white/80 hover:text-white'}`}>
+                                <a key={n.id} href={`#${n.id}`} className={`transition-colors ${active === n.id ? 'font-bold text-[#16A34A] dark:text-[#22C55E]' : 'text-[#0D3B2E]/70 hover:text-[#0D3B2E] dark:text-white/80 dark:hover:text-white'}`}>
                                     {n.label}
                                 </a>
                             ))}
                         </nav>
 
                         <div className="flex items-center gap-2 sm:gap-4">
-                            <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 max-[419px]:hidden [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
+                            <AppearanceToggleDropdown className={`${themeToggle} max-[419px]:hidden`} />
                             {auth.user ? (
                                 <Link href={route('dashboard')} className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-3 py-2 text-xs font-bold tracking-wider text-[#0D3B2E] uppercase sm:px-5" style={label}>
                                     Dashboard <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
                             ) : (
                                 <>
-                                    <Link href={route('login')} className="hidden text-xs font-semibold tracking-wider text-white/80 uppercase transition-colors hover:text-white sm:inline-flex" style={label}>
+                                    <Link href={route('login')} className="hidden text-xs font-semibold tracking-wider text-[#0D3B2E]/70 uppercase transition-colors hover:text-[#0D3B2E] sm:inline-flex dark:text-white/80 dark:hover:text-white" style={label}>
                                         Log in
                                     </Link>
                                     <Link
@@ -270,28 +273,28 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     </Link>
                                 </>
                             )}
-                            <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white xl:hidden">
+                            <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0D3B2E]/15 text-[#0D3B2E] xl:hidden dark:border-white/15 dark:text-white">
                                 {menu ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                             </button>
                         </div>
                     </div>
 
                     {menu && (
-                        <nav className="border-t border-white/10 bg-[#0a1914]/95 px-4 py-3 xl:hidden" aria-label="Sections">
+                        <nav className="border-t border-[#0D3B2E]/10 bg-white/95 px-4 py-3 xl:hidden dark:border-white/10 dark:bg-[#0a1914]/95" aria-label="Sections">
                             {NAV.map((n) => (
-                                <a key={n.id} href={`#${n.id}`} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                                <a key={n.id} href={`#${n.id}`} onClick={() => setMenu(false)} className={menuLink}>
                                     {n.label}
                                 </a>
                             ))}
                             {!auth.user && (
-                                <Link href={route('login')} className="block rounded-lg px-3 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                                <Link href={route('login')} className={menuLink}>
                                     Log in
                                 </Link>
                             )}
                             {/* very narrow phones: the header has no room for the theme switch, so it lives here */}
-                            <div className="flex items-center justify-between px-3 py-1 text-sm font-semibold text-white/90 min-[420px]:hidden">
+                            <div className="flex items-center justify-between px-3 py-1 text-sm font-semibold text-[#0D3B2E] min-[420px]:hidden dark:text-white/90">
                                 Theme
-                                <AppearanceToggleDropdown className="rounded-full text-white ring-1 ring-white/15 [&_button]:rounded-full [&_button]:hover:bg-white/10 [&_button]:hover:text-white" />
+                                <AppearanceToggleDropdown className={themeToggle} />
                             </div>
                         </nav>
                     )}
@@ -299,17 +302,17 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
 
                 <main>
                     {/* ============ HERO ============ */}
-                    <section id="home" className="relative overflow-hidden bg-[#00241A] px-6 pt-36 pb-20 text-white lg:px-8 lg:pb-28">
+                    <section id="home" className="relative overflow-hidden bg-[#E3F3E7] px-6 pt-36 pb-20 text-[#00241A] lg:px-8 lg:pb-28 dark:bg-[#00241A] dark:text-white">
                         <div className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-[#22C55E]/20 blur-3xl" aria-hidden="true" />
                         <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#A3D0BE]/15 blur-3xl" aria-hidden="true" />
 
                         <div className="relative z-10 mx-auto max-w-[1320px]">
                             <Reveal className="mb-5 flex justify-center">
-                                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+                                <div className="inline-flex items-center gap-2 rounded-full border border-[#0D3B2E]/10 bg-white/70 px-4 py-1.5 backdrop-blur-md dark:border-white/10 dark:bg-white/10">
                                     <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#22C55E]" />
-                                    <span className="text-[11px] font-bold tracking-wider text-[#22C55E] uppercase" style={label}>Direct farm-to-market</span>
-                                    <span className="text-xs text-white/40">|</span>
-                                    <span className="text-xs text-[#EDF6EF]">Fewer middlemen</span>
+                                    <span className="text-[11px] font-bold tracking-wider text-[#15803D] uppercase dark:text-[#22C55E]" style={label}>Direct farm-to-market</span>
+                                    <span className="text-xs text-[#0D3B2E]/30 dark:text-white/40">|</span>
+                                    <span className="text-xs text-[#0D3B2E] dark:text-[#EDF6EF]">Fewer middlemen</span>
                                 </div>
                             </Reveal>
 
@@ -318,26 +321,26 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                     <h1 className="max-w-3xl text-[40px] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-6xl" style={head}>
                                         Sell the harvest <br className="hidden sm:inline" />
                                         {/* phones: the phrase is wider than the screen, so it wraps inline and skips the underline */}
-                                        <span className="relative text-[#22C55E] sm:inline-block">
+                                        <span className="relative text-[#16A34A] sm:inline-block dark:text-[#22C55E]">
                                             before you plant it.
-                                            <svg className="absolute -bottom-2 left-0 hidden h-3 w-full text-[#22C55E]/60 sm:block" fill="none" viewBox="0 0 280 12" aria-hidden="true">
+                                            <svg className="absolute -bottom-2 left-0 hidden h-3 w-full text-[#16A34A]/60 sm:block dark:text-[#22C55E]/60" fill="none" viewBox="0 0 280 12" aria-hidden="true">
                                                 <path className="fl-draw" d="M3 9C60 3 200 2 277 8" stroke="currentColor" strokeLinecap="round" strokeWidth="4" />
                                             </svg>
                                         </span>
                                     </h1>
                                 </Reveal>
                                 <Reveal delay={160}>
-                                    <p className="max-w-2xl text-lg leading-7 text-[#E1EAE3]/90">
+                                    <p className="max-w-2xl text-lg leading-7 text-[#414845] dark:text-[#E1EAE3]/90">
                                         Local Filipino farmers post what they will grow. Buyers reserve it and agree on the price in advance, so crops do not go to waste and farmers are not squeezed on price.
                                     </p>
                                 </Reveal>
                                 <Reveal delay={240} className="flex flex-wrap items-center justify-center gap-3 pt-1">
                                     <LimeButton href={reg()}>Get started</LimeButton>
-                                    <a href="#how" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3.5 text-xs font-bold tracking-[0.08em] uppercase backdrop-blur-md transition-all hover:bg-white/20" style={label}>
+                                    <a href="#how" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-xs font-bold tracking-[0.08em] text-[#0D3B2E] uppercase shadow-sm ring-1 ring-[#0D3B2E]/10 backdrop-blur-md transition-all hover:bg-[#F3FCF4] dark:bg-white/10 dark:text-white dark:shadow-none dark:ring-0 dark:hover:bg-white/20" style={label}>
                                         <PlayCircle className="h-4 w-4" aria-hidden="true" /> How it works
                                     </a>
                                 </Reveal>
-                                <Reveal delay={320} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-[13px] font-medium text-[#EDF6EF]/90">
+                                <Reveal delay={320} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-[13px] font-medium text-[#414845] dark:text-[#EDF6EF]/90">
                                     <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Admin-vetted local farmers</span>
                                     <span className="inline-flex items-center gap-1.5"><Lock className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Secure online payment</span>
                                     <span className="inline-flex items-center gap-1.5"><Truck className="h-5 w-5 text-[#22C55E]" aria-hidden="true" /> Pickup or delivery</span>
