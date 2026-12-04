@@ -45,6 +45,8 @@ class AdminController extends Controller
             'attention' => collect()
                 ->concat(\App\Models\SellerApplication::with('user:id,name')->where('status', 'pending')->latest()->take(5)->get()
                     ->map(fn ($a) => ['who' => $a->user?->name ?? $a->full_name, 'what' => 'Seller application', 'at' => $a->created_at, 'status' => 'Pending', 'tone' => 'amber', 'href' => '/admin/seller-applications']))
+                ->concat(\App\Models\CourierApplication::with('user:id,name')->where('status', 'pending')->latest()->take(5)->get()
+                    ->map(fn ($a) => ['who' => $a->user?->name ?? $a->full_name, 'what' => 'Courier application', 'at' => $a->created_at, 'status' => 'Pending', 'tone' => 'amber', 'href' => '/admin/courier-applications']))
                 ->concat(\App\Models\Dispute::whereIn('status', ['open', 'escalated'])->latest()->take(5)->get()
                     ->map(fn ($d) => ['who' => 'Order FL-' . str_pad($d->order_id, 5, '0', STR_PAD_LEFT), 'what' => 'Dispute: ' . (\App\Models\Dispute::REASONS[$d->reason] ?? $d->reason), 'at' => $d->created_at, 'status' => ucfirst($d->status), 'tone' => 'red', 'href' => '/admin/disputes']))
                 ->concat(\App\Models\Report::with('user:id,name')->where('status', 'open')->latest()->take(5)->get()

@@ -37,11 +37,14 @@ class SellerApplicationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_if($user->role === 'farmer', 403);
+        abort_unless($user->role === 'buyer', 403); // couriers cannot become sellers too
 
         $latest = SellerApplication::where('user_id', $user->id)->latest()->first();
         if ($latest && $latest->status === 'pending') {
             return redirect()->route('sell.apply');
+        }
+        if (\App\Models\CourierApplication::where('user_id', $user->id)->where('status', 'pending')->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['full_name' => 'Your courier application is still being reviewed. An account can be a seller or a courier, not both.']);
         }
 
         $data = $request->validate([

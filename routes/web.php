@@ -57,6 +57,10 @@ Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified)
     Route::get('sell/apply', [SellerApplicationController::class, 'create'])->middleware($verified)->name('sell.apply');
     Route::post('sell/apply', [SellerApplicationController::class, 'store'])->middleware($verified)->name('sell.store');
 
+    // Become a courier
+    Route::get('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'create'])->middleware($verified)->name('deliver.apply');
+    Route::post('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'store'])->middleware($verified)->name('deliver.store');
+
     // Seller (farmer) area: only role = farmer gets in (checked inside the controller)
     Route::prefix('farmer')->name('farmer.')->group(function () {
         Route::get('/', [FarmerController::class, 'dashboard'])->name('dashboard');
@@ -167,6 +171,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/seller-applications/{application}/approve', [SellerApplicationAdminController::class, 'approve'])->name('seller-applications.approve');
     Route::post('/seller-applications/{application}/reject', [SellerApplicationAdminController::class, 'reject'])->name('seller-applications.reject');
     Route::get('/seller-applications/{application}/file/{type}', [SellerApplicationAdminController::class, 'file'])->name('seller-applications.file');
+
+    // Courier applications
+    Route::get('/courier-applications', [\App\Http\Controllers\Admin\CourierApplicationAdminController::class, 'index'])->name('courier-applications');
+    Route::post('/courier-applications/{application}/approve', [\App\Http\Controllers\Admin\CourierApplicationAdminController::class, 'approve'])->name('courier-applications.approve');
+    Route::post('/courier-applications/{application}/reject', [\App\Http\Controllers\Admin\CourierApplicationAdminController::class, 'reject'])->name('courier-applications.reject');
+    Route::get('/courier-applications/{application}/file/{type}', [\App\Http\Controllers\Admin\CourierApplicationAdminController::class, 'file'])->name('courier-applications.file');
 
     // Payments: pay farmers and collect commission
     Route::get('/payments', [PaymentAdminController::class, 'index'])->name('payments');

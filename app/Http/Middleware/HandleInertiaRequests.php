@@ -204,6 +204,7 @@ class HandleInertiaRequests extends Middleware
             // admin sidebar badges: what is waiting on an admin
             'adminCounts' => fn () => $request->user()?->role === 'admin' ? [
                 'applications' => \App\Models\SellerApplication::where('status', 'pending')->count(),
+                'couriers' => \App\Models\CourierApplication::where('status', 'pending')->count(),
                 'disputes' => \App\Models\Dispute::whereIn('status', ['open', 'escalated'])->count(),
                 'reports' => \App\Models\Report::where('status', 'open')->count(),
             ] : null,

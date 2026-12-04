@@ -29,6 +29,8 @@ class FeedController extends Controller
             'siteReview' => DB::table('platform_reviews')->where('user_id', $user->id)->first(['rating', 'comment']),
             'sellerStatus' => $status,
             'rejectionNote' => $status === 'rejected' ? $application?->admin_note : null,
+            // courier applications only matter to plain buyers (one role per account)
+            'courierStatus' => $user->role === 'buyer' && ! $status ? \App\Models\CourierApplication::where('user_id', $user->id)->latest()->value('status') : null,
         ]);
     }
 

@@ -26,6 +26,7 @@ import {
     Store,
     Wheat,
     X,
+    Truck,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -72,6 +73,7 @@ type Product = {
 type Props = {
     products: Product[];
     sellerStatus: 'pending' | 'approved' | 'rejected' | null;
+    courierStatus: 'pending' | 'approved' | 'rejected' | null;
     rejectionNote: string | null;
     canRateSite: boolean;
     siteReview: { rating: number; comment: string | null } | null;
@@ -100,10 +102,27 @@ function SellBanner({ status, note }: { status: Props['sellerStatus']; note: str
         button = 'Apply again';
     }
 
+    return <Banner icon={Store} title={title} text={text} href={href} button={button} />;
+}
+
+/* Next to the Sell card: buyers can also apply to deliver orders (one role per account, so only when not applying to sell) */
+function CourierBanner({ status }: { status: Props['courierStatus'] }) {
+    const [title, text, button] =
+        status === 'pending'
+            ? ['Your courier application is under review', 'An admin is checking your ID and license. You can deliver once it is approved.', 'View status']
+            : status === 'rejected'
+              ? ['Your courier application was not approved', 'Please check your details and try again.', 'Apply again']
+              : ['Deliver with FarmLinked', 'Earn the delivery fee on orders near you.', 'Apply as courier'];
+
+    return <Banner icon={Truck} title={title} text={text} href="/deliver/apply" button={button} />;
+}
+
+/* TOP BANNER look, shared by the Sell and courier cards */
+function Banner({ icon: Icon, title, text, href, button }: { icon: typeof Store; title: string; text: string; href: string; button: string }) {
     return (
         <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#0D3B2E] px-5 py-4 text-white shadow-sm sm:px-6">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#22C55E]/15 text-[#22C55E]">
-                <Store className="h-5 w-5" aria-hidden="true" />
+                <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-[16rem] flex-1">
                 <h2 className="text-[17px] leading-snug font-bold">{title}</h2>
@@ -261,7 +280,7 @@ function Post({ p }: { p: Product }) {
     );
 }
 
-export default function Dashboard({ products, sellerStatus, rejectionNote, canRateSite, siteReview }: Props) {
+export default function Dashboard({ products, sellerStatus, courierStatus, rejectionNote, canRateSite, siteReview }: Props) {
     const isAdmin = useIsAdmin();
     const [category, setCategory] = useState('All');
     const query = new URLSearchParams(usePage().url.split('?')[1]).get('q') ?? ''; // typed in the top bar
@@ -313,7 +332,13 @@ export default function Dashboard({ products, sellerStatus, rejectionNote, canRa
             <OnboardingModal />
 
             <div className="flex flex-col gap-5">
-                {!isAdmin && <SellBanner status={sellerStatus} note={rejectionNote} />}
+                {!isAdmin && (
+                    <div className="grid gap-5 lg:grid-cols-2 lg:[&>:only-child]:col-span-2">
+                        {/* one role per account: no Sell card while a courier application waits, no courier card once applying to sell */}
+                        {courierStatus !== 'pending' && <SellBanner status={sellerStatus} note={rejectionNote} />}
+                        {!sellerStatus && <CourierBanner status={courierStatus} />}
+                    </div>
+                )}
 
                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
                     {/* Filters */}

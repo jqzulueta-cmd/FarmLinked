@@ -653,6 +653,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 <ul className="space-y-3 text-[13px] text-white/65">
                                     <li><a href="#roles" className="transition-colors hover:text-white">Sell as a farmer</a></li>
                                     <li><a href="#pre-orders" className="transition-colors hover:text-white">Buy fresh produce</a></li>
+                                    <li><Link href="/deliver/apply" className="transition-colors hover:text-white">Deliver as a courier</Link></li>
                                     <li><Link href={reg()} className="transition-colors hover:text-white">Register</Link></li>
                                     <li><Link href={route('login')} className="transition-colors hover:text-white">Log in</Link></li>
                                 </ul>

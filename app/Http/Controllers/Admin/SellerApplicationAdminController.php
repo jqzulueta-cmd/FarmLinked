@@ -40,6 +40,7 @@ class SellerApplicationAdminController extends Controller
     public function approve(Request $request, SellerApplication $application): RedirectResponse
     {
         abort_unless($application->status === 'pending', 422);
+        abort_unless($application->user->role === 'buyer', 422, 'This account is no longer a buyer.'); // e.g. became a courier meanwhile
 
         DB::transaction(function () use ($request, $application) {
             $application->update([

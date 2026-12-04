@@ -28,6 +28,7 @@ import {
     Users,
     Wallet,
     type LucideIcon,
+    Truck,
 } from 'lucide-react';
 import { Fragment } from 'react';
 
@@ -237,6 +238,7 @@ const adminItems: NavItem[] = [
     { title: 'Dashboard', href: '/admin', icon: LayoutGrid, exact: true },
     { title: 'Users', href: '/admin/users', icon: Users, section: 'People' },
     { title: 'Seller Requests', href: '/admin/seller-applications', icon: BadgeCheck, section: 'People' },
+    { title: 'Courier Requests', href: '/admin/courier-applications', icon: Truck, section: 'People' },
     { title: 'Login Activity', href: '/admin/login-activity', icon: History, section: 'Records' },
     { title: 'Transactions', href: '/admin/payments', icon: Wallet, section: 'Records' },
     { title: 'Disputes', href: '/admin/disputes', icon: AlertTriangle, section: 'Records' },
@@ -281,9 +283,10 @@ export function AppSidebar() {
     /* Admins can switch between the admin side and the user side */
     // account settings are opened from the admin Profile menu, so they keep the admin menu
     const inAdminArea = page.url.startsWith('/admin') || page.url.startsWith('/settings');
-    const counts = (page.props as { adminCounts?: { applications: number; disputes: number; reports: number } | null }).adminCounts;
+    const counts = (page.props as { adminCounts?: { applications: number; couriers: number; disputes: number; reports: number } | null }).adminCounts;
     const adminBadges: Record<string, Pick<NavItem, 'badge' | 'badgeTone'>> = {
         '/admin/seller-applications': { badge: counts?.applications, badgeTone: 'amber' },
+        '/admin/courier-applications': { badge: counts?.couriers, badgeTone: 'amber' },
         '/admin/disputes': { badge: counts?.disputes, badgeTone: 'red' },
         '/admin/reports': { badge: counts?.reports, badgeTone: 'red' },
     };
