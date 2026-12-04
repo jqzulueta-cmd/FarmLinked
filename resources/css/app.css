@@ -224,6 +224,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, currentCol
 @keyframes fl-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fl-page { animation: fl-page 0.35s ease-out both; }
 .font-label { font-family: var(--font-label); }
+/* the fade-in transform would make the full-screen phone chat (position: fixed) sit inside the page box */
+@media (max-width: 767px) { .fl-page:has([data-chat-open]) { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   .fl-card { transition: none; }
   .fl-card:hover { transform: none; }

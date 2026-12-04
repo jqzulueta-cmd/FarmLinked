@@ -74,7 +74,8 @@ export default function Messages({ threads, active, earlier, profile }: { thread
                         No messages yet. Open a product and tap “Message farmer” to start a chat.
                     </p>
                 ) : (
-                    <div className="grid overflow-hidden fl-panel md:h-[72vh] md:min-h-[460px] md:grid-cols-[300px_1fr] dark:bg-neutral-900">
+                    // phones: the list runs edge to edge (cancels the layout's px-4 / sm:px-6)
+                    <div className="grid overflow-hidden fl-panel max-md:-mx-4 max-md:rounded-none max-md:border-x-0 max-md:shadow-none sm:max-md:-mx-6 md:h-[72vh] md:min-h-[460px] md:grid-cols-[300px_1fr] dark:bg-neutral-900">
                         {/* conversation list */}
                         <div className={`flex min-h-0 flex-col md:border-r ${chatOpen ? 'max-md:hidden' : ''}`}>
                             <label className="m-3 flex h-10 items-center gap-2 rounded-full bg-[#F3FCF4] px-4 text-sm text-muted-foreground dark:bg-neutral-800">
@@ -112,9 +113,10 @@ export default function Messages({ threads, active, earlier, profile }: { thread
                         </div>
 
                         {/* open chat */}
-                        <div className={`flex h-[calc(100dvh-12rem)] min-h-[420px] flex-col md:h-auto md:min-h-0 ${chatOpen ? '' : 'max-md:hidden'}`}>
-                            <div className="flex items-center gap-2 border-b px-2 py-2 md:px-4">
-                                <button type="button" onClick={() => setChatOpen(false)} aria-label="Back to conversations" className="flex size-10 items-center justify-center rounded-full hover:bg-[#F3FCF4] md:hidden dark:hover:bg-neutral-800">
+                        {/* phones: the open chat takes the whole screen, over the app bar and bottom nav, like a messaging app */}
+                        <div data-chat-open={chatOpen || undefined} className={`flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-40 max-md:h-dvh max-md:bg-card ${chatOpen ? '' : 'max-md:hidden'}`}>
+                            <div className="flex items-center gap-2 border-b px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:px-4 md:pt-2">
+                                <button type="button" onClick={() => setChatOpen(false)} aria-label="Back to conversations" className="flex size-11 items-center justify-center rounded-full hover:bg-[#F3FCF4] md:hidden dark:hover:bg-neutral-800">
                                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                                 </button>
                                 <button type="button" onClick={() => setShowProfile(true)} disabled={!profile} className="flex min-w-0 items-center gap-3 rounded-full py-1 pr-3 text-left hover:bg-[#F3FCF4] dark:hover:bg-neutral-800">
@@ -126,7 +128,7 @@ export default function Messages({ threads, active, earlier, profile }: { thread
                                 </button>
                             </div>
 
-                            <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-4">
+                            <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain px-3 py-4 md:px-4">
                                 {earlier !== null && (
                                     <button type="button" onClick={loadEarlier} className="fl-chip mx-auto shrink-0">
                                         Load earlier messages
@@ -168,9 +170,9 @@ export default function Messages({ threads, active, earlier, profile }: { thread
                                     {error && <span role="alert" className="text-red-600">{error}</span>}
                                 </div>
                             )}
-                            <div className="flex items-center gap-2 border-t p-3">
+                            <div className="flex items-center gap-2 border-t px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                                 <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-                                <button type="button" onClick={() => picker.current?.click()} aria-label="Attach a photo" title="Attach a photo" className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#15803D] hover:bg-[#F3FCF4] dark:text-[#4ADE80] dark:hover:bg-neutral-800">
+                                <button type="button" onClick={() => picker.current?.click()} aria-label="Attach a photo" title="Attach a photo" className="flex size-11 md:size-10 shrink-0 items-center justify-center rounded-full text-[#15803D] hover:bg-[#F3FCF4] dark:text-[#4ADE80] dark:hover:bg-neutral-800">
                                     <ImagePlus className="h-5 w-5" aria-hidden="true" />
                                 </button>
                                 <input
@@ -180,9 +182,9 @@ export default function Messages({ threads, active, earlier, profile }: { thread
                                     onKeyDown={(e) => e.key === 'Enter' && send()}
                                     placeholder="Type a message"
                                     aria-label="Message"
-                                    className="h-10 min-w-0 flex-1 rounded-full bg-[#F3FCF4] px-4 text-sm outline-none focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800"
+                                    className="h-11 min-w-0 flex-1 rounded-full bg-[#F3FCF4] px-4 text-base outline-none md:h-10 md:text-sm focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800"
                                 />
-                                <button onClick={send} disabled={busy} aria-label="Send" title="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E] disabled:opacity-50">
+                                <button onClick={send} disabled={busy} aria-label="Send" title="Send" className="flex size-11 md:size-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-[#0D3B2E] disabled:opacity-50">
                                     <SendHorizontal className="h-5 w-5" aria-hidden="true" />
                                 </button>
                             </div>
