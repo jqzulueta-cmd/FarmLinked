@@ -32,7 +32,7 @@ export default function Dashboard({ stats, months, attention }: { stats: S; mont
     <>
       <Head title="Dashboard" />
       <Page title="Dashboard" subtitle="Overall progress of FarmLinked at a glance." action={
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {exports.map((e) => (
             <a key={e.what} href={`/admin/export/${e.what}`} className={`${btnGhost} gap-1.5`} download>
               <Download className="h-4 w-4" aria-hidden="true" /> {e.label} CSV
