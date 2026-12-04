@@ -633,34 +633,33 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                 </main>
 
                 {/* ============ FOOTER ============ */}
-                <footer className="p-3 sm:px-6">
-                    <div className="mx-auto max-w-[1320px] overflow-hidden rounded-3xl bg-[#0D3B2E] text-white">
-                        <div className="grid gap-10 p-8 sm:p-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+                <footer className="mt-10 bg-[#00241A] bg-[radial-gradient(ellipse_at_top_left,rgba(34,197,94,0.12),transparent_55%)] text-white">
+                    <div className="mx-auto max-w-[1320px] px-6 lg:px-8">
+                        <div className="grid gap-10 py-14 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                             <div className="max-w-xs">
                                 <Link href="/" aria-label={BRAND} className="inline-flex"><Logo tone="light" /></Link>
-                                <p className="mt-4 text-sm leading-relaxed text-white/70">Fresh produce, straight from local farmers to your table. Pre-order, pay online and pick up or get it delivered.</p>
-                                <Link href={reg()} className="mt-5 inline-flex h-11 items-center rounded-full bg-[#22C55E] px-6 text-sm font-bold text-[#0D3B2E] hover:brightness-95">Create free account</Link>
+                                <p className="mt-5 text-[13px] leading-relaxed text-white/65">Fresh produce, straight from local farmers to your table. Pre-order, pay online and pick up or get it delivered.</p>
                             </div>
-                            <nav aria-label="Explore" className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Explore</p>
-                                <ul className="space-y-2.5 text-white/80">
+                            <nav aria-label="Explore">
+                                <p className="mb-4 text-sm font-semibold text-white">Explore</p>
+                                <ul className="space-y-3 text-[13px] text-white/65">
                                     {NAV.slice(0, 4).map((n) => (
-                                        <li key={n.id}><a href={`#${n.id}`} className="hover:text-white hover:underline">{n.label}</a></li>
+                                        <li key={n.id}><a href={`#${n.id}`} className="transition-colors hover:text-white">{n.label}</a></li>
                                     ))}
                                 </ul>
                             </nav>
-                            <nav aria-label="Join" className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Join</p>
-                                <ul className="space-y-2.5 text-white/80">
-                                    <li><a href="#roles" className="hover:text-white hover:underline">Sell as a farmer</a></li>
-                                    <li><a href="#pre-orders" className="hover:text-white hover:underline">Buy fresh produce</a></li>
-                                    <li><Link href={reg()} className="hover:text-white hover:underline">Register</Link></li>
-                                    <li><Link href={route('login')} className="hover:text-white hover:underline">Log in</Link></li>
+                            <nav aria-label="Join">
+                                <p className="mb-4 text-sm font-semibold text-white">Join</p>
+                                <ul className="space-y-3 text-[13px] text-white/65">
+                                    <li><a href="#roles" className="transition-colors hover:text-white">Sell as a farmer</a></li>
+                                    <li><a href="#pre-orders" className="transition-colors hover:text-white">Buy fresh produce</a></li>
+                                    <li><Link href={reg()} className="transition-colors hover:text-white">Register</Link></li>
+                                    <li><Link href={route('login')} className="transition-colors hover:text-white">Log in</Link></li>
                                 </ul>
                             </nav>
-                            <div className="text-sm">
-                                <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-[#22C55E] uppercase" style={label}>Why FarmLinked</p>
-                                <ul className="space-y-2.5 text-white/80">
+                            <div>
+                                <p className="mb-4 text-sm font-semibold text-white">Why FarmLinked</p>
+                                <ul className="space-y-3 text-[13px] text-white/65">
                                     <li className="flex items-center gap-2"><UserRound className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Verified farmers</li>
                                     <li className="flex items-center gap-2"><Tags className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Farmers set fair prices</li>
                                     <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-[#22C55E]" aria-hidden="true" /> Refunds if something is wrong</li>
@@ -668,7 +667,7 @@ export default function Welcome({ crops = [] }: { crops?: Crop[] }) {
                                 </ul>
                             </div>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-8 py-5 text-xs text-white/60 sm:px-12">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-white/55">
                             <p>© {new Date().getFullYear()} FarmLinked. All rights reserved.</p>
                             <p>Made for local Filipino farmers.</p>
                         </div>
