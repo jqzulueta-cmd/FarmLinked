@@ -28,9 +28,9 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
 
   const demote = async (u: U) =>
     (await confirmAsk({
-      title: `Make ${u.name} a buyer?`,
+      title: `Remove courier access from ${u.name}?`,
       message: 'They stop being a courier and can still log in and shop. Their past deliveries stay. They can apply as a courier again.',
-      action: 'Make buyer',
+      action: 'Remove courier access',
       danger: true,
     })) &&
     router.post(`/admin/users/${u.id}/revoke`, {}, { preserveScroll: true, onError: (e) => void notify(e.courier ?? 'Could not change this account.') });
@@ -107,7 +107,7 @@ export default function Users({ buyers, farmers, couriers, deleted, filters }: {
                     {tab === 'couriers' && (
                       <button onClick={() => demote(u)} title="Becomes a buyer. Past deliveries stay; they can apply again."
                         className="rounded-full border border-amber-600/40 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
-                        Make buyer
+                        Remove courier access
                       </button>
                     )}
                     <button onClick={() => suspend(u)} title={u.suspended_at ? 'They can log in again.' : "Can't log in until unblocked."}
