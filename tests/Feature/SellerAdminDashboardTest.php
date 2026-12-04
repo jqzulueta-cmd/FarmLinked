@@ -43,6 +43,11 @@ class SellerAdminDashboardTest extends TestCase
 
         $this->actingAs($admin)->get('/admin')->assertInertia(fn ($p) => $p
             ->where('attention.0.who', 'Juan')
-            ->where('attention.0.what', 'Seller application'));
+            ->where('attention.0.what', 'Seller application')
+            ->where('adminCounts.applications', 1)
+            ->where('adminCounts.disputes', 0));
+
+        // only admins get the sidebar counts
+        $this->actingAs($applicant)->get('/dashboard')->assertInertia(fn ($p) => $p->where('adminCounts', null));
     }
 }

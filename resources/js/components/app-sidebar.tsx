@@ -1,6 +1,8 @@
 import Logo, { LogoMark } from '@/components/logo';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { UserMenuContent } from '@/components/user-menu-content';
+import { type User } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -15,12 +17,10 @@ import {
     History,
     Home,
     LayoutGrid,
-    LogOut,
     MessageSquare,
     Package,
     PlusCircle,
     RotateCcw,
-    Settings,
     ShoppingCart,
     SquareCheckBig,
     Star,
@@ -38,6 +38,8 @@ type NavItem = {
     href: string;
     icon: LucideIcon;
     badge?: number;
+    /* badge colour: amber = waiting for review, red = something went wrong */
+    badgeTone?: 'amber' | 'red';
     exact?: boolean;
     /* small label shown above the first item of each group */
     section?: string;
@@ -248,6 +250,7 @@ export function AppSidebar() {
     const unread = Number(props.unreadMessages ?? 0);
     const initial = (props.auth?.user?.name ?? 'F').trim().charAt(0).toUpperCase();
     const isAdmin = props.auth?.user?.role === 'admin';
+    const user = props.auth?.user as User | undefined;
     const isFarmer = props.auth?.user?.role === 'farmer';
 
     const memberItems: NavItem[] = [
@@ -278,7 +281,16 @@ export function AppSidebar() {
     /* Admins can switch between the admin side and the user side */
     // account settings are opened from the admin Profile menu, so they keep the admin menu
     const inAdminArea = page.url.startsWith('/admin') || page.url.startsWith('/settings');
-    const adminMenu: NavItem[] = [...adminItems];
+    const counts = (page.props as { adminCounts?: { applications: number; disputes: number; reports: number } | null }).adminCounts;
+    const adminBadges: Record<string, Pick<NavItem, 'badge' | 'badgeTone'>> = {
+        '/admin/seller-applications': { badge: counts?.applications, badgeTone: 'amber' },
+        '/admin/disputes': { badge: counts?.disputes, badgeTone: 'red' },
+        '/admin/reports': { badge: counts?.reports, badgeTone: 'red' },
+    };
+    const adminMenu: NavItem[] = [
+        ...adminItems.map((i) => ({ ...i, ...adminBadges[i.href] })),
+        { title: 'View store', href: '/dashboard', icon: Store, exact: true, card: true, hint: 'See what buyers see' },
+    ];
     const userSideMenu: NavItem[] = [
         ...memberItems,
         { title: 'Back to admin', href: '/admin', icon: LayoutGrid, exact: true, section: 'Admin', card: true, hint: 'Admin dashboard' },
@@ -376,7 +388,13 @@ export function AppSidebar() {
                                                 {!!item.badge && item.badge > 0 ? (
                                                     <span
                                                         className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold group-data-[collapsible=icon]:hidden ${
-                                                            active ? 'bg-[#0D3B2E] text-[#22C55E]' : 'bg-[#22C55E] text-[#0D3B2E]'
+                                                            active
+                                                                ? 'bg-[#0D3B2E] text-[#22C55E]'
+                                                                : item.badgeTone === 'amber'
+                                                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200'
+                                                                  : item.badgeTone === 'red'
+                                                                    ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-200'
+                                                                    : 'bg-[#22C55E] text-[#0D3B2E]'
                                                         }`}
                                                     >
                                                         {item.badge}
@@ -434,24 +452,8 @@ export function AppSidebar() {
                                         <ChevronUp className="ml-auto !h-4 !w-4 text-[#0D3B2E]/60 transition-transform group-data-[collapsible=icon]:hidden group-data-[state=closed]:rotate-180 dark:text-white/70" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    side="top"
-                                    align="start"
-                                    className="w-56 rounded-2xl border-[rgba(17,17,17,0.08)] bg-white p-1.5 shadow-xl"
-                                >
-                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#22C55E]/50 focus:text-[#0D3B2E]">
-                                        <Link href="/settings/profile" className="flex w-full items-center gap-2">
-                                            <Settings className="h-4 w-4" />
-                                            Settings
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem asChild className="rounded-xl text-[#0D3B2E] focus:bg-[#22C55E]/50 focus:text-[#0D3B2E]">
-                                        <Link method="post" href="/logout" as="button" className="flex w-full items-center gap-2">
-                                            <LogOut className="h-4 w-4" />
-                                            Log out
-                                        </Link>
-                                    </DropdownMenuItem>
+                                <DropdownMenuContent side="top" align="start" className="w-60 rounded-2xl p-1.5 shadow-xl">
+                                    {user && <UserMenuContent user={user} />}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </SidebarMenuItem>

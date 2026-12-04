@@ -201,6 +201,13 @@ class HandleInertiaRequests extends Middleware
 
             'unreadMessages' => fn () => $request->user() ? \Illuminate\Support\Facades\DB::table('messages')->where('recipient_id', $request->user()->id)->whereNull('read_at')->count() : 0,
 
+            // admin sidebar badges: what is waiting on an admin
+            'adminCounts' => fn () => $request->user()?->role === 'admin' ? [
+                'applications' => \App\Models\SellerApplication::where('status', 'pending')->count(),
+                'disputes' => \App\Models\Dispute::whereIn('status', ['open', 'escalated'])->count(),
+                'reports' => \App\Models\Report::where('status', 'open')->count(),
+            ] : null,
+
             // Bell: unread messages per sender + my orders changed in the last 7 days
             'notifications' => fn () => $request->user() ? $this->notifications($request->user()->id) : [],
 
