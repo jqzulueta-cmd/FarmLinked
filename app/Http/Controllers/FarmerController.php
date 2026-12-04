@@ -230,6 +230,9 @@ class FarmerController extends Controller
         $today = now('Asia/Manila')->toDateString();
         $notPast = fn (string $key) => $product?->$key && $product->$key->format('Y-m-d') === $request->input($key) ? [] : ['after_or_equal:' . $today];
 
+        // pieces, trays, packs... are counted in whole numbers; only kg and liter take decimals
+        $count = in_array($request->input('unit'), ['kg', 'liter'], true) ? [] : ['integer'];
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -240,8 +243,8 @@ class FarmerController extends Controller
             'unit_options' => ['required', 'array'],
             'unit_options.*' => ['nullable', 'numeric', 'max:10000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:100000'],
-            'stock' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
-            'low_stock' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
+            'stock' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000', ...$count],
+            'low_stock' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:100000', ...$count],
             'harvest_date' => ['nullable', 'date', 'before:2100-01-01', ...$notPast('harvest_date')],
             'best_before' => ['nullable', 'date', 'after_or_equal:harvest_date', 'before:2100-01-01', ...$notPast('best_before')],
             'photo' => ['nullable', 'image', 'max:4096'],

@@ -156,6 +156,10 @@ class IptFlowTest extends TestCase
 
         $this->actingAs($farmer)->post('/farmer/products', $eggs)->assertSessionHasErrors('size');
         $this->actingAs($farmer)->post('/farmer/products', $eggs + ['size' => 'Jumbo'])->assertSessionHasErrors('size');
+        // pieces are whole and never negative
+        $this->actingAs($farmer)->post('/farmer/products', ['stock' => 2.5, 'size' => 'Large'] + $eggs)->assertSessionHasErrors('stock');
+        $this->actingAs($farmer)->post('/farmer/products', ['stock' => -1, 'price' => -1, 'size' => 'Large'] + $eggs)->assertSessionHasErrors(['stock', 'price']);
+        $this->actingAs($farmer)->post('/farmer/products', ['stock' => 'abc', 'size' => 'Large'] + $eggs)->assertSessionHasErrors('stock');
         $this->actingAs($farmer)->post('/farmer/products', $eggs + ['size' => 'Large'])->assertSessionHasNoErrors();
         $this->actingAs($farmer)->post('/farmer/products', ['name' => 'Extra Large brown eggs'] + $eggs + ['size' => 'Extra Large'])->assertSessionHasNoErrors();
         $this->actingAs($farmer)->post('/farmer/products', ['name' => 'Rice', 'category' => 'Rice and Grains', 'unit' => 'kg', 'kg_per_base' => 1, 'unit_options' => ['sack' => 25], 'price' => 50, 'stock' => 10, 'size' => 'Large'])->assertSessionHasNoErrors();

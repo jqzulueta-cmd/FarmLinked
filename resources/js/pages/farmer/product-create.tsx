@@ -7,8 +7,8 @@ import { fits } from '@/lib/limits';
 import { unitLabel } from '@/lib/units';
 import { Head, useForm } from '@inertiajs/react';
 import { Camera, ImagePlus } from 'lucide-react';
-import { useMemo, useRef } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { useMemo, useRef } from 'react';
 
 const breadcrumbs = [
     { title: 'My Products', href: '/farmer/products' },
@@ -18,7 +18,19 @@ const breadcrumbs = [
 const input =
     'w-full rounded-xl border bg-[#F3FCF4] px-3 py-2.5 text-sm font-normal text-neutral-900 outline-none focus:border-[#0D3B2E] focus:ring-2 focus:ring-[#22C55E] dark:bg-neutral-800 dark:text-white';
 
-function Field({ label, required, error, className = '', children }: { label: string; required?: boolean; error?: string; className?: string; children: ReactNode }) {
+function Field({
+    label,
+    required,
+    error,
+    className = '',
+    children,
+}: {
+    label: string;
+    required?: boolean;
+    error?: string;
+    className?: string;
+    children: ReactNode;
+}) {
     return (
         <label className={`flex flex-col gap-1 text-sm font-semibold ${className}`}>
             <span>
@@ -49,7 +61,17 @@ type Editing = {
 };
 
 // one page for both: Add product, and Edit product when `product` is given
-export default function ProductCreate({ categories, eggSizes, deliveryRules, product }: { categories: Record<string, string[]>; eggSizes: Record<string, number>; deliveryRules: { min_kg: number; max_km: number }; product?: Editing }) {
+export default function ProductCreate({
+    categories,
+    eggSizes,
+    deliveryRules,
+    product,
+}: {
+    categories: Record<string, string[]>;
+    eggSizes: Record<string, number>;
+    deliveryRules: { min_kg: number; max_km: number };
+    product?: Editing;
+}) {
     const { data, setData, post, transform, processing, errors } = useForm({
         name: product?.name ?? '',
         description: product?.description ?? '',
@@ -69,6 +91,7 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
     const fileRef = useRef<HTMLInputElement>(null);
     const preview = useMemo(() => (data.photo ? URL.createObjectURL(data.photo) : (product?.photo ?? null)), [data.photo, product?.photo]);
     const mainUnit = unitLabel(data.unit) || 'unit';
+    const whole = !['kg', 'liter'].includes(data.unit); // pieces, trays, packs... are counted, never 2.5
     // dates start today; when editing, an older saved date is still accepted
     const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
     const floor = (saved?: string) => (saved && saved < today ? saved : today);
@@ -96,17 +119,27 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
 
     return (
         <AppLayout breadcrumbs={product ? [breadcrumbs[0], { title: 'Edit Product', href: `/farmer/products/${product.id}/edit` }] : breadcrumbs}>
-            <Head title={product ? "Edit Product" : "Add Product"} />
+            <Head title={product ? 'Edit Product' : 'Add Product'} />
             <form onSubmit={submit} className="flex w-full flex-col gap-5">
                 <PageHeader
                     title={product ? 'Edit product' : 'Add product'}
-                    subtitle={product ? 'Changes show to buyers right away. Orders already placed keep their old price.' : 'This will be posted on the Home feed for buyers.'}
+                    subtitle={
+                        product
+                            ? 'Changes show to buyers right away. Orders already placed keep their old price.'
+                            : 'This will be posted on the Home feed for buyers.'
+                    }
                 />
 
                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[3fr_2fr]">
-                    <div className="grid items-start gap-4 fl-panel p-4 sm:grid-cols-2 sm:p-6">
+                    <div className="fl-panel grid items-start gap-4 p-4 sm:grid-cols-2 sm:p-6">
                         <Field label="Product name" required error={errors.name}>
-                            <input required className={input} placeholder="e.g. Fresh tomatoes" value={data.name} onChange={(e) => setData('name', e.target.value)} />
+                            <input
+                                required
+                                className={input}
+                                placeholder="e.g. Fresh tomatoes"
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                            />
                         </Field>
 
                         <ProductUnitFields
@@ -121,7 +154,12 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                             errors={errors as Record<string, string | undefined>}
                         >
                             <Field label="Description (optional)" error={errors.description} className="sm:col-span-2">
-                                <textarea className={input} rows={3} value={data.description} onChange={(e) => setData('description', e.target.value)} />
+                                <textarea
+                                    className={input}
+                                    rows={3}
+                                    value={data.description}
+                                    onChange={(e) => setData('description', e.target.value)}
+                                />
                             </Field>
                         </ProductUnitFields>
 
@@ -145,45 +183,94 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                                                 value={size}
                                                 checked={data.size === size}
                                                 // weight follows the main unit: a tray holds 30 eggs
-                                                onChange={() => setData({ ...data, size, kg_per_base: data.unit === 'tray' ? Math.round(kg * 30 * 1000) / 1000 : kg })}
+                                                onChange={() =>
+                                                    setData({
+                                                        ...data,
+                                                        size,
+                                                        kg_per_base: data.unit === 'tray' ? Math.round(kg * 30 * 1000) / 1000 : kg,
+                                                    })
+                                                }
                                                 className="sr-only"
                                             />
                                             {size}
                                         </label>
                                     ))}
                                 </div>
-                                <span className="text-xs font-normal text-muted-foreground">
-                                    Applies to pieces and trays. Picking a size fills in the weight per piece; change it if yours differ. Selling several sizes? Post one
-                                    listing per size.
+                                <span className="text-muted-foreground text-xs font-normal">
+                                    Applies to pieces and trays. Picking a size fills in the weight per piece; change it if yours differ. Selling
+                                    several sizes? Post one listing per size.
                                 </span>
                                 {errors.size && <span className="text-xs font-normal text-red-600">{errors.size}</span>}
                             </fieldset>
                         )}
 
                         <Field label={`Price per ${mainUnit} (₱)`} required error={errors.price}>
-                            <input required className={input} type="number" min="0" step="0.01" value={data.price} max="100000" onChange={(e) => fits(e.target.value, 100000) && setData('price', e.target.value)} />
+                            <input
+                                required
+                                className={input}
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={data.price}
+                                max="100000"
+                                onChange={(e) => fits(e.target.value, 100000) && setData('price', e.target.value)}
+                            />
                         </Field>
                         <Field label={`Stock available (${mainUnit})`} required error={errors.stock}>
-                            <input required className={input} type="number" min="0" step="0.01" value={data.stock} max="100000" onChange={(e) => fits(e.target.value, 100000) && setData('stock', e.target.value)} />
+                            <input
+                                required
+                                className={input}
+                                type="number"
+                                min="0"
+                                step={whole ? 1 : 0.01}
+                                value={data.stock}
+                                max="100000"
+                                onChange={(e) => fits(e.target.value, 100000, whole ? 0 : 2) && setData('stock', e.target.value)}
+                            />
                         </Field>
                         <Field label={`Warn me when stock drops to (${mainUnit})`} error={errors.low_stock}>
-                            <input className={input} type="number" min="0" step="0.01" value={data.low_stock} max="100000" placeholder={data.stock ? `${Math.round(Number(data.stock) * 10) / 100} (a tenth)` : 'a tenth of your stock'} onChange={(e) => fits(e.target.value, 100000) && setData('low_stock', e.target.value)} />
-                            <span className="text-xs font-normal text-muted-foreground">You get a bell notice and a badge. Leave empty for a tenth of your stock.</span>
+                            <input
+                                className={input}
+                                type="number"
+                                min="0"
+                                step={whole ? 1 : 0.01}
+                                value={data.low_stock}
+                                max="100000"
+                                placeholder={data.stock ? `${Math.round(Number(data.stock) * 10) / 100} (a tenth)` : 'a tenth of your stock'}
+                                onChange={(e) => fits(e.target.value, 100000, whole ? 0 : 2) && setData('low_stock', e.target.value)}
+                            />
+                            <span className="text-muted-foreground text-xs font-normal">
+                                You get a bell notice and a badge. Leave empty for a tenth of your stock.
+                            </span>
                         </Field>
 
                         <Field label="Harvest date (optional)" error={errors.harvest_date}>
-                            <input className={input} type="date" min={harvestMin} max="2099-12-31" value={data.harvest_date} onChange={(e) => setData('harvest_date', e.target.value)} />
-                            <span className="text-xs font-normal text-muted-foreground">Pick a future date to sell this as a pre-order.</span>
+                            <input
+                                className={input}
+                                type="date"
+                                min={harvestMin}
+                                max="2099-12-31"
+                                value={data.harvest_date}
+                                onChange={(e) => setData('harvest_date', e.target.value)}
+                            />
+                            <span className="text-muted-foreground text-xs font-normal">Pick a future date to sell this as a pre-order.</span>
                         </Field>
 
                         <Field label="Best before date (optional)" error={errors.best_before}>
-                            <input className={input} type="date" min={bestMin} max="2099-12-31" value={data.best_before} onChange={(e) => setData('best_before', e.target.value)} />
+                            <input
+                                className={input}
+                                type="date"
+                                min={bestMin}
+                                max="2099-12-31"
+                                value={data.best_before}
+                                onChange={(e) => setData('best_before', e.target.value)}
+                            />
                         </Field>
 
                         <DeliveryRulesLine rules={deliveryRules} className="sm:col-span-2" />
                     </div>
 
-                    <div className="flex flex-col gap-4 fl-panel p-4 sm:p-6">
+                    <div className="fl-panel flex flex-col gap-4 p-4 sm:p-6">
                         <div className="flex flex-col gap-1 text-sm font-semibold">
                             Product photo (optional)
                             <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-[#F3FCF4] p-6 text-center dark:bg-neutral-800">
@@ -194,28 +281,47 @@ export default function ProductCreate({ categories, eggSizes, deliveryRules, pro
                                         <ImagePlus className="h-6 w-6" aria-hidden="true" />
                                     </span>
                                 )}
-                                <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(e) => setData('photo', e.target.files?.[0] ?? null)} />
+                                <input
+                                    ref={fileRef}
+                                    type="file"
+                                    accept="image/*"
+                                    className="sr-only"
+                                    onChange={(e) => setData('photo', e.target.files?.[0] ?? null)}
+                                />
                                 <div className="flex flex-wrap justify-center gap-2">
-                                    <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-5 text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25]">
+                                    <button
+                                        type="button"
+                                        onClick={() => fileRef.current?.click()}
+                                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0D3B2E] px-5 text-sm font-bold text-[#22C55E] hover:bg-[#0a2f25]"
+                                    >
                                         <Camera className="h-4 w-4" aria-hidden="true" />
                                         {preview ? 'Change photo' : 'Upload photo'}
                                     </button>
                                     {data.photo && (
-                                        <button type="button" onClick={() => setData('photo', null)} className="inline-flex h-10 items-center rounded-full border px-5 text-sm font-semibold">
+                                        <button
+                                            type="button"
+                                            onClick={() => setData('photo', null)}
+                                            className="inline-flex h-10 items-center rounded-full border px-5 text-sm font-semibold"
+                                        >
                                             Remove
                                         </button>
                                     )}
                                 </div>
-                                <p className="text-xs font-normal text-muted-foreground">JPG or PNG, up to 4 MB. Clear photos sell faster.</p>
+                                <p className="text-muted-foreground text-xs font-normal">JPG or PNG, up to 4 MB. Clear photos sell faster.</p>
                             </div>
                             {errors.photo && <span className="text-xs font-normal text-red-600">{errors.photo}</span>}
                         </div>
 
-                        <button type="submit" disabled={processing || missing.length > 0} aria-describedby={missing.length ? 'still-needed' : undefined} className="rounded-full bg-[#22C55E] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60">
+                        <button
+                            type="submit"
+                            disabled={processing || missing.length > 0}
+                            aria-describedby={missing.length ? 'still-needed' : undefined}
+                            className="rounded-full bg-[#22C55E] py-3 text-sm font-bold text-[#0D3B2E] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
                             {processing ? 'Saving…' : product ? 'Save changes' : 'Post product'}
                         </button>
                         {missing.length > 0 && (
-                            <p id="still-needed" className="-mt-2 text-center text-xs text-muted-foreground">
+                            <p id="still-needed" className="text-muted-foreground -mt-2 text-center text-xs">
                                 Still needed: {missing.join(', ')}.
                             </p>
                         )}
