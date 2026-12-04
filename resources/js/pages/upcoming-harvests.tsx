@@ -32,7 +32,7 @@ export default function UpcomingHarvests({ harvests }: { harvests: Harvest[] }) 
                                     </p>
                                 </div>
                                 <p className="rounded-xl bg-[#F3FCF4] px-3 py-2 text-sm text-muted-foreground dark:bg-white/5">{h.qty} expected</p>
-                                <Link href={`/products/${h.id}`} className="mt-auto flex h-11 items-center justify-center rounded-xl bg-[#0D3B2E] text-sm font-bold text-white hover:bg-[#1B4E3E]">
+                                <Link href={`/products/${h.id}`} className="mt-auto flex h-11 items-center justify-center rounded-full bg-[#22C55E] text-sm font-bold text-[#0D3B2E] hover:brightness-95">
                                     Pre-order
                                 </Link>
                             </Reveal>
