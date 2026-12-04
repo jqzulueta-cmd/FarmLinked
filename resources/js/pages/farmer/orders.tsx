@@ -127,7 +127,7 @@ export default function FarmerOrders({ orders, older, pickup: mine, couriers }: 
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    {(needsReply(o) || o.cancel_request) && <span className="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-amber-950">Needs your reply</span>}
+                                    {(needsReply(o) || o.cancel_request) && <span className="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-amber-950 dark:text-amber-950">Needs your reply</span>}
                                     <p className="text-lg font-bold">{peso(o.gross)}</p>
                                 </div>
                             </div>
