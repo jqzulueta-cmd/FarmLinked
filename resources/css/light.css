@@ -1,0 +1,87 @@
+/*
+ * "Crisp white" light mode. Pages hard-code a mint palette (bg-[#F3FCF4], text-[#5A6B62], ...); like dark.css,
+ * these rules remap those exact classes, but only while dark mode is off, so dark mode is untouched.
+ * Brand greens stay: #0D3B2E for headings and selected states, #22C55E for actions, #DCFCE7 for active rows.
+ * New mint colours in pages need a line here too, or they stay mint in light mode.
+ */
+
+html:not(.dark) {
+    --fl-l-canvas: #f8f9fa;
+    --fl-l-tint: #f3f4f6;
+    --fl-l-border: #e5e7eb;
+    --fl-l-border-strong: #d1d5db;
+    --fl-l-ink: #111827;
+    --fl-l-body: #4b5563;
+    --fl-l-muted: #6b7280;
+
+    --foreground: var(--fl-l-ink);
+    --secondary: var(--fl-l-tint);
+    --muted: var(--fl-l-tint);
+    --muted-foreground: var(--fl-l-muted);
+    --accent: var(--fl-l-tint);
+    --border: var(--fl-l-border);
+}
+html:not(.dark) .fl-light {
+    --foreground: var(--fl-l-ink);
+    --muted-foreground: var(--fl-l-muted);
+    --muted: var(--fl-l-tint);
+    --border: var(--fl-l-border);
+    --input: var(--fl-l-border-strong);
+    --accent: var(--fl-l-tint);
+    --background: var(--fl-l-canvas);
+    color: var(--fl-l-ink);
+}
+
+/* page canvas and the fields that shared its mint */
+html:not(.dark) :is([class~='bg-[#F3FCF4]' i], [class~='bg-[#F6F8F6]' i]) {
+    background-color: var(--fl-l-canvas);
+}
+
+/* tinted panels, chips, table headers, image wells */
+html:not(.dark)
+    :is(
+        [class~='bg-[#EDF6EF]' i],
+        [class~='bg-[#E7F4E9]' i],
+        [class~='bg-[#E6EFE1]' i],
+        [class~='bg-[#E8F5EE]' i],
+        [class~='bg-[#E7F0E9]' i],
+        [class~='bg-[#F0FDF4]' i],
+        [class~='bg-[#F1F6EA]' i]
+    ) {
+    background-color: var(--fl-l-tint);
+}
+html:not(.dark)
+    :is(
+        [class~='hover:bg-[#F3FCF4]' i],
+        [class~='hover:bg-[#EDF6EF]' i],
+        [class~='hover:bg-[#E8F5EE]' i],
+        [class~='hover:bg-[#F1F6EA]' i],
+        [class~='hover:bg-[#F6F8F6]' i]
+    ):hover {
+    background-color: var(--fl-l-tint);
+}
+
+/* hairlines */
+html:not(.dark) [class~='border-[#E2E8DF]' i] {
+    border-color: var(--fl-l-border);
+}
+html:not(.dark) [class~='border-[#D5DDD8]' i] {
+    border-color: var(--fl-l-border-strong);
+}
+html:not(.dark) :is(.fl-panel, .fl-chip:not([aria-pressed='true'])) {
+    border-color: var(--fl-l-border);
+}
+html:not(.dark) .fl-input {
+    border-color: var(--fl-l-border-strong);
+}
+
+/* text: neutral greys instead of green-greys; brand green headings (#0D3B2E, #00241A) stay */
+html:not(.dark) :is([class~='text-[#151D19]' i], [class~='text-[#14201A]' i]) {
+    color: var(--fl-l-ink);
+}
+html:not(.dark) [class~='text-[#414845]' i] {
+    color: var(--fl-l-body);
+}
+html:not(.dark) :is([class~='text-[#5A6B62]' i], [class~='text-[#66756C]' i]) {
+    color: var(--fl-l-muted);
+}
