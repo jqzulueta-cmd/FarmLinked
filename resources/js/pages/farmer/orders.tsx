@@ -333,13 +333,13 @@ export default function FarmerOrders({ orders, older, pickup: mine, couriers }: 
                                 </label>
                             )}
                             {o.payout_status !== 'refunded' && o.status !== 'shipped' && o.harvest_wait && (
-                                <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">Pre-order: you can mark this {pickup ? 'ready for pickup' : 'shipped'} on {o.harvest_wait}.</p>
+                                <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">Pre-order: harvest is planned for {o.harvest_wait}. You can mark it {pickup ? 'ready for pickup' : 'shipped'} early if it is ready.</p>
                             )}
                             {o.payout_status !== 'refunded' && o.status === 'confirmed' && (
                                 <button
                                     type="button"
                                     onClick={() => advance(o)}
-                                    disabled={!!o.harvest_wait || !!o.cancel_request}
+                                    disabled={!!o.cancel_request}
                                     className="inline-flex items-center gap-2 rounded-full bg-[#22C55E] px-6 py-3 text-sm font-bold text-[#0D3B2E] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <Truck className="h-4 w-4" /> {pickup ? 'Mark ready for pickup' : courierFor[o.id] ? 'Hand to courier' : 'Mark as shipped'}

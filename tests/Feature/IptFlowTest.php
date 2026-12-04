@@ -188,6 +188,16 @@ class IptFlowTest extends TestCase
         $this->actingAs($farmer)->put("/farmer/products/{$p->id}", $eggs)->assertStatus(422);
     }
 
+    public function test_pre_order_can_ship_before_its_harvest_date(): void
+    {
+        [, $farmer, , $payout, $product] = $this->paid('confirmed');
+        $product->update(['harvest_date' => now('Asia/Manila')->addDays(3)->toDateString()]);
+        $this->assertNotNull($payout->fresh()->waitingForHarvest());
+
+        $this->actingAs($farmer)->patch("/farmer/orders/{$payout->id}/status")->assertRedirect();
+        $this->assertSame('shipped', $payout->fresh()->fulfillment_status);
+    }
+
     public function test_courier_delivers_and_buyer_confirmation_still_releases_money(): void
     {
         [$buyer, $farmer, $order, $payout] = $this->paid('confirmed');

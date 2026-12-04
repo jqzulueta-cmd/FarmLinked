@@ -156,9 +156,7 @@ class FarmerOrderController extends Controller
         $next = self::FLOW[$payout->fulfillment_status] ?? null;
         abort_unless($next, 422);
 
-        $harvest = $next === 'shipped' ? $payout->waitingForHarvest() : null;
-        abort_if($harvest !== null, 422, "This is a pre-order. You can mark it shipped on {$harvest}.");
-
+        // pre-orders may ship before their harvest date: crops can come in early
         abort_if($next === 'shipped' && $payout->cancelPending(), 422, 'Approve or decline the cancellation request first.');
 
         // shipping a delivery order: optionally hand it to a FarmLinked courier (empty = the seller delivers it)
