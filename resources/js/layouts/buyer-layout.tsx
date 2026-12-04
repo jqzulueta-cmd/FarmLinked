@@ -12,7 +12,7 @@ import { Link, usePage } from '@inertiajs/react';
 import BottomNav from '@/components/bottom-nav';
 import NavSearch from '@/components/nav-search';
 import NotificationsBell from '@/components/notifications-bell';
-import { CalendarDays, ChevronDown, ClipboardList, House, MessageCircle, ShoppingCart, Users } from 'lucide-react';
+import { CalendarClock, CalendarDays, ChevronDown, ClipboardList, Heart, House, MessageCircle, ReceiptText, ShoppingCart, Users } from 'lucide-react';
 
 const NAV = [
     { title: 'Home', href: '/dashboard' },
@@ -21,10 +21,9 @@ const NAV = [
     { title: 'Orders', href: '/orders' },
 ];
 const MORE = [
-    { title: 'Pre-orders', href: '/pre-orders' },
-    { title: 'Cancellations & Refunds', href: '/cancellations-refunds' },
-    { title: 'Wishlist', href: '/wishlist' },
-    { title: 'Messages', href: '/messages' },
+    { title: 'Pre-orders', href: '/pre-orders', icon: CalendarClock },
+    { title: 'Cancellations & Refunds', href: '/cancellations-refunds', icon: ReceiptText },
+    { title: 'Wishlist', href: '/wishlist', icon: Heart },
 ];
 
 // phones and tablets: the four main places sit in the bottom bar, the rest under More
@@ -66,7 +65,7 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
                             <DropdownMenuContent align="start">
                                 {MORE.map((n) => (
                                     <DropdownMenuItem key={n.href} asChild>
-                                        <Link href={n.href}>{n.title}</Link>
+                                        <Link href={n.href}><n.icon className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />{n.title}</Link>
                                     </DropdownMenuItem>
                                 ))}
                             </DropdownMenuContent>
@@ -111,7 +110,7 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
             </header>
             <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 outline-none max-lg:pb-28 sm:px-6">
                 {/* no Back button on pages the navbar already links to, nor on order confirmation (history.back() lands on the spent checkout POST, 400) */}
-                {![...NAV, ...MORE].some((n) => n.href === url.split('?')[0]) && !/^\/orders\/\d+\/confirmation/.test(url) &&<div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
+                {![...NAV, ...MORE, { href: '/messages' }].some((n) => n.href === url.split('?')[0]) && !/^\/orders\/\d+\/confirmation/.test(url) &&<div className="print:hidden"><BackButton fallback="/dashboard" /></div>}
                 <div key={url} className="fl-page">{children}</div>
             </main>
             <BottomNav label="Main" tabs={PHONE_TABS} more={MORE} />

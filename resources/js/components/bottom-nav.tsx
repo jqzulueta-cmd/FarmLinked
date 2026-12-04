@@ -5,7 +5,7 @@ import { Ellipsis, type LucideIcon } from 'lucide-react';
 export type NavTab = { title: string; href: string; icon: LucideIcon };
 
 /** Phone and tablet navigation: a floating pill; the current place shows its name, the rest are icons. */
-export default function BottomNav({ label, tabs, more, wide = false }: { label: string; tabs: NavTab[]; more: { title: string; href: string }[]; wide?: boolean }) {
+export default function BottomNav({ label, tabs, more, wide = false }: { label: string; tabs: NavTab[]; more: { title: string; href: string; icon?: LucideIcon }[]; wide?: boolean }) {
     const path = usePage().url.split('?')[0];
     const item = (on: boolean) =>
         `flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm transition-all ${on ? 'bg-[#22C55E] px-4 font-bold text-[#0D3B2E]' : 'w-12 text-[#0D3B2E]/70 hover:bg-[#0D3B2E]/5 hover:text-[#0D3B2E] dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white'}`;
@@ -33,7 +33,8 @@ export default function BottomNav({ label, tabs, more, wide = false }: { label: 
                     <DropdownMenuContent side="top" align="end" className="w-60">
                         {more.map((m) => (
                             <DropdownMenuItem key={m.href} asChild>
-                                <Link href={m.href} className="w-full py-3">
+                                <Link href={m.href} className="w-full gap-3 py-3">
+                                    {m.icon && <m.icon className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />}
                                     {m.title}
                                 </Link>
                             </DropdownMenuItem>
