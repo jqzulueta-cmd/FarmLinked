@@ -20,8 +20,8 @@ type Delivery = {
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-// h-11 and flex-1: thumb-sized buttons that share the row on phones
-const btn = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold sm:flex-none';
+// h-11 and flex-1: thumb-sized buttons that share the row on phones; nowrap so a long phone number takes its own row
+const btn = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap sm:flex-none';
 
 function Card({ d }: { d: Delivery }) {
     const done = useForm({ note: '', photo: null as File | null });
@@ -52,12 +52,12 @@ function Card({ d }: { d: Delivery }) {
             <div className="flex flex-wrap gap-2">
                 {d.phone && (
                     <a className={btn} href={`tel:${d.phone}`}>
-                        <Phone className="h-4 w-4" aria-hidden="true" /> Call buyer
+                        <Phone className="h-4 w-4" aria-hidden="true" /> Call buyer · {d.phone}
                     </a>
                 )}
                 {d.farm.phone && (
                     <a className={btn} href={`tel:${d.farm.phone}`}>
-                        <Phone className="h-4 w-4" aria-hidden="true" /> Call farm
+                        <Phone className="h-4 w-4" aria-hidden="true" /> Call farm · {d.farm.phone}
                     </a>
                 )}
                 <a className={btn} href={d.maps} target="_blank" rel="noopener noreferrer">
