@@ -9,15 +9,19 @@ type Pin = { label: string; address: string };
 const icon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:50%;background:#0D3B2E;border:3px solid #22C55E;box-shadow:0 0 0 2px #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 const farmIcon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:4px;background:#22C55E;border:3px solid #0D3B2E"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 
-// Nominatim (OpenStreetMap) is free but rate limited: only called on user actions, never per GPS tick.
+// Photon (komoot, OpenStreetMap data) is free but fair-use: only called on user actions, never per GPS tick.
+// Not Nominatim: its public server blocks Philippine traffic (HTTP 629, no CORS), so every lookup failed.
 const geocode = async (q: string): Promise<[number, number] | null> => {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-    const j = await r.json();
-    return j[0] ? [parseFloat(j[0].lat), parseFloat(j[0].lon)] : null;
+    const r = await fetch(`https://photon.komoot.io/api/?limit=1&bbox=116.9,4.5,126.6,21.2&q=${encodeURIComponent(q)}`); // bbox: Philippines
+    const c = (await r.json()).features?.[0]?.geometry?.coordinates;
+    return c ? [c[1], c[0]] : null;
 };
+const addressText = (p: Record<string, string | undefined>) =>
+    [...new Set([[p.housenumber, p.street ?? p.name].filter(Boolean).join(' '), p.locality, p.district, p.city, p.state, p.postcode, p.country].filter(Boolean))].join(', ');
 const reverse = async (lat: number, lng: number): Promise<string | null> => {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-    return (await r.json()).display_name ?? null;
+    const r = await fetch(`https://photon.komoot.io/reverse?radius=5&lat=${lat}&lon=${lng}`); // radius km: the tiny default finds nothing on farms
+    const p = (await r.json()).features?.[0]?.properties;
+    return p ? addressText(p) || null : null;
 };
 
 /** Live map. `onAddress` fills the delivery address; `pins` are farms (pickup). Position follows the device in real time. */
