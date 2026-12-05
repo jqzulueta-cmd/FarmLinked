@@ -2,6 +2,7 @@ import { confirmAsk } from '@/lib/ask';
 import { PhotoView } from '@/components/photo-view';
 import { CancelRequest, ReportProblem } from '@/components/dispute';
 import PageHeader from '@/components/page-header';
+import PayoutAccount, { type PayoutInfo } from '@/components/payout-account';
 import PickupPoints from '@/components/pickup-points';
 import AppLayout from '@/layouts/app-layout';
 import { unitLabel } from '@/lib/units';
@@ -44,7 +45,7 @@ const statusText = (s: Open['sellers'][number], pickup: boolean) =>
 const tone: Record<string, string> = { open: 'bg-amber-100 text-amber-800', escalated: 'bg-sky-100 text-sky-800', refunded: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-800' };
 const label: Record<string, string> = { open: 'Waiting for the seller', escalated: 'With FarmLinked admin', refunded: 'Refunded', rejected: 'Closed, no refund' };
 
-export default function CancellationsRefunds({ open, reasons, disputes, cancelled }: { open: Open[]; reasons: Record<string, string>; disputes: Dispute[]; cancelled: Cancelled[] }) {
+export default function CancellationsRefunds({ open, reasons, disputes, cancelled, payout }: { open: Open[]; reasons: Record<string, string>; disputes: Dispute[]; cancelled: Cancelled[]; payout: PayoutInfo }) {
     const [viewing, setViewing] = useState<number[]>([]);
     const toggle = (id: number) => setViewing((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
 
@@ -59,6 +60,7 @@ export default function CancellationsRefunds({ open, reasons, disputes, cancelle
             <Head title="Cancellations & Refunds" />
             <div className="flex flex-col gap-5">
                 <PageHeader title="Cancellations & Refunds" subtitle="Cancel before the seller accepts. After that, request cancellation or report a problem." />
+                <PayoutAccount payout={payout} title="Refund account" purpose="Where FarmLinked sends your money back if an online payment is refunded." />
 
                 <section className="space-y-3">
                     <h2 className="font-semibold">Orders you can still cancel or report ({open.length})</h2>

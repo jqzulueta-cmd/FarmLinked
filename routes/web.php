@@ -88,7 +88,6 @@ Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified)
 
         Route::get('harvests', [FarmerController::class, 'harvests'])->name('harvests');
         Route::get('earnings', [FarmerEarningsController::class, 'index'])->name('earnings');
-        Route::put('payout-account', [FarmerEarningsController::class, 'payoutAccount'])->name('payout-account');
         Route::get('messages', [MessageController::class, 'index'])->name('messages');
         Route::get('reviews', [ReviewController::class, 'farmer'])->name('reviews');
     });

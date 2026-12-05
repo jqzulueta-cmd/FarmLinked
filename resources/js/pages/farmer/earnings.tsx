@@ -1,9 +1,9 @@
 import PageHeader from '@/components/page-header';
+import PayoutAccount, { type PayoutInfo } from '@/components/payout-account';
 import { StatCard } from '@/components/seller-ui';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Wallet } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
 
 const breadcrumbs = [{ title: 'Sales & Earnings', href: '/farmer/earnings' }];
 
@@ -13,7 +13,7 @@ type Props = {
     months: { label: string; net: number }[];
     top: { name: string; total: number; orders: number }[];
     rows: Row[];
-    payout: { method: string; name: string; number: string } | null;
+    payout: PayoutInfo;
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -25,84 +25,6 @@ const badge: Record<string, [string, string]> = {
     refunded: ['Refunded', 'bg-red-100 text-red-800'],
 };
 
-/** Where FarmLinked sends the seller's money. Shows the saved account (masked) with an Edit button, or the form. */
-function PayoutAccount({ payout }: { payout: Props['payout'] }) {
-    const [editing, setEditing] = useState(!payout);
-    const form = useForm({ payout_method: 'gcash', payout_name: '', payout_bank: '', payout_number: '' });
-    const save = (e: FormEvent) => {
-        e.preventDefault();
-        form.put('/farmer/payout-account', { preserveScroll: true, onSuccess: () => { setEditing(false); form.reset(); } });
-    };
-    const gcash = form.data.payout_method === 'gcash';
-
-    if (payout && !editing) {
-        return (
-            <div className="flex flex-wrap items-center justify-between gap-3 fl-panel p-4 text-sm dark:bg-card">
-                <div>
-                    <p className="text-xs text-muted-foreground">Your payout account</p>
-                    <p className="font-semibold">
-                        {payout.method} · {payout.name} · {payout.number}
-                    </p>
-                </div>
-                <button type="button" onClick={() => setEditing(true)} className="h-10 rounded-full border px-4 text-xs font-semibold">
-                    Change
-                </button>
-            </div>
-        );
-    }
-
-    return (
-        <form onSubmit={save} className={`space-y-3 fl-panel p-4 text-sm dark:bg-card ${payout ? '' : 'border-amber-300'}`}>
-            <div>
-                <h2 className="font-semibold">Payout account</h2>
-                <p className="text-xs text-muted-foreground">Where FarmLinked sends your money for online orders. Only you and the FarmLinked admin can see it.</p>
-                {!payout && <p className="mt-1 text-xs font-semibold text-amber-700">Add this so you can get paid.</p>}
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Payout method">
-                {[
-                    ['gcash', 'GCash'],
-                    ['bank', 'Bank account'],
-                ].map(([value, label]) => (
-                    <button key={value} type="button" aria-pressed={form.data.payout_method === value} onClick={() => form.setData('payout_method', value)} className="fl-chip">
-                        {label}
-                    </button>
-                ))}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-                {!gcash && (
-                    <label className="block text-xs font-semibold">
-                        Bank name
-                        <input value={form.data.payout_bank} onChange={(e) => form.setData('payout_bank', e.target.value)} maxLength={60} placeholder="e.g. BDO, BPI, Landbank" className="fl-input mt-1 font-normal" />
-                    </label>
-                )}
-                <label className="block text-xs font-semibold">
-                    Account name
-                    <input value={form.data.payout_name} onChange={(e) => form.setData('payout_name', e.target.value)} maxLength={100} placeholder="Name on the account" autoComplete="name" className="fl-input mt-1 font-normal" />
-                </label>
-                <label className="block text-xs font-semibold">
-                    {gcash ? 'GCash number' : 'Account number'}
-                    <input value={form.data.payout_number} onChange={(e) => form.setData('payout_number', e.target.value)} inputMode="numeric" maxLength={30} placeholder={gcash ? '09171234567' : 'Account number'} autoComplete="off" className="fl-input mt-1 font-normal" />
-                </label>
-            </div>
-            {(form.errors.payout_number || form.errors.payout_name || form.errors.payout_bank || form.errors.payout_method) && (
-                <p role="alert" className="text-xs text-red-600">
-                    {form.errors.payout_number ?? form.errors.payout_name ?? form.errors.payout_bank ?? form.errors.payout_method}
-                </p>
-            )}
-            <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={form.processing} className="h-10 rounded-full bg-[#0D3B2E] px-5 text-xs font-bold text-[#22C55E] disabled:opacity-60">
-                    Save payout account
-                </button>
-                {payout && (
-                    <button type="button" onClick={() => { setEditing(false); form.reset(); form.clearErrors(); }} className="h-10 rounded-full border px-5 text-xs font-semibold">
-                        Cancel
-                    </button>
-                )}
-            </div>
-        </form>
-    );
-}
-
 export default function FarmerEarnings({ stats, months, top, rows, payout }: Props) {
     const max = Math.max(...months.map((m) => m.net), 1);
     const card = 'fl-panel p-4 dark:bg-card';
@@ -112,7 +34,7 @@ export default function FarmerEarnings({ stats, months, top, rows, payout }: Pro
             <Head title="Sales & Earnings" />
             <div className="flex flex-col gap-5">
                 <PageHeader title="Sales & Earnings" subtitle="What you sold, what FarmLinked kept (5%), and what you take home." />
-                <PayoutAccount payout={payout} />
+                <PayoutAccount payout={payout} title="Payout account" purpose="Where FarmLinked sends your money for online orders." required />
 
                 {stats.orders === 0 && rows.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 fl-panel p-10 text-center dark:bg-card">

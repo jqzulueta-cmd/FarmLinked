@@ -20,6 +20,7 @@ type Row = {
     when: string;
     photo: string | null;
     delivery_photo: string | null;
+    refund_to: { method: string; name: string; number: string } | null;
 };
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -73,6 +74,11 @@ export default function Disputes({ disputes }: { disputes: Row[] }) {
             {d.resolution_note && (
                 <p className="text-muted-foreground">
                     {d.resolved_by === 'admin' ? 'Your decision' : 'Seller'}: “{d.resolution_note}”
+                </p>
+            )}
+            {d.status !== 'rejected' && (
+                <p className="text-xs font-semibold">
+                    {d.refund_to ? `Refund to: ${d.refund_to.method} · ${d.refund_to.name} · ${d.refund_to.number}` : 'The buyer has not added a refund account yet.'}
                 </p>
             )}
             <p className="text-xs text-muted-foreground">{d.when}</p>

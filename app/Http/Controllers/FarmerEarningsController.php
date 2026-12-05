@@ -64,30 +64,4 @@ class FarmerEarningsController extends Controller
             ])->values(),
         ]);
     }
-
-    /** Seller: where FarmLinked sends their money (GCash or bank). */
-    public function payoutAccount(Request $request)
-    {
-        $me = $request->user();
-        abort_unless($me->role === 'farmer', 403);
-
-        // "0917 123 4567" and "0917-123-4567" are the same number
-        $request->merge(['payout_number' => preg_replace('/\D/', '', (string) $request->input('payout_number'))]);
-        $data = $request->validate([
-            'payout_method' => ['required', 'in:gcash,bank'],
-            'payout_name' => ['required', 'string', 'max:100'],
-            'payout_bank' => ['required_if:payout_method,bank', 'nullable', 'string', 'max:60'],
-            'payout_number' => ['required', $request->input('payout_method') === 'gcash' ? 'regex:/^09\d{9}$/' : 'regex:/^\d{6,20}$/'],
-        ], [
-            'payout_number.regex' => $request->input('payout_method') === 'gcash' ? 'Enter your 11-digit GCash number, like 09171234567.' : 'Enter your account number (6 to 20 digits).',
-            'payout_bank.required_if' => 'Enter the bank name.',
-        ]);
-        if ($data['payout_method'] === 'gcash') {
-            $data['payout_bank'] = null;
-        }
-
-        $me->forceFill($data)->save();
-
-        return back();
-    }
 }

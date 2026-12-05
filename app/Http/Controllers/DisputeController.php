@@ -47,6 +47,7 @@ class DisputeController extends Controller
         return \Inertia\Inertia::render('cancellations-refunds', [
             'open' => $open,
             'reasons' => Dispute::REASONS,
+            'payout' => $request->user()->payoutAccount(),
             'disputes' => Dispute::with('seller:id,name')->where('buyer_id', $me)->latest()->get()->map(fn ($d) => [
                 'id' => $d->id, 'order_id' => $d->order_id, 'order' => 'FL-' . str_pad($d->order_id, 5, '0', STR_PAD_LEFT), 'seller' => $d->seller?->name,
                 'reason' => Dispute::REASONS[$d->reason] ?? $d->reason, 'status' => $d->status, 'seller_response' => $d->seller_response,
