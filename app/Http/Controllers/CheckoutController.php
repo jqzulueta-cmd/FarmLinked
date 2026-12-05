@@ -329,6 +329,7 @@ class CheckoutController extends Controller
             'channel' => ['required', 'in:gcash,card,bank'],
             'result' => ['required', 'in:paid,failed,cancelled'],
             'placed' => ['nullable', 'boolean'],
+            'reference' => ['nullable', 'regex:/^\d{13}$/'], // demo GCash/bank reference typed by the buyer
         ]);
         $orders = $this->payable($request, $data['orders']);
         $me = $request->user()->id;
@@ -337,7 +338,7 @@ class CheckoutController extends Controller
         foreach ($orders as $order) {
             if ($data['result'] !== 'paid') {
                 Billing::log($order, "payment_{$data['result']}", null, (float) $order->total, strtoupper($data['channel']) . ' (sandbox)', $me);
-            } elseif (! $this->markPaid($order, $data['channel'], $me) && $order->fresh()->status === 'cancelled') {
+            } elseif (! $this->markPaid($order, $data['channel'], $me, $data['reference'] ?? null) && $order->fresh()->status === 'cancelled') {
                 $cancelled = true; // expired or cancelled while the buyer was on the payment page
             }
         }
@@ -366,9 +367,9 @@ class CheckoutController extends Controller
     }
 
     /* Sandbox payment succeeded: mark the order paid. False when it is no longer waiting for payment (paid twice, cancelled, expired). */
-    private function markPaid(Order $order, string $channel, int $userId): bool
+    private function markPaid(Order $order, string $channel, int $userId, ?string $reference = null): bool
     {
-        return DB::transaction(function () use ($order, $channel, $userId) {
+        return DB::transaction(function () use ($order, $channel, $userId, $reference) {
             // same lock order as Refunds::cancelOrder (payouts, then the order)
             $payouts = $order->payouts()->orderBy('id')->lockForUpdate()->get();
             $order = Order::lockForUpdate()->findOrFail($order->id);
@@ -378,7 +379,7 @@ class CheckoutController extends Controller
 
             $order->update([
                 'payment_status' => 'paid',
-                'payment_reference' => 'DEMO-' . strtoupper($channel) . '-' . strtoupper(Str::random(8)),
+                'payment_reference' => 'DEMO-' . strtoupper($channel) . '-' . ($reference ?? strtoupper(Str::random(8))),
                 'status' => 'processing',
                 'paid_at' => now(),
             ]);

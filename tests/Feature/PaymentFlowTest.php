@@ -21,7 +21,10 @@ class PaymentFlowTest extends TestCase
             'payment_method' => 'online', 'payment_status' => 'awaiting_payment']);
         $payout = $order->payouts()->create(['seller_id' => $farmer->id, 'gross' => 100, 'commission' => 5, 'net' => 95, 'mode' => 'release', 'status' => 'awaiting_payment']);
 
-        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid'])->assertRedirect();
+        // a bad QR reference is refused; a 13-digit one is kept on the order
+        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid', 'reference' => '12ab'])->assertSessionHasErrors('reference');
+        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid', 'reference' => '1234567890123'])->assertRedirect();
+        $this->assertSame('DEMO-GCASH-1234567890123', $order->fresh()->payment_reference);
 
         return [$buyer, $farmer, $order, $payout->fresh()];
     }

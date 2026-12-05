@@ -22,14 +22,17 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH', { minimumFractionD
 /* FarmLinked Pay (SANDBOX): looks and behaves like a hosted payment page; no real money moves. */
 export default function SandboxPay({ orders, total, channel, merchant, justPlaced }: Props) {
     const [busy, setBusy] = useState<null | 'paid' | 'failed' | 'cancelled'>(null);
+    const [reference, setReference] = useState('');
     const method = METHODS[channel];
     const Icon = method.icon;
+    const qr = channel !== 'card'; // GCash and bank pay by QR Ph scan, then the buyer enters the reference number
+    const refOk = /^\d{13}$/.test(reference);
 
     const finish = (result: 'paid' | 'failed' | 'cancelled') => {
         setBusy(result);
         // a short wait, like a real gateway talking to the bank
         setTimeout(
-            () => router.post('/pay/sandbox', { orders: orders.map((o) => o.id), channel, result, placed: justPlaced }, { onError: () => setBusy(null) }),
+            () => router.post('/pay/sandbox', { orders: orders.map((o) => o.id), channel, result, placed: justPlaced, reference: qr && result === 'paid' ? reference : null }, { onError: () => setBusy(null) }),
             result === 'cancelled' ? 0 : 1200,
         );
     };
@@ -75,8 +78,29 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
                             </div>
                         </div>
 
+                        {qr && (
+                            <div className="space-y-3 rounded-xl border border-black/10 p-4 text-center dark:border-white/10">
+                                <p className="text-sm font-semibold">Scan with your {channel === 'gcash' ? 'GCash' : 'banking'} app</p>
+                                <img src="/images/demo-pay-qr.svg" alt="Demo payment QR code (not a real payment code)" className="mx-auto h-44 w-44 rounded-lg bg-white p-2" />
+                                <p className="text-xs text-[#5A6B62] dark:text-white/60">Demo QR: scanning it moves no money.</p>
+                                <div className="space-y-1.5 text-left">
+                                    <label htmlFor="ref" className="text-xs font-semibold tracking-wide text-[#5A6B62] uppercase dark:text-white/60">
+                                        {channel === 'gcash' ? 'GCash' : 'Bank'} reference no.
+                                    </label>
+                                    <input id="ref" inputMode="numeric" autoComplete="off" maxLength={13} placeholder="13 digits, e.g. 1234567890123"
+                                        value={reference} onChange={(e) => setReference(e.target.value.replace(/\D/g, ''))}
+                                        className="w-full rounded-lg border border-black/15 bg-transparent px-3 py-2 text-sm tracking-wider dark:border-white/15" />
+                                    <button type="button" disabled={busy !== null}
+                                        onClick={() => setReference(Array.from({ length: 13 }, (_, i) => (i ? 0 : 1) + Math.floor(Math.random() * (i ? 10 : 9))).join(''))}
+                                        className="text-xs font-semibold text-[#0D3B2E] underline underline-offset-2 dark:text-[#22C55E]">
+                                        Use a demo reference number
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="space-y-2">
-                            <button type="button" onClick={() => finish('paid')} disabled={busy !== null}
+                            <button type="button" onClick={() => finish('paid')} disabled={busy !== null || (qr && !refOk)}
                                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0D3B2E] py-3 text-sm font-bold text-[#22C55E] transition hover:bg-[#1B4E3E] disabled:opacity-60">
                                 {busy === 'paid' ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processing payment...</> : <>Pay {peso(total)}</>}
                             </button>
