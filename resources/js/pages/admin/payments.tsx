@@ -21,6 +21,7 @@ type Payout = {
     reference: string | null;
     when: string;
     pickup: { address: string | null; note: string | null } | null;
+    payout_account: { method: string; name: string; number: string } | null;
 };
 
 type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string };
@@ -186,6 +187,11 @@ export default function Payments({ stats, pending, history, log, feeRates }: Pro
                                                 : 'Paid online. The seller was paid and you kept the commission. Waiting for the buyer to confirm receipt.'
                                             : 'Cash order. The seller keeps the sale and owes you the commission.'}
                                     </p>
+                                    {p.mode === 'release' && (
+                                        <p className="text-xs font-semibold">
+                                            {p.payout_account ? `Send to: ${p.payout_account.method} · ${p.payout_account.name} · ${p.payout_account.number}` : 'The seller has not added a payout account yet.'}
+                                        </p>
+                                    )}
                                 </div>
                                 {p.mode === 'collect' && (
                                     <button onClick={() => collect(p)} className="rounded-full border-2 border-[#0D3B2E] px-4 py-2 text-sm font-bold text-[#0D3B2E] dark:border-[#22C55E] dark:text-[#22C55E]">

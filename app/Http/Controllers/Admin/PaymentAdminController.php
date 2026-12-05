@@ -31,6 +31,8 @@ class PaymentAdminController extends Controller
             'gross' => (float) $p->gross,
             'commission' => (float) $p->commission,
             'net' => (float) $p->net,
+            // online orders: where to send the seller's money (the admin needs the whole number)
+            'payout_account' => $p->mode === 'release' ? $p->seller?->payoutAccount(masked: false) : null,
             'mode' => $p->mode,
             'status' => $p->status,
             'reference' => $p->reference,
@@ -41,7 +43,7 @@ class PaymentAdminController extends Controller
     public function index()
     {
         // in progress = not yet received by the buyer, or a cash commission still owed
-        $pending = Payout::with(['seller:id,name,pickup_address,pickup_note', 'order.user:id,name'])
+        $pending = Payout::with(['seller:id,name,pickup_address,pickup_note,payout_method,payout_name,payout_bank,payout_number', 'order.user:id,name'])
             ->where(fn ($q) => $q->whereIn('status', ['commission_due', 'holding'])->orWhere(fn ($q) => $q->where('status', 'released')->whereNull('received_at')))
             ->oldest()
             ->get()

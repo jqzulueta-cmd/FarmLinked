@@ -42,6 +42,11 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        // the user record is shared with every page; payout details are passed only where needed
+        'payout_method',
+        'payout_name',
+        'payout_bank',
+        'payout_number',
     ];
 
     /** The pages read `user.avatar`; it is null until a photo is uploaded, so initials show instead. */
@@ -67,6 +72,22 @@ class User extends Authenticatable implements MustVerifyEmail
             'terms_accepted_at' => 'datetime',
             'notifications_read_at' => 'datetime',
             'email_order_updates' => 'boolean',
+            'payout_number' => 'encrypted',
+        ];
+    }
+
+    /** Where to send this seller's money, or null if not set. The seller sees the number masked; the admin needs it whole. */
+    public function payoutAccount(bool $masked = true): ?array
+    {
+        if (! $this->payout_method) {
+            return null;
+        }
+        $n = (string) $this->payout_number;
+
+        return [
+            'method' => $this->payout_method === 'gcash' ? 'GCash' : $this->payout_bank,
+            'name' => $this->payout_name,
+            'number' => $masked ? trim(substr($n, 0, $this->payout_method === 'gcash' ? 4 : 0) . ' ••• ' . substr($n, -4)) : $n,
         ];
     }
 
