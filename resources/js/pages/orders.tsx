@@ -60,7 +60,8 @@ const TABS = [
 ];
 
 const paymentText = (o: Order) => {
-    if (o.status === 'cancelled') return o.payment_status === 'refunded' ? 'Refunded' : 'Not charged';
+    if (o.payment_status === 'refunded') return 'Refunded';
+    if (o.status === 'cancelled' || o.payment_status === 'cancelled') return 'Not charged';
     if (o.payment_method === 'cod') return o.fulfillment === 'pickup' ? 'Pay at pickup' : 'Cash on delivery';
     if (o.payment_status === 'paid') return 'Paid online';
     return 'Not paid yet';
@@ -70,7 +71,7 @@ const statusOf = (o: Order) =>
     orderStatus({
         cancelled: bucket(o) === 'cancelled',
         delivered: o.delivered,
-        unpaid: o.payment_method === 'online' && o.payment_status !== 'paid',
+        unpaid: o.payment_method === 'online' && o.payment_status === 'awaiting_payment',
         status: o.status,
         pickup: o.fulfillment === 'pickup',
         preorder: !!o.harvest,
@@ -87,7 +88,7 @@ function OrderCard({ order: o }: { order: Order }) {
     const small = 'inline-flex items-center gap-1.5 py-2 text-sm font-semibold hover:underline';
     // one main button, picked by what the buyer needs to do next
     const next =
-        o.status !== 'cancelled' && o.payment_method === 'online' && o.payment_status !== 'paid' ? 'Pay now' : done ? null : o.to_confirm ? 'Confirm receipt' : 'Track order';
+        o.status !== 'cancelled' && o.payment_method === 'online' && o.payment_status === 'awaiting_payment' ? 'Pay now' : done ? null : o.to_confirm ? 'Confirm receipt' : 'Track order';
 
     return (
         <article aria-label={`Order ${o.number}`} className="fl-panel overflow-hidden">

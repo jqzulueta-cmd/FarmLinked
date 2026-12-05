@@ -49,7 +49,7 @@ export default function PrintReceipt({ order }: { order: ReceiptOrder }) {
                 <div>
                     <p className={label}>Payment</p>
                     <p className="font-semibold">
-                        {method} · <span className={paid ? 'text-green-800' : ''}>{paid ? 'PAID' : 'PAY ON ' + (pickup ? 'PICKUP' : 'DELIVERY')}</span>
+                        {method} · <span className={paid ? 'text-green-800' : ''}>{paid ? 'PAID' : order.payment_status === 'refunded' ? 'REFUNDED' : order.payment_status === 'cancelled' ? 'NOT CHARGED' : order.payment_method === 'online' ? 'NOT PAID YET' : 'PAY ON ' + (pickup ? 'PICKUP' : 'DELIVERY')}</span>
                     </p>
                     {order.payment_reference && <p className="font-mono text-[11px]">Ref: {order.payment_reference}</p>}
                 </div>

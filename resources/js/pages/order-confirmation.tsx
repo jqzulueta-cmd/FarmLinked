@@ -178,7 +178,7 @@ export default function OrderConfirmation({ order, justPlaced }: { order: Order;
     const status = orderStatus({
         cancelled: order.status === 'cancelled' || live.length === 0,
         delivered: live.length > 0 && live.every((s) => s.received || s.courier?.delivered),
-        unpaid: order.payment_method === 'online' && order.payment_status !== 'paid',
+        unpaid: order.payment_method === 'online' && order.payment_status === 'awaiting_payment',
         status: order.status,
         pickup: isPickup,
         preorder: false,
