@@ -65,6 +65,12 @@ return [
             'transport' => 'resend',
         ],
 
+        // HTTP API instead of SMTP: works on Render's free plan (see App\Mail\BrevoTransport)
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),

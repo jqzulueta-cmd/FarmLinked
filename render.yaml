@@ -43,8 +43,11 @@ services:
         value: sync
       - key: FILESYSTEM_DISK
         value: local
-      # Email (password resets): set these in the Render dashboard, e.g. Brevo or Gmail SMTP. "log" only writes mails to the logs.
+      # Email: the free plan blocks SMTP ports, so set MAIL_MAILER=brevo + BREVO_API_KEY (HTTP API).
+      # MAIL_FROM_ADDRESS must be a sender verified in Brevo. "log" only writes mails to the logs.
       - key: MAIL_MAILER
+        sync: false
+      - key: BREVO_API_KEY
         sync: false
       - key: MAIL_HOST
         sync: false
