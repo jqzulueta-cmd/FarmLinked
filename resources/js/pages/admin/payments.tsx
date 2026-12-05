@@ -24,7 +24,8 @@ type Payout = {
     payout_account: { method: string; name: string; number: string } | null;
 };
 
-type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string };
+// refund_to: null = not a refund, false = refund but the buyer has no account saved
+type Log = { id: number; order: string; event: string; amount: number | null; note: string | null; when: string; refund_to: { method: string; name: string; number: string } | false | null };
 
 type Props = {
     stats: { volume: number; owed: number; earned: number; held: number; inprogress: number };
@@ -236,6 +237,11 @@ export default function Payments({ stats, pending, history, log, feeRates }: Pro
                                         <span className="font-mono text-xs">{l.order}</span> · <span className="font-semibold">{events[l.event] ?? l.event}</span>
                                         {l.amount !== null && <> · {peso(l.amount)}</>}
                                         {l.note && <span className="block text-xs text-muted-foreground">{l.note}</span>}
+                                        {l.refund_to !== null && (
+                                            <span className="block text-xs font-semibold">
+                                                {l.refund_to ? `Refund to: ${l.refund_to.method} · ${l.refund_to.name} · ${l.refund_to.number}` : 'The buyer has not added a refund account yet.'}
+                                            </span>
+                                        )}
                                     </span>
                                     <span className="text-xs text-muted-foreground">{l.when}</span>
                                 </li>

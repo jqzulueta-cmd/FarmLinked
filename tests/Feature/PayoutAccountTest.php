@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Dispute;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +57,24 @@ class PayoutAccountTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/disputes')->assertInertia(fn (Assert $p) => $p
             ->where('disputes.0.refund_to', ['method' => 'GCash', 'name' => 'Juan Buyer', 'number' => '09181234567']));
+    }
+
+    public function test_cancelled_online_order_refund_shows_buyer_account_in_admin_log(): void
+    {
+        $buyer = User::factory()->create();
+        $buyer->forceFill(['payout_method' => 'gcash', 'payout_name' => 'Juan Buyer', 'payout_number' => '09181234567'])->save();
+        $farmer = User::factory()->create(['role' => 'farmer']);
+        $product = Product::create(['user_id' => $farmer->id, 'name' => 'Tomato', 'price' => 50, 'unit' => 'kg', 'stock' => 8]);
+        $order = Order::create(['user_id' => $buyer->id, 'total_kg' => 2, 'total' => 100, 'address' => 'x', 'phone' => '1', 'status' => 'processing', 'payment_method' => 'online', 'payment_status' => 'awaiting_payment']);
+        $order->items()->create(['product_id' => $product->id, 'seller_id' => $farmer->id, 'name' => 'Tomato', 'unit' => 'kg', 'quantity' => 2, 'base_qty' => 2, 'kg' => 2, 'unit_price' => 50, 'subtotal' => 100]);
+        $order->payouts()->create(['seller_id' => $farmer->id, 'gross' => 100, 'commission' => 5, 'net' => 95, 'mode' => 'release', 'status' => 'awaiting_payment']);
+        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid']);
+        $this->actingAs($buyer)->post("/orders/{$order->id}/cancel")->assertRedirect();
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/admin/payments')->assertInertia(fn (Assert $p) => $p
+            ->where('log', fn ($log) => collect($log)->contains(fn ($l) => $l['event'] === 'refund_issued' && $l['refund_to'] === ['method' => 'GCash', 'name' => 'Juan Buyer', 'number' => '09181234567'])
+                && collect($log)->where('event', '!=', 'refund_issued')->every(fn ($l) => $l['refund_to'] === null)));
     }
 
     public function test_admin_sees_the_whole_account_on_online_orders(): void

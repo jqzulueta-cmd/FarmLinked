@@ -360,7 +360,7 @@ html.dark {
 .dark .text-red-600:not([class*='dark:text-']) {
     color: #f87171;
 }
-.dark .text-red-700:not([class*='dark:text-']),
+.dark :is(.text-red-700, .text-red-800):not([class*='dark:text-']),
 .dark [class~='hover:text-red-700']:hover {
     color: #fca5a5;
 }

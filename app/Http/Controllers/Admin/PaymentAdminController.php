@@ -65,12 +65,14 @@ class PaymentAdminController extends Controller
                 'earned' => (float) Payout::whereIn('status', ['released', 'collected'])->sum('commission'),
                 'inprogress' => (int) $pending->count(),
             ],
-            'log' => BillingLog::latest('id')->limit(40)->get()->map(fn ($l) => [
+            'log' => BillingLog::with('order.user:id,payout_method,payout_name,payout_bank,payout_number')->latest('id')->limit(40)->get()->map(fn ($l) => [
                 'id' => $l->id,
                 'order' => $this->number($l->order_id),
                 'event' => $l->event,
                 'amount' => $l->amount === null ? null : (float) $l->amount,
                 'note' => $l->note,
+                // online refunds (cancellations included): where to send the buyer's money back
+                'refund_to' => $l->event === 'refund_issued' ? ($l->order?->user?->payoutAccount(masked: false) ?? false) : null,
                 'when' => $l->created_at->diffForHumans(),
             ]),
             'pending' => $pending,
