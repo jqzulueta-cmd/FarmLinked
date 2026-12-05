@@ -95,6 +95,17 @@ function PaymentBox({ order }: { order: Order }) {
         form.post(`/orders/${order.id}/pay`, { preserveScroll: true });
     };
 
+    if (order.payment_status === 'refunded') {
+        return (
+            <div className="space-y-1 fl-panel border-green-300 bg-green-50 p-4 text-sm text-green-800">
+                <h2 className="font-semibold">Refunded</h2>
+                <p>Your payment of ₱{order.total.toLocaleString()} was refunded. Nothing to pay.</p>
+            </div>
+        );
+    }
+    // cancelled or fully refunded cash orders: nothing left to pay
+    if (order.status === 'cancelled' || order.payment_status === 'cancelled') return null;
+
     if (order.payment_method === 'cod') {
         return (
             <div className="space-y-1 fl-panel p-4 text-sm">
