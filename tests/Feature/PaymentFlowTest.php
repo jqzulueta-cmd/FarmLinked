@@ -23,8 +23,8 @@ class PaymentFlowTest extends TestCase
 
         // a bad QR reference is refused; a 13-digit one is kept on the order
         $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid', 'reference' => '12ab'])->assertSessionHasErrors('reference');
-        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'gcash', 'result' => 'paid', 'reference' => '1234567890123'])->assertRedirect();
-        $this->assertSame('DEMO-GCASH-1234567890123', $order->fresh()->payment_reference);
+        $this->actingAs($buyer)->post('/pay/sandbox', ['orders' => [$order->id], 'channel' => 'maya', 'result' => 'paid', 'reference' => '1234567890123'])->assertRedirect();
+        $this->assertSame('DEMO-MAYA-1234567890123', $order->fresh()->payment_reference);
 
         return [$buyer, $farmer, $order, $payout->fresh()];
     }

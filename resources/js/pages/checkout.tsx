@@ -36,6 +36,7 @@ const heading = 'border-b pb-3 text-lg font-bold';
 
 const channels = [
     { value: 'gcash', title: 'GCash' },
+    { value: 'maya', title: 'Maya' },
     { value: 'card', title: 'Credit / debit card' },
     { value: 'bank', title: 'Bank transfer' },
 ];
@@ -124,7 +125,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
         {
             value: 'online',
             title: 'Online payment (demo)',
-            note: 'GCash, card or bank on a test page. No real money moves. FarmLinked "holds" it until your order is done.',
+            note: 'GCash, Maya, card or bank on a test page. No real money moves. FarmLinked "holds" it until your order is done.',
         },
     ];
     const methods = onlinePayments ? allMethods : allMethods.filter((m) => m.value === 'cod');
@@ -324,7 +325,7 @@ export default function Checkout({ items, subtotal, deliveryKg: totalKg, deliver
                         {form.data.payment_method === 'online' && (
                             <div className="space-y-2">
                                 <p className="text-sm font-semibold">Pay with</p>
-                                <div className="grid gap-2 sm:grid-cols-3">
+                                <div className="grid gap-2 sm:grid-cols-2">
                                     {channels.map((c) => (
                                         <label key={c.value} className={`${card(form.data.channel === c.value)} items-center !p-3`}>
                                             <input type="radio" name="channel" value={c.value} checked={form.data.channel === c.value} onChange={() => form.setData('channel', c.value)} />

@@ -81,6 +81,7 @@ function RateCourier({ payoutId, name, rating }: { payoutId: number; name: strin
 
 const channels = [
     { value: 'gcash', title: 'GCash' },
+    { value: 'maya', title: 'Maya' },
     { value: 'card', title: 'Credit / debit card' },
     { value: 'bank', title: 'Bank transfer' },
 ];
@@ -138,7 +139,7 @@ function PaymentBox({ order }: { order: Order }) {
                 {payError && <p role="alert" className="mt-1 text-xs font-semibold text-red-600">{payError}</p>}
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2">
                 {channels.map((c) => {
                     const on = form.data.channel === c.value;
                     return (

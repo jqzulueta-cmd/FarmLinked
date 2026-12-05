@@ -44,7 +44,7 @@ class CheckoutController extends Controller
             'payment_method' => ['required', Platform::onlinePayments() ? 'in:online,cod' : 'in:cod'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
-            'channel' => ['nullable', 'in:gcash,card,bank'], // chosen at checkout for online payment (mock)
+            'channel' => ['nullable', 'in:gcash,maya,card,bank'], // chosen at checkout for online payment (mock)
             'save_default' => ['nullable', 'boolean'], // keep these details for next time
             'pin_address' => ['nullable', 'string', 'max:500'], // the pinned address without the landmark
             'landmark' => ['nullable', 'string', 'max:150'],
@@ -294,7 +294,7 @@ class CheckoutController extends Controller
         );
 
         $data = $request->validate([
-            'channel' => ['required', 'in:gcash,card,bank'],
+            'channel' => ['required', 'in:gcash,maya,card,bank'],
         ]);
 
         return redirect()->route('pay.sandbox', ['orders' => (string) $order->id, 'channel' => $data['channel']]);
@@ -308,7 +308,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'orders' => ['required', 'string', 'max:100', 'regex:/^\d+(,\d+)*$/'],
-            'channel' => ['required', 'in:gcash,card,bank'],
+            'channel' => ['required', 'in:gcash,maya,card,bank'],
         ]);
         $orders = $this->payable($request, explode(',', $data['orders']));
 
@@ -326,7 +326,7 @@ class CheckoutController extends Controller
         $data = $request->validate([
             'orders' => ['required', 'array', 'max:10'],
             'orders.*' => ['integer'],
-            'channel' => ['required', 'in:gcash,card,bank'],
+            'channel' => ['required', 'in:gcash,maya,card,bank'],
             'result' => ['required', 'in:paid,failed,cancelled'],
             'placed' => ['nullable', 'boolean'],
             'reference' => ['nullable', 'regex:/^\d{13}$/'], // demo GCash/bank reference typed by the buyer

@@ -5,7 +5,7 @@ import { useState } from 'react';
 type Props = {
     orders: { id: number; number: string; total: number }[];
     total: number;
-    channel: 'gcash' | 'card' | 'bank';
+    channel: 'gcash' | 'maya' | 'card' | 'bank';
     merchant: string;
     justPlaced: boolean;
 };
@@ -13,6 +13,7 @@ type Props = {
 // what the buyer "pays with"; test accounts only, nothing is typed in
 const METHODS = {
     gcash: { title: 'GCash', icon: Wallet, account: 'Test wallet 0917 ••• 0000' },
+    maya: { title: 'Maya', icon: Wallet, account: 'Test wallet 0918 ••• 0000' },
     card: { title: 'Credit / debit card', icon: CreditCard, account: 'Test card •••• •••• •••• 4242' },
     bank: { title: 'Bank transfer', icon: Landmark, account: 'Test bank account •••• 0000' },
 } as const;
@@ -25,7 +26,7 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
     const [reference, setReference] = useState('');
     const method = METHODS[channel];
     const Icon = method.icon;
-    const qr = channel !== 'card'; // GCash and bank pay by QR Ph scan, then the buyer enters the reference number
+    const qr = channel !== 'card'; // GCash, Maya and bank pay by QR Ph scan, then the buyer enters the reference number
     const refOk = /^\d{13}$/.test(reference);
 
     const finish = (result: 'paid' | 'failed' | 'cancelled') => {
@@ -80,12 +81,12 @@ export default function SandboxPay({ orders, total, channel, merchant, justPlace
 
                         {qr && (
                             <div className="space-y-3 rounded-xl border border-black/10 p-4 text-center dark:border-white/10">
-                                <p className="text-sm font-semibold">Scan with your {channel === 'gcash' ? 'GCash' : 'banking'} app</p>
+                                <p className="text-sm font-semibold">Scan with your {channel === 'bank' ? 'banking' : method.title} app</p>
                                 <img src="/images/demo-pay-qr.svg" alt="Demo payment QR code (not a real payment code)" className="mx-auto h-44 w-44 rounded-lg bg-white p-2" />
                                 <p className="text-xs text-[#5A6B62] dark:text-white/60">Demo QR: scanning it moves no money.</p>
                                 <div className="space-y-1.5 text-left">
                                     <label htmlFor="ref" className="text-xs font-semibold tracking-wide text-[#5A6B62] uppercase dark:text-white/60">
-                                        {channel === 'gcash' ? 'GCash' : 'Bank'} reference no.
+                                        {channel === 'bank' ? 'Bank' : method.title} reference no.
                                     </label>
                                     <input id="ref" inputMode="numeric" autoComplete="off" maxLength={13} placeholder="13 digits, e.g. 1234567890123"
                                         value={reference} onChange={(e) => setReference(e.target.value.replace(/\D/g, ''))}
