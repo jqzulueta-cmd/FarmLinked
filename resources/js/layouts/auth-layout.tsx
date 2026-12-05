@@ -17,8 +17,8 @@ const theme = {
     '--foreground': '#111111',
     '--card': '#FFFFFF',
     '--card-foreground': '#111111',
-    '--primary': '#0D3B2E',
-    '--primary-foreground': '#22C55E',
+    '--primary': '#22C55E', // bright button, dark text: dark green on dark green was hard to see
+    '--primary-foreground': '#06281E',
     '--secondary': '#F6F6F4',
     '--secondary-foreground': '#111111',
     '--muted': '#F6F6F4',
@@ -28,8 +28,8 @@ const theme = {
     '--ring': '#0D3B2E',
     '--color-background': '#FFFFFF',
     '--color-foreground': '#111111',
-    '--color-primary': '#0D3B2E',
-    '--color-primary-foreground': '#22C55E',
+    '--color-primary': '#22C55E',
+    '--color-primary-foreground': '#06281E',
     '--color-secondary': '#F6F6F4',
     '--color-secondary-foreground': '#111111',
     '--color-muted': '#F6F6F4',
@@ -96,8 +96,6 @@ export default function AuthLayout({ title, description, children }: PropsWithCh
                        (":root .fl-auth.fl-auth" outranks .dark .fl-auth in dark.css and the inline light palette) */
                     @media (max-width: 1023px) {
                         :root .fl-auth.fl-auth {
-                            --primary: #22C55E !important; --color-primary: #22C55E !important;
-                            --primary-foreground: #06281E !important; --color-primary-foreground: #06281E !important;
                             --ring: #22C55E !important; --color-ring: #22C55E !important;
                         }
                         :root .fl-auth.fl-auth label {

@@ -394,8 +394,10 @@ html.dark {
     color-scheme: dark !important;
 }
 .dark .fl-auth {
-    --primary: #1d5240 !important;
-    --color-primary: #1d5240 !important;
+    --primary: #22c55e !important;
+    --primary-foreground: #06281e !important;
+    --color-primary-foreground: #06281e !important;
+    --color-primary: #22c55e !important;
 }
 .dark .fl-auth input:not([type='checkbox']) {
     background: var(--fl-d-surface2);
