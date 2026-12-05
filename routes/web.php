@@ -36,11 +36,8 @@ Route::get('sell', fn () => auth()->check()
 Route::get('privacy', fn () => Inertia::render('legal', ['doc' => 'privacy']))->name('privacy');
 Route::get('cookies', fn () => Inertia::render('legal', ['doc' => 'cookies']))->name('cookies');
 
-// Checkout and "apply to sell" need a verified email, but only once real mail is set up: with MAIL_MAILER=log nobody could get the link
-$verified = config('mail.default') === 'log' ? [] : ['verified'];
-
 /* Logged-in users */
-Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified) {
+Route::middleware(['auth', 'admin.readonly'])->group(function () {
     // Home = product feed
     Route::get('dashboard', [FeedController::class, 'index'])->name('dashboard');
 
@@ -54,12 +51,12 @@ Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified)
     Route::post('notifications/read', [\App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
 
     // Become a seller
-    Route::get('sell/apply', [SellerApplicationController::class, 'create'])->middleware($verified)->name('sell.apply');
-    Route::post('sell/apply', [SellerApplicationController::class, 'store'])->middleware($verified)->name('sell.store');
+    Route::get('sell/apply', [SellerApplicationController::class, 'create'])->name('sell.apply');
+    Route::post('sell/apply', [SellerApplicationController::class, 'store'])->name('sell.store');
 
     // Become a courier
-    Route::get('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'create'])->middleware($verified)->name('deliver.apply');
-    Route::post('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'store'])->middleware($verified)->name('deliver.store');
+    Route::get('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'create'])->name('deliver.apply');
+    Route::post('deliver/apply', [\App\Http\Controllers\CourierApplicationController::class, 'store'])->name('deliver.store');
 
     // Seller (farmer) area: only role = farmer gets in (checked inside the controller)
     Route::prefix('farmer')->name('farmer.')->group(function () {
@@ -107,8 +104,8 @@ Route::middleware(['auth', 'admin.readonly'])->group(function () use ($verified)
     Route::delete('cart/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
 
     // Buyer: checkout, order confirmation, sandbox payment gateway
-    Route::get('checkout', [CheckoutController::class, 'show'])->middleware($verified)->name('checkout');
-    Route::post('checkout', [CheckoutController::class, 'store'])->middleware($verified)->name('checkout.store');
+    Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout');
+    Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('orders/{order}/confirmation', [CheckoutController::class, 'confirmation'])->name('orders.confirmation');
     Route::post('orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
     Route::get('pay/sandbox', [CheckoutController::class, 'sandbox'])->name('pay.sandbox');

@@ -21,12 +21,13 @@ class GuardsTest extends TestCase
         $this->assertNotSame('admin', $user->fresh()->role);
     }
 
-    public function test_checkout_needs_a_verified_email_once_mail_is_set_up(): void
+    public function test_unverified_email_is_never_sent_to_verify_page(): void
     {
-        $user = User::factory()->unverified()->create(); // tests send mail with the "array" mailer, so the check is on
+        $user = User::factory()->unverified()->create();
 
-        $this->actingAs($user)->get('/checkout')->assertRedirect('/verify-email');
-        $this->actingAs($user)->get('/dashboard')->assertOk(); // browsing still works
+        $this->actingAs($user)->get('/checkout')->assertRedirect('/cart'); // empty cart, not /verify-email
+        $this->actingAs($user)->get('/sell/apply')->assertOk();
+        $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
     public function test_revoke_only_removes_seller_access_never_admin(): void
